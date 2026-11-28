@@ -190,10 +190,10 @@ export function PlansView({ openAddOnMount, onConsumeOpenAdd }: PlansViewProps) 
       checkBg: 'bg-[#9A2D0C] text-white',
     },
     {
-      card: 'border-2 border-[#053332] bg-gradient-to-br from-[#B7DEC9] via-[#8AC9AA] to-[#5FB38C]',
-      priceBox: 'bg-white/95 border-[#053332]/40',
-      pill: 'bg-[#053332] text-white',
-      checkBg: 'bg-[#053332] text-[#FF6B42]',
+      card: 'border-2 border-[#12352B] bg-gradient-to-br from-[#B7DEC9] via-[#8AC9AA] to-[#5FB38C]',
+      priceBox: 'bg-white/95 border-[#12352B]/40',
+      pill: 'bg-[#12352B] text-white',
+      checkBg: 'bg-[#12352B] text-[#FF6B42]',
     },
   ];
 
@@ -212,7 +212,7 @@ export function PlansView({ openAddOnMount, onConsumeOpenAdd }: PlansViewProps) 
               }}
               className="ibonda-btn-secondary"
             >
-              <SlidersHorizontal className="h-3.5 w-3.5 text-[#053332]" />
+              <SlidersHorizontal className="h-3.5 w-3.5 text-[#12352B]" />
               {t.plans.manageFeatures}
             </button>
             <button
@@ -227,8 +227,8 @@ export function PlansView({ openAddOnMount, onConsumeOpenAdd }: PlansViewProps) 
         }
       />
 
-      <div className="flex items-start gap-2.5 rounded-xl border border-[#BAC7C5] bg-[#EFF3F2] px-4 py-3 text-xs font-bold text-[#000000]">
-        <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#053332]" />
+      <div className="flex items-start gap-2.5 rounded-xl border border-[#CBD5D1] bg-[#F5F7F5] px-4 py-3 text-xs font-bold text-[#1F2937]">
+        <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#12352B]" />
         <span>{t.plans.planChangeRuleNote}</span>
       </div>
 
@@ -246,8 +246,8 @@ export function PlansView({ openAddOnMount, onConsumeOpenAdd }: PlansViewProps) 
             >
               <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0">
-                  <h2 className="text-base font-black text-[#000000]">{getLocalized(plan.name, lang)}</h2>
-                  <p className="mt-1 text-xs font-bold text-[#111827] leading-relaxed">
+                  <h2 className="text-base font-black text-[#1F2937]">{getLocalized(plan.name, lang)}</h2>
+                  <p className="mt-1 text-xs font-bold text-[#1F2937] leading-relaxed">
                     {getLocalized(plan.description, lang)}
                   </p>
                 </div>
@@ -260,10 +260,10 @@ export function PlansView({ openAddOnMount, onConsumeOpenAdd }: PlansViewProps) 
 
               <div className={`mt-4 rounded-xl border p-3.5 ${theme.priceBox}`}>
                 <div className="flex items-baseline gap-1.5">
-                  <span className="text-2xl font-black text-[#000000] tabular-nums">
+                  <span className="text-2xl font-black text-[#1F2937] tabular-nums">
                     {formatCurrency(plan.price, settings.currency, lang)}
                   </span>
-                  <span className="text-xs font-bold text-[#111827]">/ {t.billingCycle[plan.billingCycle]}</span>
+                  <span className="text-xs font-bold text-[#1F2937]">/ {t.billingCycle[plan.billingCycle]}</span>
                 </div>
                 <div className="mt-2.5 flex flex-wrap items-center gap-1.5 text-[11px] font-bold tabular-nums">
                   <span className={`rounded-md px-2 py-0.5 ${theme.pill}`}>
@@ -272,13 +272,13 @@ export function PlansView({ openAddOnMount, onConsumeOpenAdd }: PlansViewProps) 
                   <span className={`rounded-md px-2 py-0.5 ${theme.pill}`}>
                     {plan.maxProperties} {t.common.propertiesCount}
                   </span>
-                  <span className="rounded-md border border-[#BAC7C5] bg-white px-2 py-0.5 text-[#000000]">
+                  <span className="rounded-md border border-[#CBD5D1] bg-white px-2 py-0.5 text-[#1F2937]">
                     {enrolledCount} {t.nav.agencies}
                   </span>
                 </div>
               </div>
 
-              <ul className="mt-4 flex-1 space-y-2 rounded-xl bg-white/90 p-3.5 text-xs font-bold text-[#000000]">
+              <ul className="mt-4 flex-1 space-y-2 rounded-xl bg-white/90 p-3.5 text-xs font-bold text-[#1F2937]">
                 {features
                   .filter((f) => plan.featureIds.includes(f.id))
                   .map((feat) => (
@@ -297,13 +297,13 @@ export function PlansView({ openAddOnMount, onConsumeOpenAdd }: PlansViewProps) 
                   onClick={() => openEditPlanModal(plan)}
                   className="ibonda-btn-secondary flex-1 justify-center py-2"
                 >
-                  <Edit3 className="h-3.5 w-3.5 text-[#DF4416]" />
+                  <Edit3 className="h-3.5 w-3.5 text-[#EA580C]" />
                   {t.common.edit}
                 </button>
                 <button
                   type="button"
                   onClick={() => togglePlanActive(plan.id)}
-                  className="rounded-lg bg-[#053332] px-3 py-2 text-xs font-extrabold text-white transition-colors hover:bg-[#0A4E4C] whitespace-nowrap"
+                  className="rounded-lg bg-[#12352B] px-3 py-2 text-xs font-extrabold text-white transition-colors hover:bg-[#1B4335] whitespace-nowrap"
                 >
                   {plan.active ? t.plans.inactiveLabel : t.plans.activeLabel}
                 </button>
@@ -316,7 +316,7 @@ export function PlansView({ openAddOnMount, onConsumeOpenAdd }: PlansViewProps) 
       {/* Comparison Matrix */}
       <div className="ibonda-table-wrap">
         <div className="ibonda-card-header px-5 py-3.5">
-          <h2 className="text-sm font-black text-[#000000]">{t.plans.comparisonMatrix}</h2>
+          <h2 className="text-sm font-black text-[#1F2937]">{t.plans.comparisonMatrix}</h2>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full border-collapse text-start text-xs">
@@ -330,26 +330,26 @@ export function PlansView({ openAddOnMount, onConsumeOpenAdd }: PlansViewProps) 
                 ))}
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#DDE8E7]">
+            <tbody className="divide-y divide-[#E3EAE5]">
               <tr className="ibonda-table-row">
-                <td className="px-4 py-3 font-extrabold text-[#000000]">{t.plans.maxUsers}</td>
+                <td className="px-4 py-3 font-extrabold text-[#1F2937]">{t.plans.maxUsers}</td>
                 {plans.map((p) => (
-                  <td key={p.id} className="px-4 py-3 text-center font-mono font-black text-[#053332] tabular-nums">
+                  <td key={p.id} className="px-4 py-3 text-center font-mono font-black text-[#12352B] tabular-nums">
                     {p.maxUsers}
                   </td>
                 ))}
               </tr>
               <tr className="ibonda-table-row">
-                <td className="px-4 py-3 font-extrabold text-[#000000]">{t.plans.maxProperties}</td>
+                <td className="px-4 py-3 font-extrabold text-[#1F2937]">{t.plans.maxProperties}</td>
                 {plans.map((p) => (
-                  <td key={p.id} className="px-4 py-3 text-center font-mono font-black text-[#DF4416] tabular-nums">
+                  <td key={p.id} className="px-4 py-3 text-center font-mono font-black text-[#EA580C] tabular-nums">
                     {p.maxProperties}
                   </td>
                 ))}
               </tr>
               {features.map((feat) => (
                 <tr key={feat.id} className="ibonda-table-row">
-                  <td className="px-4 py-3 font-bold text-[#000000]">{getLocalized(feat.name, lang)}</td>
+                  <td className="px-4 py-3 font-bold text-[#1F2937]">{getLocalized(feat.name, lang)}</td>
                   {plans.map((p) => {
                     const has = p.featureIds.includes(feat.id);
                     return (
@@ -381,7 +381,7 @@ export function PlansView({ openAddOnMount, onConsumeOpenAdd }: PlansViewProps) 
         <form onSubmit={handleSavePlan} className="space-y-4">
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             <div>
-              <label className="mb-1 block text-xs font-semibold text-[#000000]">{t.plans.planNameAr}</label>
+              <label className="mb-1 block text-xs font-semibold text-[#1F2937]">{t.plans.planNameAr}</label>
               <input
                 type="text"
                 value={planForm.nameAr}
@@ -390,7 +390,7 @@ export function PlansView({ openAddOnMount, onConsumeOpenAdd }: PlansViewProps) 
               />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-semibold text-[#000000]">{t.plans.planNameFr}</label>
+              <label className="mb-1 block text-xs font-semibold text-[#1F2937]">{t.plans.planNameFr}</label>
               <input
                 type="text"
                 value={planForm.nameFr}
@@ -399,7 +399,7 @@ export function PlansView({ openAddOnMount, onConsumeOpenAdd }: PlansViewProps) 
               />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-semibold text-[#000000]">{t.plans.planNameEn}</label>
+              <label className="mb-1 block text-xs font-semibold text-[#1F2937]">{t.plans.planNameEn}</label>
               <input
                 type="text"
                 value={planForm.nameEn}
@@ -411,7 +411,7 @@ export function PlansView({ openAddOnMount, onConsumeOpenAdd }: PlansViewProps) 
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             <div>
-              <label className="mb-1 block text-xs font-semibold text-[#000000]">{t.plans.descAr}</label>
+              <label className="mb-1 block text-xs font-semibold text-[#1F2937]">{t.plans.descAr}</label>
               <input
                 type="text"
                 value={planForm.descAr}
@@ -420,7 +420,7 @@ export function PlansView({ openAddOnMount, onConsumeOpenAdd }: PlansViewProps) 
               />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-semibold text-[#000000]">{t.plans.descFr}</label>
+              <label className="mb-1 block text-xs font-semibold text-[#1F2937]">{t.plans.descFr}</label>
               <input
                 type="text"
                 value={planForm.descFr}
@@ -429,7 +429,7 @@ export function PlansView({ openAddOnMount, onConsumeOpenAdd }: PlansViewProps) 
               />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-semibold text-[#000000]">{t.plans.descEn}</label>
+              <label className="mb-1 block text-xs font-semibold text-[#1F2937]">{t.plans.descEn}</label>
               <input
                 type="text"
                 value={planForm.descEn}
@@ -441,7 +441,7 @@ export function PlansView({ openAddOnMount, onConsumeOpenAdd }: PlansViewProps) 
 
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
             <div>
-              <label className="mb-1 block text-xs font-semibold text-[#000000]">{t.plans.price}</label>
+              <label className="mb-1 block text-xs font-semibold text-[#1F2937]">{t.plans.price}</label>
               <input
                 type="number"
                 min={0}
@@ -451,7 +451,7 @@ export function PlansView({ openAddOnMount, onConsumeOpenAdd }: PlansViewProps) 
               />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-semibold text-[#000000]">{t.plans.billingCycle}</label>
+              <label className="mb-1 block text-xs font-semibold text-[#1F2937]">{t.plans.billingCycle}</label>
               <select
                 value={planForm.billingCycle}
                 onChange={(e) => {
@@ -470,7 +470,7 @@ export function PlansView({ openAddOnMount, onConsumeOpenAdd }: PlansViewProps) 
               </select>
             </div>
             <div>
-              <label className="mb-1 block text-xs font-semibold text-[#000000]">{t.plans.durationDays}</label>
+              <label className="mb-1 block text-xs font-semibold text-[#1F2937]">{t.plans.durationDays}</label>
               <input
                 type="number"
                 min={1}
@@ -480,7 +480,7 @@ export function PlansView({ openAddOnMount, onConsumeOpenAdd }: PlansViewProps) 
               />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-semibold text-[#000000]">{t.plans.maxUsers}</label>
+              <label className="mb-1 block text-xs font-semibold text-[#1F2937]">{t.plans.maxUsers}</label>
               <input
                 type="number"
                 min={1}
@@ -490,7 +490,7 @@ export function PlansView({ openAddOnMount, onConsumeOpenAdd }: PlansViewProps) 
               />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-semibold text-[#000000]">{t.plans.maxProperties}</label>
+              <label className="mb-1 block text-xs font-semibold text-[#1F2937]">{t.plans.maxProperties}</label>
               <input
                 type="number"
                 min={1}
@@ -502,12 +502,12 @@ export function PlansView({ openAddOnMount, onConsumeOpenAdd }: PlansViewProps) 
           </div>
 
           <div>
-            <label className="mb-2 block text-xs font-semibold text-[#000000]">{t.plans.includedFeatures}</label>
-            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 max-h-48 overflow-y-auto rounded-lg border border-[#C6D9D7] bg-[#F2F7F7] p-3">
+            <label className="mb-2 block text-xs font-semibold text-[#1F2937]">{t.plans.includedFeatures}</label>
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 max-h-48 overflow-y-auto rounded-lg border border-[#E3EAE5] bg-[#F5F7F5] p-3">
               {features.map((feat) => {
                 const checked = planForm.featureIds.includes(feat.id);
                 return (
-                  <label key={feat.id} className="flex items-center gap-2 rounded-md px-2 py-1 text-xs font-medium text-[#000000] hover:bg-white cursor-pointer">
+                  <label key={feat.id} className="flex items-center gap-2 rounded-md px-2 py-1 text-xs font-medium text-[#1F2937] hover:bg-white cursor-pointer">
                     <input
                       type="checkbox"
                       checked={checked}
@@ -519,7 +519,7 @@ export function PlansView({ openAddOnMount, onConsumeOpenAdd }: PlansViewProps) 
                             : [...planForm.featureIds, feat.id],
                         });
                       }}
-                      className="accent-[#DF4416]"
+                      className="accent-[#EA580C]"
                     />
                     <span>{getLocalized(feat.name, lang)}</span>
                   </label>
@@ -528,17 +528,17 @@ export function PlansView({ openAddOnMount, onConsumeOpenAdd }: PlansViewProps) 
             </div>
           </div>
 
-          <label className="flex items-center gap-2 text-xs font-semibold text-[#000000] cursor-pointer">
+          <label className="flex items-center gap-2 text-xs font-semibold text-[#1F2937] cursor-pointer">
             <input
               type="checkbox"
               checked={planForm.active}
               onChange={(e) => setPlanForm({ ...planForm, active: e.target.checked })}
-              className="accent-[#DF4416]"
+              className="accent-[#EA580C]"
             />
             <span>{t.plans.planStatus}: {planForm.active ? t.plans.activeLabel : t.plans.inactiveLabel}</span>
           </label>
 
-          <div className="flex justify-end gap-2 border-t border-[#D6E4E3] pt-4">
+          <div className="flex justify-end gap-2 border-t border-[#E3EAE5] pt-4">
             <button
               type="button"
               onClick={() => setShowPlanModal(false)}
@@ -564,8 +564,8 @@ export function PlansView({ openAddOnMount, onConsumeOpenAdd }: PlansViewProps) 
         maxWidthClass="max-w-3xl"
       >
         <div className="space-y-5">
-          <form onSubmit={handleSaveFeature} className="rounded-xl border border-[#C6D1CF] bg-[#EFF3F2] p-4 space-y-3">
-            <h4 className="text-xs font-extrabold text-[#000000]">
+          <form onSubmit={handleSaveFeature} className="rounded-xl border border-[#E3EAE5] bg-[#F5F7F5] p-4 space-y-3">
+            <h4 className="text-xs font-extrabold text-[#1F2937]">
               {editingFeature ? t.plans.editFeature : t.plans.addFeature}
             </h4>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
@@ -610,12 +610,12 @@ export function PlansView({ openAddOnMount, onConsumeOpenAdd }: PlansViewProps) 
             </div>
           </form>
 
-          <div className="divide-y divide-[#DDE8E7] rounded-xl border border-[#C6D9D7] overflow-hidden">
+          <div className="divide-y divide-[#E3EAE5] rounded-xl border border-[#E3EAE5] overflow-hidden">
             {features.map((feat) => (
               <div key={feat.id} className="flex items-center justify-between px-4 py-3 text-xs">
                 <div>
-                  <p className="font-bold text-[#000000]">{getLocalized(feat.name, lang)}</p>
-                  <p className="text-[11px] font-semibold text-[#111827]">{getLocalized(feat.description, lang)}</p>
+                  <p className="font-bold text-[#1F2937]">{getLocalized(feat.name, lang)}</p>
+                  <p className="text-[11px] font-semibold text-[#1F2937]">{getLocalized(feat.description, lang)}</p>
                 </div>
                 <div className="flex items-center gap-1.5">
                   <button
@@ -633,7 +633,7 @@ export function PlansView({ openAddOnMount, onConsumeOpenAdd }: PlansViewProps) 
                         category: feat.category,
                       });
                     }}
-                    className="rounded border border-[#C6D9D7] p-1.5 text-[#000000] hover:bg-[#EDF5F4]"
+                    className="rounded border border-[#E3EAE5] p-1.5 text-[#1F2937] hover:bg-[#EAF0EC]"
                   >
                     <Edit3 className="h-3.5 w-3.5" />
                   </button>
