@@ -48,7 +48,7 @@ export function ConfirmModal({
             className={`rounded-lg px-4 py-2 text-xs font-bold text-white shadow-xs transition-colors whitespace-nowrap ${
               variant === 'danger'
                 ? 'bg-[#DC4545] hover:bg-red-700'
-                : 'bg-[#DF4416] hover:bg-[#BD320A]'
+                : 'bg-[#EA580C] hover:bg-[#C2410C]'
             }`}
           >
             {confirmLabel || t.common.confirm}
@@ -61,12 +61,12 @@ export function ConfirmModal({
           className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border ${
             variant === 'danger'
               ? 'border-red-300 bg-red-100 text-[#B91C1C]'
-              : 'border-[#FDBA74] bg-[#FFEDD5] text-[#DF4416]'
+              : 'border-[#FDBA74] bg-[#FFEDD5] text-[#EA580C]'
           }`}
         >
           <AlertTriangle className="h-5 w-5" />
         </div>
-        <p className="text-sm font-semibold leading-relaxed text-[#000000]">{message}</p>
+        <p className="text-sm font-semibold leading-relaxed text-[#1F2937]">{message}</p>
       </div>
     </Modal>
   );
