@@ -126,7 +126,7 @@ export function NotificationsView({ openCreateOnMount, onConsumeOpenCreate }: No
       />
 
       {/* Honest Delivery Notice */}
-      <div className="flex items-start gap-2.5 rounded-xl border border-amber-300 bg-gradient-to-r from-[#FEF2D6] to-[#FDE7B6] px-4 py-3 text-xs font-semibold text-[#000000] shadow-xs">
+      <div className="flex items-start gap-2.5 rounded-xl border border-amber-300 bg-gradient-to-r from-[#FEF2D6] to-[#FDE7B6] px-4 py-3 text-xs font-semibold text-[#1F2937] shadow-xs">
         <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#B45309]" />
         <span>{t.notifications.honestDeliveryNotice}</span>
       </div>
@@ -134,7 +134,7 @@ export function NotificationsView({ openCreateOnMount, onConsumeOpenCreate }: No
       {/* Notifications History Table */}
       <div className="ibonda-table-wrap">
         <div className="ibonda-card-header px-5 py-3.5">
-          <h2 className="text-sm font-extrabold text-[#000000]">{t.notifications.historyTitle}</h2>
+          <h2 className="text-sm font-extrabold text-[#1F2937]">{t.notifications.historyTitle}</h2>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full border-collapse text-start text-xs">
@@ -148,7 +148,7 @@ export function NotificationsView({ openCreateOnMount, onConsumeOpenCreate }: No
                 <th className="px-4 py-3 text-end">{t.common.actions}</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#DDE8E7]">
+            <tbody className="divide-y divide-[#E3EAE5]">
               {paginated.length === 0 ? (
                 <tr>
                   <td colSpan={6} className="px-4 py-12 text-center text-[#374151]">
@@ -164,16 +164,16 @@ export function NotificationsView({ openCreateOnMount, onConsumeOpenCreate }: No
                   return (
                     <tr key={item.id} className="ibonda-table-row transition-colors">
                       <td className="px-4 py-3.5">
-                        <p className="font-extrabold text-[#000000]">{getLocalized(item.title, lang)}</p>
+                        <p className="font-extrabold text-[#1F2937]">{getLocalized(item.title, lang)}</p>
                         <p className="mt-0.5 text-[11px] font-medium text-[#374151] line-clamp-1">{getLocalized(item.content, lang)}</p>
                       </td>
                       <td className="px-4 py-3.5 whitespace-nowrap">
-                        <span className="inline-flex items-center rounded-md border border-[#C6D1CF] bg-[#EFF3F2] px-2.5 py-0.5 text-[11px] font-bold text-[#053332]">
+                        <span className="inline-flex items-center rounded-md border border-[#E3EAE5] bg-[#F5F7F5] px-2.5 py-0.5 text-[11px] font-bold text-[#12352B]">
                           {t.notificationType[item.type]}
                         </span>
                       </td>
                       <td className="px-4 py-3.5 whitespace-nowrap">
-                        <span className="inline-flex items-center rounded-md border border-[#C2410C] bg-[#FED7AA] px-2.5 py-0.5 text-[11px] font-bold text-[#000000]">
+                        <span className="inline-flex items-center rounded-md border border-[#C2410C] bg-[#FED7AA] px-2.5 py-0.5 text-[11px] font-bold text-[#1F2937]">
                           {item.recipientScope === 'all'
                             ? t.notifications.allAgencies
                             : targetAg
@@ -181,7 +181,7 @@ export function NotificationsView({ openCreateOnMount, onConsumeOpenCreate }: No
                             : t.notifications.specificAgency}
                         </span>
                       </td>
-                      <td className="px-4 py-3.5 font-mono text-[11px] font-semibold text-[#000000] tabular-nums whitespace-nowrap">
+                      <td className="px-4 py-3.5 font-mono text-[11px] font-semibold text-[#1F2937] tabular-nums whitespace-nowrap">
                         {item.dispatchedAt || item.scheduledDate}
                       </td>
                       <td className="px-4 py-3.5">
@@ -198,7 +198,7 @@ export function NotificationsView({ openCreateOnMount, onConsumeOpenCreate }: No
                               <button
                                 type="button"
                                 onClick={() => openEditModal(item)}
-                                className="rounded-md border border-[#C6D9D7] bg-white p-1.5 text-[#000000] transition-colors hover:bg-[#EDF5F4]"
+                                className="rounded-md border border-[#E3EAE5] bg-white p-1.5 text-[#1F2937] transition-colors hover:bg-[#EAF0EC]"
                                 title={t.common.edit}
                               >
                                 <Edit3 className="h-3.5 w-3.5" />
@@ -206,7 +206,7 @@ export function NotificationsView({ openCreateOnMount, onConsumeOpenCreate }: No
                               <button
                                 type="button"
                                 onClick={() => dispatchExistingNotification(item.id)}
-                                className="inline-flex items-center gap-1 rounded-md bg-[#DF4416] px-2.5 py-1 text-[11px] font-bold text-white shadow-xs transition-colors hover:bg-[#BD320A] whitespace-nowrap"
+                                className="inline-flex items-center gap-1 rounded-md bg-[#EA580C] px-2.5 py-1 text-[11px] font-bold text-white shadow-xs transition-colors hover:bg-[#C2410C] whitespace-nowrap"
                               >
                                 <Send className="h-3 w-3" />
                                 {t.notifications.dispatchAction}
@@ -266,7 +266,7 @@ export function NotificationsView({ openCreateOnMount, onConsumeOpenCreate }: No
       >
         <div className="space-y-4">
           <div>
-            <label className="mb-1 block text-xs font-semibold text-[#000000]">{t.notifications.notifTitle} *</label>
+            <label className="mb-1 block text-xs font-semibold text-[#1F2937]">{t.notifications.notifTitle} *</label>
             <input
               type="text"
               required
@@ -278,7 +278,7 @@ export function NotificationsView({ openCreateOnMount, onConsumeOpenCreate }: No
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div>
-              <label className="mb-1 block text-xs font-semibold text-[#000000]">{t.notifications.notifType}</label>
+              <label className="mb-1 block text-xs font-semibold text-[#1F2937]">{t.notifications.notifType}</label>
               <select
                 value={form.type}
                 onChange={(e) => setForm({ ...form, type: e.target.value as NotificationType })}
@@ -302,7 +302,7 @@ export function NotificationsView({ openCreateOnMount, onConsumeOpenCreate }: No
               </select>
             </div>
             <div>
-              <label className="mb-1 block text-xs font-semibold text-[#000000]">{t.notifications.scheduledDate}</label>
+              <label className="mb-1 block text-xs font-semibold text-[#1F2937]">{t.notifications.scheduledDate}</label>
               <input
                 type="date"
                 value={form.scheduledDate}
@@ -314,7 +314,7 @@ export function NotificationsView({ openCreateOnMount, onConsumeOpenCreate }: No
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div>
-              <label className="mb-1 block text-xs font-semibold text-[#000000]">{t.notifications.recipientScope}</label>
+              <label className="mb-1 block text-xs font-semibold text-[#1F2937]">{t.notifications.recipientScope}</label>
               <select
                 value={form.recipientScope}
                 onChange={(e) =>
@@ -328,7 +328,7 @@ export function NotificationsView({ openCreateOnMount, onConsumeOpenCreate }: No
             </div>
             {form.recipientScope === 'specific' && (
               <div>
-                <label className="mb-1 block text-xs font-semibold text-[#000000]">{t.agencies.colAgency}</label>
+                <label className="mb-1 block text-xs font-semibold text-[#1F2937]">{t.agencies.colAgency}</label>
                 <select
                   value={form.agencyId}
                   onChange={(e) => setForm({ ...form, agencyId: e.target.value })}
@@ -345,7 +345,7 @@ export function NotificationsView({ openCreateOnMount, onConsumeOpenCreate }: No
           </div>
 
           <div>
-            <label className="mb-1 block text-xs font-semibold text-[#000000]">{t.notifications.notifContent} *</label>
+            <label className="mb-1 block text-xs font-semibold text-[#1F2937]">{t.notifications.notifContent} *</label>
             <textarea
               rows={4}
               required
