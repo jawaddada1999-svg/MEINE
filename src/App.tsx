@@ -333,7 +333,7 @@ function DashboardShell() {
     const collapsed = !isMobileDrawer && sidebarCollapsed;
 
     return (
-      <div className="flex h-full flex-col bg-[#053332] text-white select-none">
+      <div className="flex h-full flex-col bg-[#12352B] text-white select-none">
         {/* Brand Header */}
         <div
           className={`flex h-16 items-center border-b border-white/15 ${
@@ -423,19 +423,19 @@ function DashboardShell() {
                   collapsed ? 'justify-center px-2 py-2.5' : 'justify-between gap-2 px-3 py-2.5'
                 } ${
                   active
-                    ? 'bg-[#DF4416] text-white shadow-sm'
-                    : 'text-white/95 hover:bg-[#0A4E4C] hover:text-white'
+                    ? 'bg-[#EA580C] text-white shadow-sm'
+                    : 'text-white/95 hover:bg-[#1B4335] hover:text-white'
                 }`}
               >
                 <span className={`flex items-center min-w-0 ${collapsed ? '' : 'gap-2.5'}`}>
-                  <Icon className={`h-4 w-4 shrink-0 ${active ? 'text-white' : 'text-[#6EE7B7]'}`} />
+                  <Icon className={`h-4 w-4 shrink-0 ${active ? 'text-white' : 'text-[#A7F3D0]'}`} />
                   {!collapsed && <span className="truncate">{t.nav[key]}</span>}
                 </span>
 
                 {!collapsed && badgeCount !== null && (
                   <span
                     className={`rounded-md px-1.5 py-0.5 font-mono text-[10px] font-bold tabular-nums ${
-                      active ? 'bg-white/25 text-white' : 'bg-[#DF4416] text-white'
+                      active ? 'bg-white/25 text-white' : 'bg-[#EA580C] text-white'
                     }`}
                   >
                     {badgeCount}
@@ -443,7 +443,7 @@ function DashboardShell() {
                 )}
 
                 {collapsed && badgeCount !== null && (
-                  <span className="absolute top-1.5 end-1.5 h-2 w-2 rounded-full bg-[#DF4416] ring-2 ring-[#053332]" />
+                  <span className="absolute top-1.5 end-1.5 h-2 w-2 rounded-full bg-[#EA580C] ring-2 ring-[#12352B]" />
                 )}
               </button>
             );
@@ -456,7 +456,7 @@ function DashboardShell() {
             type="button"
             onClick={() => navigateTo('settings')}
             title={adminName}
-            className={`flex w-full items-center rounded-lg p-1.5 transition-colors hover:bg-[#0A4E4C] ${
+            className={`flex w-full items-center rounded-lg p-1.5 transition-colors hover:bg-[#1B4335] ${
               collapsed ? 'justify-center' : 'gap-2.5 text-start'
             }`}
           >
@@ -466,10 +466,10 @@ function DashboardShell() {
                 alt={adminName}
                 referrerPolicy="no-referrer"
                 onError={() => setAvatarFailed(true)}
-                className="h-8 w-8 rounded-full object-cover shrink-0 ring-2 ring-[#DF4416]"
+                className="h-8 w-8 rounded-full object-cover shrink-0 ring-2 ring-[#EA580C]"
               />
             ) : (
-              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#DF4416] text-xs font-bold text-white">
+              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#EA580C] text-xs font-bold text-white">
                 {t.common.brandInitials}
               </div>
             )}
@@ -502,7 +502,7 @@ function DashboardShell() {
     <div className="min-h-screen bg-white text-[#000000] flex">
       {/* Desktop Collapsible Sidebar */}
       <aside
-        className={`hidden lg:block lg:shrink-0 border-e border-[#0A4E4C] transition-[width] duration-200 no-print ${
+        className={`hidden lg:block lg:shrink-0 border-e border-[#1B4335] transition-[width] duration-200 no-print ${
           sidebarCollapsed ? 'lg:w-[76px]' : 'lg:w-[260px]'
         }`}
       >
@@ -513,7 +513,7 @@ function DashboardShell() {
       {mobileMenuOpen && (
         <div className="fixed inset-0 z-50 flex lg:hidden no-print">
           <div
-            className="fixed inset-0 bg-[#053332]/60 backdrop-blur-[1px]"
+            className="fixed inset-0 bg-[#12352B]/60 backdrop-blur-[1px]"
             onClick={() => setMobileMenuOpen(false)}
           />
           <div className="relative z-10 w-[268px] max-w-[84vw] h-full shadow-2xl">
@@ -525,13 +525,13 @@ function DashboardShell() {
       {/* Main Content Shell */}
       <div className="flex min-w-0 flex-1 flex-col bg-white">
         {/* Top Header */}
-        <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-3 border-b border-[#BAC7C5] bg-white px-4 sm:px-6 no-print">
+        <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-3 border-b border-[#E3EAE5] bg-white px-4 sm:px-6 no-print">
           {/* Start: Menu Button + Breadcrumb */}
           <div className="flex items-center gap-3 min-w-0">
             <button
               type="button"
               onClick={() => setMobileMenuOpen(true)}
-              className="rounded-lg border border-[#BAC7C5] bg-[#EFF3F2] p-2 text-[#000000] hover:bg-[#E1E9E7] lg:hidden"
+              className="rounded-lg border border-[#E3EAE5] bg-[#F5F7F5] p-2 text-[#000000] hover:bg-[#E1E9E7] lg:hidden"
               aria-label={t.common.openMenu}
             >
               <Menu className="h-4 w-4" />
@@ -541,11 +541,11 @@ function DashboardShell() {
               <button
                 type="button"
                 onClick={() => navigateTo('overview')}
-                className="font-black text-[#000000] hover:text-[#DF4416] whitespace-nowrap"
+                className="font-black text-[#000000] hover:text-[#EA580C] whitespace-nowrap"
               >
                 {platformName}
               </button>
-              <span className="text-[#DF4416]" aria-hidden="true">
+              <span className="text-[#EA580C]" aria-hidden="true">
                 {lang === 'ar' ? <ChevronLeft className="h-3.5 w-3.5" /> : <ChevronRight className="h-3.5 w-3.5" />}
               </span>
               <button
@@ -558,14 +558,14 @@ function DashboardShell() {
                 className={`truncate ${
                   selectedAgency && activeNav === 'agencies'
                     ? 'font-bold text-[#111827] hover:text-[#000000]'
-                    : 'rounded-md border border-[#BAC7C5] bg-[#EFF3F2] px-2.5 py-0.5 font-extrabold text-[#000000]'
+                    : 'rounded-md border border-[#E3EAE5] bg-[#F5F7F5] px-2.5 py-0.5 font-extrabold text-[#000000]'
                 }`}
               >
                 {t.nav[activeNav]}
               </button>
               {activeNav === 'agencies' && selectedAgency && (
                 <>
-                  <span className="text-[#DF4416]" aria-hidden="true">
+                  <span className="text-[#EA580C]" aria-hidden="true">
                     {lang === 'ar' ? <ChevronLeft className="h-3.5 w-3.5" /> : <ChevronRight className="h-3.5 w-3.5" />}
                   </span>
                   <span className="rounded-md border border-[#C2410C] bg-[#FED7AA] px-2.5 py-0.5 font-extrabold text-[#000000] truncate max-w-[180px]">
@@ -594,7 +594,7 @@ function DashboardShell() {
               <button
                 type="button"
                 onClick={() => setGlobalQuery('')}
-                className="absolute top-1/2 end-2.5 -translate-y-1/2 rounded p-0.5 text-[#000000] hover:bg-[#EFF3F2]"
+                className="absolute top-1/2 end-2.5 -translate-y-1/2 rounded p-0.5 text-[#000000] hover:bg-[#F5F7F5]"
                 aria-label={t.common.clearSearch}
               >
                 <X className="h-3 w-3" />
@@ -602,7 +602,7 @@ function DashboardShell() {
             )}
 
             {searchFocused && globalQuery.trim().length > 0 && (
-              <div className="absolute top-full mt-1.5 inset-x-0 z-50 overflow-hidden rounded-xl border border-[#BAC7C5] bg-white shadow-xl">
+              <div className="absolute top-full mt-1.5 inset-x-0 z-50 overflow-hidden rounded-xl border border-[#E3EAE5] bg-white shadow-xl">
                 {searchResults.length === 0 ? (
                   <div className="px-4 py-6 text-center text-xs font-semibold text-[#111827]">
                     {t.common.noSearchResults}
@@ -614,13 +614,13 @@ function DashboardShell() {
                         key={hit.id}
                         type="button"
                         onClick={hit.onSelect}
-                        className="flex w-full items-center justify-between gap-3 px-3.5 py-2.5 text-start transition-colors hover:bg-[#EFF3F2]"
+                        className="flex w-full items-center justify-between gap-3 px-3.5 py-2.5 text-start transition-colors hover:bg-[#F5F7F5]"
                       >
                         <div className="min-w-0">
                           <p className="text-xs font-extrabold text-[#000000] truncate">{hit.title}</p>
                           <p className="text-[11px] font-medium text-[#111827] truncate">{hit.subtitle}</p>
                         </div>
-                        <span className="shrink-0 rounded-md border border-[#BAC7C5] bg-[#EFF3F2] px-2 py-0.5 text-[10px] font-extrabold text-[#000000]">
+                        <span className="shrink-0 rounded-md border border-[#E3EAE5] bg-[#F5F7F5] px-2 py-0.5 text-[10px] font-extrabold text-[#000000]">
                           {categoryLabel(hit.category)}
                         </span>
                       </button>
@@ -641,24 +641,24 @@ function DashboardShell() {
                   setNotifPopoverOpen((v) => !v);
                   setProfileMenuOpen(false);
                 }}
-                className="relative flex h-9 w-9 items-center justify-center rounded-lg border border-[#BAC7C5] bg-[#EFF3F2] text-[#000000] transition-colors hover:border-[#DF4416] hover:bg-[#FFEDD5]"
+                className="relative flex h-9 w-9 items-center justify-center rounded-lg border border-[#E3EAE5] bg-[#F5F7F5] text-[#000000] transition-colors hover:border-[#EA580C] hover:bg-[#FFEDD5]"
                 aria-label={t.nav.notifications}
                 title={t.nav.notifications}
               >
                 <Bell className="h-4 w-4 text-[#000000]" />
                 {alertTotalCount > 0 && (
-                  <span className="absolute -top-1 -end-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[#DF4416] px-1 font-mono text-[10px] font-bold text-white shadow-xs">
+                  <span className="absolute -top-1 -end-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[#EA580C] px-1 font-mono text-[10px] font-bold text-white shadow-xs">
                     {alertTotalCount}
                   </span>
                 )}
               </button>
 
               {notifPopoverOpen && (
-                <div className="absolute end-0 top-full mt-2 z-50 w-80 overflow-hidden rounded-xl border border-[#BAC7C5] bg-white shadow-xl">
-                  <div className="flex items-center justify-between border-b border-[#BAC7C5] bg-[#EFF3F2] px-4 py-3">
+                <div className="absolute end-0 top-full mt-2 z-50 w-80 overflow-hidden rounded-xl border border-[#E3EAE5] bg-white shadow-xl">
+                  <div className="flex items-center justify-between border-b border-[#E3EAE5] bg-[#F5F7F5] px-4 py-3">
                     <span className="text-xs font-extrabold text-[#000000]">{t.nav.notifications}</span>
                     {alertTotalCount > 0 && (
-                      <span className="rounded-md bg-[#DF4416] px-2 py-0.5 font-mono text-[10px] font-bold text-white">
+                      <span className="rounded-md bg-[#EA580C] px-2 py-0.5 font-mono text-[10px] font-bold text-white">
                         {alertTotalCount}
                       </span>
                     )}
@@ -672,9 +672,9 @@ function DashboardShell() {
                           key={sub.id}
                           type="button"
                           onClick={() => navigateTo('subscriptions')}
-                          className="flex w-full items-start gap-2.5 px-4 py-3 text-start transition-colors hover:bg-[#EFF3F2]"
+                          className="flex w-full items-start gap-2.5 px-4 py-3 text-start transition-colors hover:bg-[#F5F7F5]"
                         >
-                          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[#DF4416]" />
+                          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[#EA580C]" />
                           <div className="min-w-0">
                             <p className="text-xs font-bold text-[#000000] truncate">
                               {t.subscriptions.trialAlertExpiring}
@@ -691,9 +691,9 @@ function DashboardShell() {
                         key={item.id}
                         type="button"
                         onClick={() => navigateTo('notifications')}
-                        className="flex w-full items-start gap-2.5 px-4 py-3 text-start transition-colors hover:bg-[#EFF3F2]"
+                        className="flex w-full items-start gap-2.5 px-4 py-3 text-start transition-colors hover:bg-[#F5F7F5]"
                       >
-                        <Bell className="mt-0.5 h-4 w-4 shrink-0 text-[#053332]" />
+                        <Bell className="mt-0.5 h-4 w-4 shrink-0 text-[#12352B]" />
                         <div className="min-w-0">
                           <p className="text-xs font-bold text-[#000000] truncate">
                             {getLocalized(item.title, lang)}
@@ -705,11 +705,11 @@ function DashboardShell() {
                       </button>
                     ))}
                   </div>
-                  <div className="border-t border-[#BAC7C5] bg-[#EFF3F2] px-4 py-2.5">
+                  <div className="border-t border-[#E3EAE5] bg-[#F5F7F5] px-4 py-2.5">
                     <button
                       type="button"
                       onClick={() => navigateTo('notifications')}
-                      className="w-full text-center text-xs font-extrabold text-[#DF4416] hover:underline"
+                      className="w-full text-center text-xs font-extrabold text-[#EA580C] hover:underline"
                     >
                       {t.nav.notifications}
                     </button>
@@ -719,7 +719,7 @@ function DashboardShell() {
             </div>
 
             {/* Top Header Language Switcher */}
-            <div className="flex items-center gap-0.5 rounded-lg border border-[#BAC7C5] bg-[#EFF3F2] p-1">
+            <div className="flex items-center gap-0.5 rounded-lg border border-[#E3EAE5] bg-[#F5F7F5] p-1">
               <Globe className="mx-1 h-3.5 w-3.5 text-[#000000] hidden sm:block" />
               {(['ar', 'fr', 'en'] as Language[])
                 .filter((l) => settings.enabledLanguages.includes(l))
@@ -730,7 +730,7 @@ function DashboardShell() {
                     onClick={() => setLang(l)}
                     className={`rounded-md px-2 py-1 text-[11px] font-extrabold transition-colors whitespace-nowrap ${
                       lang === l
-                        ? 'bg-[#DF4416] text-white shadow-xs'
+                        ? 'bg-[#EA580C] text-white shadow-xs'
                         : 'text-[#000000] hover:bg-white'
                     }`}
                   >
@@ -747,7 +747,7 @@ function DashboardShell() {
                   setProfileMenuOpen((v) => !v);
                   setNotifPopoverOpen(false);
                 }}
-                className="flex items-center gap-2 rounded-lg border border-[#BAC7C5] bg-[#EFF3F2] px-2 py-1.5 text-start transition-colors hover:border-[#DF4416] hover:bg-[#FFEDD5]"
+                className="flex items-center gap-2 rounded-lg border border-[#E3EAE5] bg-[#F5F7F5] px-2 py-1.5 text-start transition-colors hover:border-[#EA580C] hover:bg-[#FFEDD5]"
               >
                 {!avatarFailed ? (
                   <img
@@ -755,10 +755,10 @@ function DashboardShell() {
                     alt={adminName}
                     referrerPolicy="no-referrer"
                     onError={() => setAvatarFailed(true)}
-                    className="h-6 w-6 rounded-full object-cover shrink-0 ring-1 ring-[#053332]/60"
+                    className="h-6 w-6 rounded-full object-cover shrink-0 ring-1 ring-[#12352B]/60"
                   />
                 ) : (
-                  <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#053332] text-[10px] font-bold text-white">
+                  <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#12352B] text-[10px] font-bold text-white">
                     {t.common.brandInitials}
                   </div>
                 )}
@@ -769,8 +769,8 @@ function DashboardShell() {
               </button>
 
               {profileMenuOpen && (
-                <div className="absolute end-0 top-full mt-2 z-50 w-56 overflow-hidden rounded-xl border border-[#BAC7C5] bg-white shadow-xl">
-                  <div className="border-b border-[#BAC7C5] bg-[#EFF3F2] px-4 py-3">
+                <div className="absolute end-0 top-full mt-2 z-50 w-56 overflow-hidden rounded-xl border border-[#E3EAE5] bg-white shadow-xl">
+                  <div className="border-b border-[#E3EAE5] bg-[#F5F7F5] px-4 py-3">
                     <p className="text-xs font-extrabold text-[#000000] truncate">{adminName}</p>
                     <p className="mt-0.5 text-[11px] font-mono font-semibold text-[#111827] truncate">{settings.adminEmail}</p>
                   </div>
@@ -778,25 +778,25 @@ function DashboardShell() {
                     <button
                       type="button"
                       onClick={() => navigateTo('settings')}
-                      className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-xs font-bold text-[#000000] hover:bg-[#EFF3F2]"
+                      className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-xs font-bold text-[#000000] hover:bg-[#F5F7F5]"
                     >
-                      <User className="h-3.5 w-3.5 text-[#DF4416]" />
+                      <User className="h-3.5 w-3.5 text-[#EA580C]" />
                       {t.settings.tabAccount}
                     </button>
                     <button
                       type="button"
                       onClick={() => navigateTo('settings')}
-                      className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-xs font-bold text-[#000000] hover:bg-[#EFF3F2]"
+                      className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-xs font-bold text-[#000000] hover:bg-[#F5F7F5]"
                     >
-                      <Settings className="h-3.5 w-3.5 text-[#053332]" />
+                      <Settings className="h-3.5 w-3.5 text-[#12352B]" />
                       {t.nav.settings}
                     </button>
                     <button
                       type="button"
                       onClick={() => navigateTo('analytics')}
-                      className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-xs font-bold text-[#000000] hover:bg-[#EFF3F2]"
+                      className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-xs font-bold text-[#000000] hover:bg-[#F5F7F5]"
                     >
-                      <BarChart3 className="h-3.5 w-3.5 text-[#053332]" />
+                      <BarChart3 className="h-3.5 w-3.5 text-[#12352B]" />
                       {t.nav.analytics}
                     </button>
                   </div>
@@ -807,7 +807,7 @@ function DashboardShell() {
         </header>
 
         {/* Honest Demo Mode Strip */}
-        <div className="border-b border-[#BAC7C5] bg-[#F7F9F8] px-4 py-2 text-[11px] font-bold text-[#111827] sm:px-6 no-print">
+        <div className="border-b border-[#E3EAE5] bg-[#F7F9F8] px-4 py-2 text-[11px] font-bold text-[#111827] sm:px-6 no-print">
           {t.common.demoBannerText}
         </div>
 
