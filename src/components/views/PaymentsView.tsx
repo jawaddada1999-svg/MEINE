@@ -41,13 +41,13 @@ const BRAND_LOGO_SRC = '/assets/aistudio/IMG_8325_5ae20b19.jpeg';
 function statusSelectTone(status: PaymentStatus): string {
   switch (status) {
     case 'paid':
-      return 'border-[#15803D] bg-[#BBF7D0] text-[#000000]';
+      return 'border-[#15803D] bg-[#BBF7D0] text-[#1F2937]';
     case 'pending':
-      return 'border-[#B45309] bg-[#FDE68A] text-[#000000]';
+      return 'border-[#B45309] bg-[#FDE68A] text-[#1F2937]';
     case 'overdue':
-      return 'border-[#B91C1C] bg-[#FECACA] text-[#000000]';
+      return 'border-[#B91C1C] bg-[#FECACA] text-[#1F2937]';
     case 'refunded':
-      return 'border-[#64748B] bg-[#E2E8F0] text-[#000000]';
+      return 'border-[#64748B] bg-[#E2E8F0] text-[#1F2937]';
   }
 }
 
@@ -165,7 +165,7 @@ export function PaymentsView({ initialStatusFilter, onConsumeInitialFilter }: Pa
 
   const renderTimingBadge = (pay: Payment) => {
     if (pay.status === 'refunded') {
-      return <span className="text-[11px] font-bold text-[#111827]">—</span>;
+      return <span className="text-[11px] font-bold text-[#1F2937]">—</span>;
     }
 
     if (pay.status === 'paid') {
@@ -174,13 +174,13 @@ export function PaymentsView({ initialStatusFilter, onConsumeInitialFilter }: Pa
       if (diff < 0) {
         const lateDays = Math.abs(diff);
         return (
-          <span className="inline-flex items-center gap-1 rounded-md border border-[#B45309] bg-[#FDE68A] px-2 py-0.5 text-[11px] font-bold text-[#000000] tabular-nums whitespace-nowrap">
+          <span className="inline-flex items-center gap-1 rounded-md border border-[#B45309] bg-[#FDE68A] px-2 py-0.5 text-[11px] font-bold text-[#1F2937] tabular-nums whitespace-nowrap">
             {formatNumber(lateDays, lang)} {t.payments.paidLateDays}
           </span>
         );
       }
       return (
-        <span className="inline-flex items-center gap-1 rounded-md border border-[#15803D] bg-[#BBF7D0] px-2 py-0.5 text-[11px] font-bold text-[#000000] whitespace-nowrap">
+        <span className="inline-flex items-center gap-1 rounded-md border border-[#15803D] bg-[#BBF7D0] px-2 py-0.5 text-[11px] font-bold text-[#1F2937] whitespace-nowrap">
           {t.payments.paidOnTime}
         </span>
       );
@@ -190,20 +190,20 @@ export function PaymentsView({ initialStatusFilter, onConsumeInitialFilter }: Pa
     if (delta < 0) {
       const overdueDays = Math.abs(delta);
       return (
-        <span className="inline-flex items-center gap-1 rounded-md border border-[#B91C1C] bg-[#FECACA] px-2 py-0.5 text-[11px] font-bold text-[#000000] tabular-nums whitespace-nowrap">
+        <span className="inline-flex items-center gap-1 rounded-md border border-[#B91C1C] bg-[#FECACA] px-2 py-0.5 text-[11px] font-bold text-[#1F2937] tabular-nums whitespace-nowrap">
           {formatNumber(overdueDays, lang)} {t.payments.daysOverdue}
         </span>
       );
     }
     if (delta === 0) {
       return (
-        <span className="inline-flex items-center gap-1 rounded-md border border-[#B45309] bg-[#FDE68A] px-2 py-0.5 text-[11px] font-bold text-[#000000] whitespace-nowrap">
+        <span className="inline-flex items-center gap-1 rounded-md border border-[#B45309] bg-[#FDE68A] px-2 py-0.5 text-[11px] font-bold text-[#1F2937] whitespace-nowrap">
           {t.payments.dueToday}
         </span>
       );
     }
     return (
-      <span className="inline-flex items-center gap-1 rounded-md border border-[#053332] bg-[#D1E7DF] px-2 py-0.5 text-[11px] font-bold text-[#000000] tabular-nums whitespace-nowrap">
+      <span className="inline-flex items-center gap-1 rounded-md border border-[#12352B] bg-[#D1E7DF] px-2 py-0.5 text-[11px] font-bold text-[#1F2937] tabular-nums whitespace-nowrap">
         {formatNumber(delta, lang)} {t.payments.daysRemaining}
       </span>
     );
@@ -269,15 +269,15 @@ export function PaymentsView({ initialStatusFilter, onConsumeInitialFilter }: Pa
         />
       </div>
 
-      <div className="flex items-start gap-2.5 rounded-xl border border-[#C6D1CF] bg-[#EFF3F2] px-4 py-3 text-xs font-bold text-[#000000]">
-        <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#053332]" />
+      <div className="flex items-start gap-2.5 rounded-xl border border-[#E3EAE5] bg-[#F5F7F5] px-4 py-3 text-xs font-bold text-[#1F2937]">
+        <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#12352B]" />
         <span>{t.payments.paymentRuleNotice}</span>
       </div>
 
       {/* Filters */}
       <div className="ibonda-filter-bar">
         <div className="relative min-w-[200px] flex-1">
-          <Search className="pointer-events-none absolute top-1/2 start-3 h-4 w-4 -translate-y-1/2 text-[#053332]" />
+          <Search className="pointer-events-none absolute top-1/2 start-3 h-4 w-4 -translate-y-1/2 text-[#12352B]" />
           <input
             type="text"
             value={search}
@@ -340,7 +340,7 @@ export function PaymentsView({ initialStatusFilter, onConsumeInitialFilter }: Pa
                 <th className="px-3.5 py-3 text-end font-semibold whitespace-nowrap">{t.common.actions}</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#DDE8E7]">
+            <tbody className="divide-y divide-[#E3EAE5]">
               {paginated.length === 0 ? (
                 <tr>
                   <td colSpan={11} className="px-4 py-12 text-center text-[#374151]">
@@ -353,31 +353,31 @@ export function PaymentsView({ initialStatusFilter, onConsumeInitialFilter }: Pa
                   const pl = plans.find((p) => p.id === pay.planId);
                   return (
                     <tr key={pay.id} className="ibonda-table-row">
-                      <td className="px-3.5 py-3.5 font-mono font-bold text-[#000000] whitespace-nowrap">
+                      <td className="px-3.5 py-3.5 font-mono font-bold text-[#1F2937] whitespace-nowrap">
                         {pay.transactionRef}
                       </td>
-                      <td className="px-3.5 py-3.5 font-bold text-[#000000] whitespace-nowrap">
+                      <td className="px-3.5 py-3.5 font-bold text-[#1F2937] whitespace-nowrap">
                         {ag ? getLocalized(ag.name, lang) : '—'}
                       </td>
                       <td className="px-3.5 py-3.5 whitespace-nowrap">
-                        <span className="inline-flex items-center rounded-md border border-[#C6D1CF] bg-[#EFF3F2] px-2 py-0.5 text-[11px] font-bold text-[#053332]">
+                        <span className="inline-flex items-center rounded-md border border-[#E3EAE5] bg-[#F5F7F5] px-2 py-0.5 text-[11px] font-bold text-[#12352B]">
                           {pl ? getLocalized(pl.name, lang) : '—'}
                         </span>
                       </td>
-                      <td className="px-3.5 py-3.5 text-end font-extrabold text-[#000000] tabular-nums whitespace-nowrap">
+                      <td className="px-3.5 py-3.5 text-end font-extrabold text-[#1F2937] tabular-nums whitespace-nowrap">
                         {formatCurrency(pay.amount, settings.currency, lang)}
                       </td>
-                      <td className="px-3.5 py-3.5 font-mono text-[11px] font-semibold text-[#000000] tabular-nums whitespace-nowrap">
+                      <td className="px-3.5 py-3.5 font-mono text-[11px] font-semibold text-[#1F2937] tabular-nums whitespace-nowrap">
                         {pay.paymentDate || (
                           <span className="font-sans font-medium text-[#6B7280]">{t.payments.notPaidYet}</span>
                         )}
                       </td>
-                      <td className="px-3.5 py-3.5 font-mono text-[11px] font-semibold text-[#000000] tabular-nums whitespace-nowrap">
+                      <td className="px-3.5 py-3.5 font-mono text-[11px] font-semibold text-[#1F2937] tabular-nums whitespace-nowrap">
                         {pay.dueDate}
                       </td>
                       <td className="px-3.5 py-3.5 whitespace-nowrap">{renderTimingBadge(pay)}</td>
                       <td className="px-3.5 py-3.5 whitespace-nowrap">
-                        <span className="inline-flex items-center rounded-md border border-[#C2410C] bg-[#FED7AA] px-2 py-0.5 text-[11px] font-bold text-[#000000]">
+                        <span className="inline-flex items-center rounded-md border border-[#C2410C] bg-[#FED7AA] px-2 py-0.5 text-[11px] font-bold text-[#1F2937]">
                           {t.paymentMethod[pay.method]}
                         </span>
                       </td>
@@ -391,7 +391,7 @@ export function PaymentsView({ initialStatusFilter, onConsumeInitialFilter }: Pa
                           )}`}
                         >
                           {(['paid', 'pending', 'overdue', 'refunded'] as PaymentStatus[]).map((st) => (
-                            <option key={st} value={st} className="bg-white text-[#000000]">
+                            <option key={st} value={st} className="bg-white text-[#1F2937]">
                               {t.paymentStatus[st]}
                             </option>
                           ))}
@@ -411,9 +411,9 @@ export function PaymentsView({ initialStatusFilter, onConsumeInitialFilter }: Pa
                             <button
                               type="button"
                               onClick={() => setConfirmAction({ type: 'confirm', payment: pay })}
-                              className="inline-flex items-center gap-1 rounded-md bg-[#053332] px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-[#0A4E4C] whitespace-nowrap"
+                              className="inline-flex items-center gap-1 rounded-md bg-[#12352B] px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-[#1B4335] whitespace-nowrap"
                             >
-                              <CheckCircle2 className="h-3 w-3 text-[#DF4416]" />
+                              <CheckCircle2 className="h-3 w-3 text-[#EA580C]" />
                               {t.payments.confirmPaymentAction}
                             </button>
                           )}
@@ -431,7 +431,7 @@ export function PaymentsView({ initialStatusFilter, onConsumeInitialFilter }: Pa
                             <button
                               type="button"
                               onClick={() => setConfirmAction({ type: 'refund', payment: pay })}
-                              className="rounded-md border border-[#C6D9D7] bg-white p-1.5 text-[#000000] hover:bg-[#EDF5F4]"
+                              className="rounded-md border border-[#E3EAE5] bg-white p-1.5 text-[#1F2937] hover:bg-[#EAF0EC]"
                               title={t.payments.refundAction}
                             >
                               <RotateCcw className="h-3.5 w-3.5" />
@@ -440,9 +440,9 @@ export function PaymentsView({ initialStatusFilter, onConsumeInitialFilter }: Pa
                           <button
                             type="button"
                             onClick={() => setInvoicePayment(pay)}
-                            className="inline-flex items-center gap-1 rounded-md border border-[#C6D9D7] bg-[#F4FAFA] px-2.5 py-1 text-[11px] font-bold text-[#000000] hover:border-[#DF4416] hover:bg-[#FFEDD5] whitespace-nowrap"
+                            className="inline-flex items-center gap-1 rounded-md border border-[#E3EAE5] bg-[#F5F7F5] px-2.5 py-1 text-[11px] font-bold text-[#1F2937] hover:border-[#EA580C] hover:bg-[#FFEDD5] whitespace-nowrap"
                           >
-                            <FileText className="h-3 w-3 text-[#DF4416]" />
+                            <FileText className="h-3 w-3 text-[#EA580C]" />
                             {t.payments.viewInvoice}
                           </button>
                         </div>
@@ -472,7 +472,7 @@ export function PaymentsView({ initialStatusFilter, onConsumeInitialFilter }: Pa
       >
         <form onSubmit={handleRecordSubmit} className="space-y-4">
           <div>
-            <label className="mb-1 block text-xs font-semibold text-[#000000]">{t.payments.selectAgency}</label>
+            <label className="mb-1 block text-xs font-semibold text-[#1F2937]">{t.payments.selectAgency}</label>
             <select
               value={form.agencyId}
               onChange={(e) => {
@@ -498,7 +498,7 @@ export function PaymentsView({ initialStatusFilter, onConsumeInitialFilter }: Pa
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="mb-1 block text-xs font-semibold text-[#000000]">{t.payments.transactionRef}</label>
+              <label className="mb-1 block text-xs font-semibold text-[#1F2937]">{t.payments.transactionRef}</label>
               <input
                 type="text"
                 required
@@ -508,7 +508,7 @@ export function PaymentsView({ initialStatusFilter, onConsumeInitialFilter }: Pa
               />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-semibold text-[#000000]">{t.payments.colAmount}</label>
+              <label className="mb-1 block text-xs font-semibold text-[#1F2937]">{t.payments.colAmount}</label>
               <input
                 type="number"
                 min={1}
@@ -522,7 +522,7 @@ export function PaymentsView({ initialStatusFilter, onConsumeInitialFilter }: Pa
 
           <div className="grid grid-cols-3 gap-3">
             <div>
-              <label className="mb-1 block text-xs font-semibold text-[#000000]">{t.payments.method}</label>
+              <label className="mb-1 block text-xs font-semibold text-[#1F2937]">{t.payments.method}</label>
               <select
                 value={form.method}
                 onChange={(e) => setForm({ ...form, method: e.target.value as PaymentMethod })}
@@ -535,7 +535,7 @@ export function PaymentsView({ initialStatusFilter, onConsumeInitialFilter }: Pa
               </select>
             </div>
             <div>
-              <label className="mb-1 block text-xs font-semibold text-[#000000]">{t.payments.paymentDate}</label>
+              <label className="mb-1 block text-xs font-semibold text-[#1F2937]">{t.payments.paymentDate}</label>
               <input
                 type="date"
                 value={form.paymentDate}
@@ -544,7 +544,7 @@ export function PaymentsView({ initialStatusFilter, onConsumeInitialFilter }: Pa
               />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-semibold text-[#000000]">{t.payments.dueDate}</label>
+              <label className="mb-1 block text-xs font-semibold text-[#1F2937]">{t.payments.dueDate}</label>
               <input
                 type="date"
                 value={form.dueDate}
@@ -555,7 +555,7 @@ export function PaymentsView({ initialStatusFilter, onConsumeInitialFilter }: Pa
           </div>
 
           <div>
-            <label className="mb-1 block text-xs font-semibold text-[#000000]">{t.common.notes}</label>
+            <label className="mb-1 block text-xs font-semibold text-[#1F2937]">{t.common.notes}</label>
             <textarea
               rows={2}
               value={form.notes}
@@ -564,7 +564,7 @@ export function PaymentsView({ initialStatusFilter, onConsumeInitialFilter }: Pa
             />
           </div>
 
-          <div className="flex justify-end gap-2 border-t border-[#D6E4E3] pt-4">
+          <div className="flex justify-end gap-2 border-t border-[#E3EAE5] pt-4">
             <button
               type="button"
               onClick={() => setShowRecordModal(false)}
@@ -610,15 +610,15 @@ export function PaymentsView({ initialStatusFilter, onConsumeInitialFilter }: Pa
       >
         {invoicePayment && (
           <div className="print-only-container space-y-5 text-xs">
-            <div className="flex items-start justify-between border-b border-[#D6E4E3] pb-4">
+            <div className="flex items-start justify-between border-b border-[#E3EAE5] pb-4">
               <div className="flex items-center gap-3">
                 <img
                   src={BRAND_LOGO_SRC}
                   alt={t.common.appTitle}
-                  className="h-11 w-11 rounded-xl border border-[#C6D9D7] object-cover"
+                  className="h-11 w-11 rounded-xl border border-[#E3EAE5] object-cover"
                 />
                 <div>
-                  <h2 className="text-lg font-extrabold text-[#000000]">
+                  <h2 className="text-lg font-extrabold text-[#1F2937]">
                     {getLocalized(settings.platformName, lang) || t.common.appTitle}
                   </h2>
                   <p className="text-[#374151]">{settings.officialEmail}</p>
@@ -627,28 +627,28 @@ export function PaymentsView({ initialStatusFilter, onConsumeInitialFilter }: Pa
               </div>
               <div className="text-end">
                 <p className="text-[#374151]">{t.payments.invoiceNumber}</p>
-                <p className="font-mono text-sm font-black text-[#DF4416]">{invoicePayment.transactionRef}</p>
-                <p className="mt-1 font-mono text-[#000000]">{invoicePayment.paymentDate || invoicePayment.dueDate}</p>
+                <p className="font-mono text-sm font-black text-[#EA580C]">{invoicePayment.transactionRef}</p>
+                <p className="mt-1 font-mono text-[#1F2937]">{invoicePayment.paymentDate || invoicePayment.dueDate}</p>
               </div>
             </div>
 
             <div className="grid grid-cols-2 gap-4">
               <div>
                 <p className="text-[#374151]">{t.payments.billedTo}</p>
-                <p className="mt-1 font-bold text-[#000000]">{invoiceAgency ? getLocalized(invoiceAgency.name, lang) : '—'}</p>
+                <p className="mt-1 font-bold text-[#1F2937]">{invoiceAgency ? getLocalized(invoiceAgency.name, lang) : '—'}</p>
                 <p className="text-[#374151]">{invoiceAgency ? getLocalized(invoiceAgency.city, lang) : ''}</p>
                 <p className="text-[#374151] font-mono">{invoiceAgency?.email}</p>
               </div>
               <div className="text-end">
                 <p className="text-[#374151]">{t.payments.colStatus}</p>
-                <p className="mt-1 font-bold text-[#000000]">{t.paymentStatus[invoicePayment.status]}</p>
-                <p className="text-[#053332] font-semibold">{t.paymentMethod[invoicePayment.method]}</p>
+                <p className="mt-1 font-bold text-[#1F2937]">{t.paymentStatus[invoicePayment.status]}</p>
+                <p className="text-[#12352B] font-semibold">{t.paymentMethod[invoicePayment.method]}</p>
               </div>
             </div>
 
-            <div className="rounded-lg border border-[#C6D9D7] overflow-hidden">
+            <div className="rounded-lg border border-[#E3EAE5] overflow-hidden">
               <table className="w-full text-start">
-                <thead className="bg-[#053332] text-white">
+                <thead className="bg-[#12352B] text-white">
                   <tr>
                     <th className="px-4 py-2.5 text-start font-semibold">{t.payments.colPlan}</th>
                     <th className="px-4 py-2.5 text-end font-semibold">{t.payments.colAmount}</th>
@@ -656,10 +656,10 @@ export function PaymentsView({ initialStatusFilter, onConsumeInitialFilter }: Pa
                 </thead>
                 <tbody>
                   <tr>
-                    <td className="px-4 py-3 font-semibold text-[#000000]">
+                    <td className="px-4 py-3 font-semibold text-[#1F2937]">
                       {invoicePlan ? getLocalized(invoicePlan.name, lang) : t.nav.subscriptions}
                     </td>
-                    <td className="px-4 py-3 text-end font-extrabold text-[#000000] tabular-nums">
+                    <td className="px-4 py-3 text-end font-extrabold text-[#1F2937] tabular-nums">
                       {formatCurrency(invoicePayment.amount, settings.currency, lang)}
                     </td>
                   </tr>
@@ -669,7 +669,7 @@ export function PaymentsView({ initialStatusFilter, onConsumeInitialFilter }: Pa
 
             {invoicePayment.notes && (
               <p className="text-[#374151]">
-                <span className="font-semibold text-[#000000]">{t.common.notes}: </span>
+                <span className="font-semibold text-[#1F2937]">{t.common.notes}: </span>
                 {getLocalized(invoicePayment.notes, lang)}
               </p>
             )}
