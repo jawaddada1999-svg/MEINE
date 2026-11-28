@@ -82,8 +82,8 @@ export function OverviewView({
   }, [lang, year]);
   const months = useMemo(() => Array.from({ length: 12 }, (_, index) =>
     `${year}-${String(index + 1).padStart(2, '0')}`
-  ).slice(0, currentMonth), [year, currentMonth]);
-  const visibleMonths = useMemo(() => months.slice(-periodMonths), [months, periodMonths]);
+  ), [year]);
+  const visibleMonths = useMemo(() => periodMonths === 12 ? months : months.slice(0, currentMonth).slice(-periodMonths), [months, periodMonths, currentMonth]);
 
   const agencyGrowthData = useMemo(
     () =>
@@ -97,7 +97,7 @@ export function OverviewView({
   const monthlyRevenueData = useMemo(
     () =>
       months.map((ym) => ({
-        label: ym.slice(5),
+        label: monthNames[Number(ym.slice(5, 7)) - 1],
         value: payments
           .filter((p) => p.status === 'paid' && (p.paymentDate || p.createdAt).slice(0, 7) === ym)
           .reduce((sum, p) => sum + p.amount, 0),
