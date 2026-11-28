@@ -69,8 +69,8 @@ export function SettingsView() {
             onClick={() => setTab(item.key)}
             className={`rounded-lg px-3.5 py-2 text-xs font-bold transition-colors whitespace-nowrap ${
               tab === item.key
-                ? 'bg-[#053332] text-white shadow-xs'
-                : 'text-[#000000] hover:bg-white/80 hover:text-[#DF4416]'
+                ? 'bg-[#12352B] text-white shadow-xs'
+                : 'text-[#1F2937] hover:bg-white/80 hover:text-[#EA580C]'
             }`}
           >
             {item.label}
@@ -86,7 +86,7 @@ export function SettingsView() {
           <div className="space-y-4 max-w-2xl">
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div>
-                <label className="mb-1 block text-xs font-bold text-[#000000]">{t.settings.platformName}</label>
+                <label className="mb-1 block text-xs font-bold text-[#1F2937]">{t.settings.platformName}</label>
                 <input
                   type="text"
                   value={getLocalized(form.platformName, lang)}
@@ -97,7 +97,7 @@ export function SettingsView() {
                 />
               </div>
               <div>
-                <label className="mb-1 block text-xs font-bold text-[#000000]">{t.settings.officialEmail}</label>
+                <label className="mb-1 block text-xs font-bold text-[#1F2937]">{t.settings.officialEmail}</label>
                 <input
                   type="email"
                   value={form.officialEmail}
@@ -106,7 +106,7 @@ export function SettingsView() {
                 />
               </div>
               <div>
-                <label className="mb-1 block text-xs font-bold text-[#000000]">{t.settings.officialPhone}</label>
+                <label className="mb-1 block text-xs font-bold text-[#1F2937]">{t.settings.officialPhone}</label>
                 <input
                   type="text"
                   value={form.officialPhone}
@@ -116,7 +116,7 @@ export function SettingsView() {
               </div>
             </div>
             <div>
-              <label className="mb-1 block text-xs font-bold text-[#000000]">{t.settings.platformDesc}</label>
+              <label className="mb-1 block text-xs font-bold text-[#1F2937]">{t.settings.platformDesc}</label>
               <textarea
                 rows={3}
                 value={form.description[lang]}
@@ -135,7 +135,7 @@ export function SettingsView() {
         {tab === 'language' && (
           <div className="space-y-4 max-w-xl">
             <div>
-              <label className="mb-1.5 block text-xs font-bold text-[#000000]">{t.settings.defaultLanguage}</label>
+              <label className="mb-1.5 block text-xs font-bold text-[#1F2937]">{t.settings.defaultLanguage}</label>
               <select
                 value={lang}
                 onChange={(e) => {
@@ -151,10 +151,10 @@ export function SettingsView() {
               </select>
             </div>
             <div>
-              <label className="mb-2 block text-xs font-bold text-[#000000]">{t.settings.enabledLanguages}</label>
+              <label className="mb-2 block text-xs font-bold text-[#1F2937]">{t.settings.enabledLanguages}</label>
               <div className="space-y-2 rounded-lg border border-[#B2D3D0] bg-white p-3.5 text-xs">
                 {(['ar', 'fr', 'en'] as Language[]).map((l) => (
-                  <label key={l} className="flex items-center gap-2.5 text-[#000000] font-bold cursor-pointer">
+                  <label key={l} className="flex items-center gap-2.5 text-[#1F2937] font-bold cursor-pointer">
                     <input
                       type="checkbox"
                       checked={form.enabledLanguages.includes(l)}
@@ -164,7 +164,7 @@ export function SettingsView() {
                           : form.enabledLanguages.filter((x) => x !== l);
                         if (next.length > 0) setForm({ ...form, enabledLanguages: next });
                       }}
-                      className="accent-[#DF4416]"
+                      className="accent-[#EA580C]"
                     />
                     <span>{t.common.languageName[l]}</span>
                   </label>
@@ -178,7 +178,7 @@ export function SettingsView() {
           <div className="space-y-4 max-w-xl">
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div>
-                <label className="mb-1 block text-xs font-bold text-[#000000]">{t.settings.adminName}</label>
+                <label className="mb-1 block text-xs font-bold text-[#1F2937]">{t.settings.adminName}</label>
                 <input
                   type="text"
                   value={getLocalized(form.adminName, lang)}
@@ -189,7 +189,7 @@ export function SettingsView() {
                 />
               </div>
               <div>
-                <label className="mb-1 block text-xs font-bold text-[#000000]">{t.settings.adminEmail}</label>
+                <label className="mb-1 block text-xs font-bold text-[#1F2937]">{t.settings.adminEmail}</label>
                 <input
                   type="email"
                   value={form.adminEmail}
@@ -198,8 +198,8 @@ export function SettingsView() {
                 />
               </div>
             </div>
-            <div className="flex items-start gap-2.5 rounded-lg border border-[#B2D3D0] bg-white px-3.5 py-2.5 text-xs font-semibold text-[#000000]">
-              <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#053332]" />
+            <div className="flex items-start gap-2.5 rounded-lg border border-[#B2D3D0] bg-white px-3.5 py-2.5 text-xs font-semibold text-[#1F2937]">
+              <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#12352B]" />
               <span>{t.settings.passwordAuthNotice}</span>
             </div>
           </div>
@@ -208,19 +208,19 @@ export function SettingsView() {
         {tab === 'security' && (
           <div className="space-y-5">
             <div className="space-y-3 max-w-xl">
-              <label className="flex items-center gap-2.5 rounded-lg border border-[#B2D3D0] bg-white px-3.5 py-2.5 text-xs font-bold text-[#000000] cursor-pointer">
+              <label className="flex items-center gap-2.5 rounded-lg border border-[#B2D3D0] bg-white px-3.5 py-2.5 text-xs font-bold text-[#1F2937] cursor-pointer">
                 <input
                   type="checkbox"
                   checked={form.twoFactorRequired}
                   onChange={(e) => setForm({ ...form, twoFactorRequired: e.target.checked })}
-                  className="accent-[#DF4416]"
+                  className="accent-[#EA580C]"
                 />
-                <ShieldCheck className="h-4 w-4 text-[#053332]" />
+                <ShieldCheck className="h-4 w-4 text-[#12352B]" />
                 <span>{t.settings.twoFactorLabel}</span>
               </label>
 
               <div>
-                <label className="mb-1 block text-xs font-bold text-[#000000]">{t.settings.sessionTimeoutLabel}</label>
+                <label className="mb-1 block text-xs font-bold text-[#1F2937]">{t.settings.sessionTimeoutLabel}</label>
                 <input
                   type="number"
                   min={15}
@@ -234,21 +234,21 @@ export function SettingsView() {
               </div>
 
               <div className="rounded-lg border-2 border-[#C2410C] bg-[#FED7AA] p-3.5 text-xs">
-                <p className="font-black text-[#000000]">{t.settings.activeSessionTitle}</p>
-                <p className="mt-1 font-semibold text-[#111827]">{t.settings.activeSessionDesc}</p>
+                <p className="font-black text-[#1F2937]">{t.settings.activeSessionTitle}</p>
+                <p className="mt-1 font-semibold text-[#1F2937]">{t.settings.activeSessionDesc}</p>
               </div>
             </div>
 
             <div>
-              <h3 className="mb-2 text-xs font-extrabold text-[#000000]">{t.settings.auditLogTitle}</h3>
-              <div className="ibonda-table-wrap max-h-64 overflow-y-auto divide-y divide-[#DDE8E7]">
+              <h3 className="mb-2 text-xs font-extrabold text-[#1F2937]">{t.settings.auditLogTitle}</h3>
+              <div className="ibonda-table-wrap max-h-64 overflow-y-auto divide-y divide-[#E3EAE5]">
                 {activities.slice(0, 15).map((act) => (
                   <div key={act.id} className="ibonda-table-row flex items-center justify-between px-4 py-2.5 text-xs">
                     <div>
-                      <p className="font-bold text-[#000000]">{getLocalized(act.message, lang)}</p>
+                      <p className="font-bold text-[#1F2937]">{getLocalized(act.message, lang)}</p>
                       <p className="text-[11px] font-medium text-[#374151]">{getLocalized(act.actor, lang)}</p>
                     </div>
-                    <span className="rounded-md bg-[#E6ECEB] px-2 py-0.5 font-mono text-[11px] font-bold text-[#053332] tabular-nums">
+                    <span className="rounded-md bg-[#E6ECEB] px-2 py-0.5 font-mono text-[11px] font-bold text-[#12352B] tabular-nums">
                       {act.timestamp}
                     </span>
                   </div>
@@ -262,7 +262,7 @@ export function SettingsView() {
           <div className="space-y-5 max-w-2xl">
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div>
-                <label className="mb-1 block text-xs font-bold text-[#000000]">{t.settings.currencyLabel}</label>
+                <label className="mb-1 block text-xs font-bold text-[#1F2937]">{t.settings.currencyLabel}</label>
                 <select
                   value={form.currency}
                   onChange={(e) => setForm({ ...form, currency: e.target.value as 'MAD' | 'EUR' | 'USD' })}
@@ -274,7 +274,7 @@ export function SettingsView() {
                 </select>
               </div>
               <div>
-                <label className="mb-1 block text-xs font-bold text-[#000000]">{t.settings.timezoneLabel}</label>
+                <label className="mb-1 block text-xs font-bold text-[#1F2937]">{t.settings.timezoneLabel}</label>
                 <input
                   type="text"
                   value={getLocalized(form.timezone, lang)}
@@ -285,7 +285,7 @@ export function SettingsView() {
                 />
               </div>
               <div>
-                <label className="mb-1 block text-xs font-bold text-[#000000]">{t.settings.trialDurationLabel}</label>
+                <label className="mb-1 block text-xs font-bold text-[#1F2937]">{t.settings.trialDurationLabel}</label>
                 <input
                   type="number"
                   min={1}
@@ -296,7 +296,7 @@ export function SettingsView() {
                 />
               </div>
               <div>
-                <label className="mb-1 block text-xs font-bold text-[#000000]">{t.settings.trialWarningLabel}</label>
+                <label className="mb-1 block text-xs font-bold text-[#1F2937]">{t.settings.trialWarningLabel}</label>
                 <input
                   type="number"
                   min={1}
@@ -309,29 +309,29 @@ export function SettingsView() {
             </div>
 
             <div className="space-y-2 border-t border-[#BCE1DD] pt-4">
-              <p className="text-xs font-extrabold text-[#000000]">{t.settings.alertsSection}</p>
-              <label className="flex items-center gap-2 text-xs font-semibold text-[#000000] cursor-pointer">
+              <p className="text-xs font-extrabold text-[#1F2937]">{t.settings.alertsSection}</p>
+              <label className="flex items-center gap-2 text-xs font-semibold text-[#1F2937] cursor-pointer">
                 <input
                   type="checkbox"
                   checked={form.notifyOnTrialExpiry}
                   onChange={(e) => setForm({ ...form, notifyOnTrialExpiry: e.target.checked })}
-                  className="accent-[#DF4416]"
+                  className="accent-[#EA580C]"
                 />
                 <span>{t.settings.notifyTrialExpiry}</span>
               </label>
-              <label className="flex items-center gap-2 text-xs font-semibold text-[#000000] cursor-pointer">
+              <label className="flex items-center gap-2 text-xs font-semibold text-[#1F2937] cursor-pointer">
                 <input
                   type="checkbox"
                   checked={form.notifyOnOverduePayment}
                   onChange={(e) => setForm({ ...form, notifyOnOverduePayment: e.target.checked })}
-                  className="accent-[#DF4416]"
+                  className="accent-[#EA580C]"
                 />
                 <span>{t.settings.notifyOverduePayment}</span>
               </label>
             </div>
 
             <div className="space-y-3 border-t border-[#BCE1DD] pt-4">
-              <p className="text-xs font-extrabold text-[#000000]">{t.settings.backupSection}</p>
+              <p className="text-xs font-extrabold text-[#1F2937]">{t.settings.backupSection}</p>
               <p className="text-xs font-medium text-[#374151] leading-relaxed">{t.settings.backupHonestNote}</p>
               <div className="flex flex-wrap gap-2">
                 <button
@@ -339,7 +339,7 @@ export function SettingsView() {
                   onClick={exportBackup}
                   className="ibonda-btn-secondary inline-flex items-center gap-1.5"
                 >
-                  <Download className="h-3.5 w-3.5 text-[#053332]" />
+                  <Download className="h-3.5 w-3.5 text-[#12352B]" />
                   {t.settings.exportJsonBackup}
                 </button>
                 <button
