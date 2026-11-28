@@ -423,7 +423,7 @@ function DashboardShell() {
                   collapsed ? 'justify-center px-2 py-2.5' : 'justify-between gap-2 px-3 py-2.5'
                 } ${
                   active
-                    ? 'bg-[#EA580C] text-white shadow-sm'
+                    ? 'bg-[#16966A] text-white shadow-sm'
                     : 'text-white/95 hover:bg-[#1B4335] hover:text-white'
                 }`}
               >
@@ -499,7 +499,7 @@ function DashboardShell() {
   };
 
   return (
-    <div className="min-h-screen bg-white text-[#1F2937] flex">
+    <div className="min-h-screen bg-[#F5F7F5] text-[#1F2937] flex">
       {/* Desktop Collapsible Sidebar */}
       <aside
         className={`hidden lg:block lg:shrink-0 border-e border-[#1B4335] transition-[width] duration-200 no-print ${
@@ -523,9 +523,9 @@ function DashboardShell() {
       )}
 
       {/* Main Content Shell */}
-      <div className="flex min-w-0 flex-1 flex-col bg-white">
+      <div className="flex min-w-0 flex-1 flex-col bg-[#F5F7F5]">
         {/* Top Header */}
-        <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-3 border-b border-[#E3EAE5] bg-white px-4 sm:px-6 no-print">
+        <header className="ibonda-admin-header sticky top-0 z-30 flex h-16 items-center justify-between gap-3 border-b border-[#1B4335] bg-[#1B4335] px-4 sm:px-6 no-print">
           {/* Start: Menu Button + Breadcrumb */}
           <div className="flex items-center gap-3 min-w-0">
             <button
@@ -812,7 +812,7 @@ function DashboardShell() {
         </div>
 
         {/* Active View Viewport */}
-        <main className="flex-1 bg-white p-4 sm:p-6">
+        <main className="flex-1 bg-[#F5F7F5] p-4 sm:p-6">
           <div key={activeNav} className="mx-auto max-w-[1400px]">
             {renderView()}
           </div>
