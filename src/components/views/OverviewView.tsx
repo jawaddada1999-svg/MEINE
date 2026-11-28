@@ -111,17 +111,17 @@ export function OverviewView({
       {
         label: t.agencyStatus.active,
         value: agencies.filter((a) => a.status === 'active').length,
-        color: '#15803D',
+        color: '#16966A',
       },
       {
         label: t.agencyStatus.free_trial,
         value: agencies.filter((a) => a.status === 'free_trial').length,
-        color: '#053332',
+        color: '#12352B',
       },
       {
         label: t.agencyStatus.pending_payment,
         value: agencies.filter((a) => a.status === 'pending_payment').length,
-        color: '#DF4416',
+        color: '#EA580C',
       },
       {
         label: t.agencyStatus.expired,
@@ -141,7 +141,7 @@ export function OverviewView({
       {
         label: t.agencyStatus.trial_rejected,
         value: agencies.filter((a) => a.status === 'trial_rejected').length,
-        color: '#B45309',
+        color: '#0284C7',
       },
     ],
     [agencies, t]
@@ -225,7 +225,7 @@ export function OverviewView({
               onClick={onQuickAddPlan}
               className="ibonda-btn-secondary shrink-0"
             >
-              <Layers className="h-3.5 w-3.5 text-[#053332]" />
+              <Layers className="h-3.5 w-3.5 text-[#12352B]" />
               {t.overview.addPlan}
             </button>
             <button
@@ -233,7 +233,7 @@ export function OverviewView({
               onClick={onQuickSendNotification}
               className="ibonda-btn-secondary shrink-0"
             >
-              <Bell className="h-3.5 w-3.5 text-[#DF4416]" />
+              <Bell className="h-3.5 w-3.5 text-[#EA580C]" />
               {t.overview.sendNotification}
             </button>
             <button
@@ -241,7 +241,7 @@ export function OverviewView({
               onClick={onQuickViewDuePayments}
               className="ibonda-btn-secondary shrink-0"
             >
-              <CreditCard className="h-3.5 w-3.5 text-[#053332]" />
+              <CreditCard className="h-3.5 w-3.5 text-[#12352B]" />
               {t.overview.viewDuePayments}
             </button>
           </>
@@ -264,50 +264,50 @@ export function OverviewView({
 
       {/* Charts Grid */}
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
-        <div className="rounded-xl border-2 border-[#053332] bg-[#EDF7F2] overflow-hidden shadow-[0_3px_12px_rgba(0,0,0,0.08)]">
-          <div className="border-b border-[#053332]/25 bg-gradient-to-r from-[#B7DEC9] to-[#6AB894] flex items-center justify-between px-5 py-3">
+        <div className="rounded-xl border border-[#E3EAE5] bg-white overflow-hidden shadow-[0_3px_12px_rgba(0,0,0,0.08)]">
+          <div className="border-b border-[#12352B]/25 bg-gradient-to-r from-[#DCEFE5] to-[#16966A] flex items-center justify-between px-5 py-3">
             <h2 className="text-sm font-black text-[#000000]">{t.overview.chartAgencyGrowth}</h2>
-            <span className="h-2.5 w-2.5 rounded-full bg-[#053332]" aria-hidden="true" />
+            <span className="h-2.5 w-2.5 rounded-full bg-[#12352B]" aria-hidden="true" />
           </div>
           <div className="p-5 bg-white">
-            <SimpleBarChart data={agencyGrowthData} primaryColor="#053332" />
+            <SimpleBarChart data={agencyGrowthData} primaryColor="#12352B" />
           </div>
         </div>
 
-        <div className="rounded-xl border-2 border-[#15803D] bg-[#EAFDF1] overflow-hidden shadow-[0_3px_12px_rgba(0,0,0,0.08)]">
-          <div className="border-b border-[#15803D]/25 bg-gradient-to-r from-[#86EFAC] to-[#22C55E] flex items-center justify-between px-5 py-3">
+        <div className="rounded-xl border border-[#E3EAE5] bg-white overflow-hidden shadow-[0_3px_12px_rgba(0,0,0,0.08)]">
+          <div className="border-b border-[#16966A]/25 bg-gradient-to-r from-[#DCEFE5] to-[#16966A] flex items-center justify-between px-5 py-3">
             <h2 className="text-sm font-black text-[#000000]">{t.overview.chartMonthlyRevenue}</h2>
-            <span className="h-2.5 w-2.5 rounded-full bg-[#0F5132]" aria-hidden="true" />
+            <span className="h-2.5 w-2.5 rounded-full bg-[#12352B]" aria-hidden="true" />
           </div>
           <div className="p-5 bg-white">
             <SmoothAreaChart
               data={monthlyRevenueData}
               valueFormatter={(v) => formatCurrency(v, settings.currency, lang)}
-              primaryColor="#15803D"
+              primaryColor="#16966A"
             />
           </div>
         </div>
 
-        <div className="rounded-xl border-2 border-[#B8320D] bg-[#FFF4EB] overflow-hidden shadow-[0_3px_12px_rgba(0,0,0,0.08)]">
-          <div className="border-b border-[#B8320D]/25 bg-gradient-to-r from-[#FDBA74] to-[#F97316] flex items-center justify-between px-5 py-3">
+        <div className="rounded-xl border border-[#E3EAE5] bg-white overflow-hidden shadow-[0_3px_12px_rgba(0,0,0,0.08)]">
+          <div className="border-b border-[#EA580C]/25 bg-gradient-to-r from-[#F5B58D] to-[#EA580C] flex items-center justify-between px-5 py-3">
             <h2 className="text-sm font-black text-[#000000]">{t.overview.chartStatusDist}</h2>
-            <span className="h-2.5 w-2.5 rounded-full bg-[#9A2D0C]" aria-hidden="true" />
+            <span className="h-2.5 w-2.5 rounded-full bg-[#C2410C]" aria-hidden="true" />
           </div>
           <div className="p-5 bg-white">
             <HorizontalDistributionList items={statusDistribution} />
           </div>
         </div>
 
-        <div className="rounded-xl border-2 border-[#B45309] bg-[#FFFBEB] overflow-hidden shadow-[0_3px_12px_rgba(0,0,0,0.08)]">
-          <div className="border-b border-[#B45309]/25 bg-gradient-to-r from-[#FDE047] to-[#F59E0B] flex items-center justify-between px-5 py-3">
+        <div className="rounded-xl border border-[#E3EAE5] bg-white overflow-hidden shadow-[0_3px_12px_rgba(0,0,0,0.08)]">
+          <div className="border-b border-[#0284C7]/25 bg-gradient-to-r from-[#BAE0F2] to-[#0284C7] flex items-center justify-between px-5 py-3">
             <h2 className="text-sm font-black text-[#000000]">{t.overview.chartTrialsVsPaid}</h2>
-            <span className="h-2.5 w-2.5 rounded-full bg-[#78350F]" aria-hidden="true" />
+            <span className="h-2.5 w-2.5 rounded-full bg-[#075985]" aria-hidden="true" />
           </div>
           <div className="p-5 bg-white">
             <GroupedComparisonChart
               data={trialsVsPaidData}
-              primaryColor="#DF4416"
-              secondaryColor="#15803D"
+              primaryColor="#EA580C"
+              secondaryColor="#16966A"
               primaryLabel={t.overview.trialsLabel}
               secondaryLabel={t.overview.paidLabel}
             />
@@ -319,7 +319,7 @@ export function OverviewView({
       <div className="ibonda-table-wrap">
         <div className="ibonda-card-header flex items-center justify-between px-5 py-3.5">
           <div className="flex items-center gap-2.5">
-            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#053332] text-[#FF6B42]">
+            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#12352B] text-[#FDBA74]">
               <Activity className="h-3.5 w-3.5" />
             </span>
             <h2 className="text-sm font-black text-[#000000]">{t.overview.recentActivities}</h2>
@@ -330,11 +330,11 @@ export function OverviewView({
             className="ibonda-btn-secondary py-1 px-2.5"
           >
             <span>{t.nav.agencies}</span>
-            <ArrowUpRight className="h-3.5 w-3.5 text-[#DF4416]" />
+            <ArrowUpRight className="h-3.5 w-3.5 text-[#EA580C]" />
           </button>
         </div>
 
-        <div className="divide-y divide-[#DDE8E7]">
+        <div className="divide-y divide-[#E3EAE5]">
           {activities.slice(0, 7).map((act) => {
             const agency = act.agencyId ? agencies.find((a) => a.id === act.agencyId) : null;
             return (
@@ -343,8 +343,8 @@ export function OverviewView({
                 className="ibonda-table-row flex flex-col gap-1 px-5 py-3.5 sm:flex-row sm:items-center sm:justify-between"
               >
                 <div className="flex items-center gap-3 min-w-0">
-                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[#B8C5C3] bg-[#E6ECEB] text-[#000000]">
-                    <Building2 className="h-4 w-4 text-[#053332]" />
+                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[#B8C5C3] bg-[#EAF0EC] text-[#000000]">
+                    <Building2 className="h-4 w-4 text-[#12352B]" />
                   </div>
                   <div className="min-w-0">
                     <p className="text-xs font-extrabold text-[#000000] truncate">
@@ -361,7 +361,7 @@ export function OverviewView({
                               setSelectedAgencyId(agency.id);
                               setActiveNav('agencies');
                             }}
-                            className="font-extrabold text-[#DF4416] hover:text-[#000000] hover:underline"
+                            className="font-extrabold text-[#EA580C] hover:text-[#000000] hover:underline"
                           >
                             {getLocalized(agency.name, lang)}
                           </button>
@@ -370,7 +370,7 @@ export function OverviewView({
                     </div>
                   </div>
                 </div>
-                <span className="rounded-md border border-[#BAC7C5] bg-[#EFF3F2] px-2 py-0.5 font-mono text-[11px] font-bold text-[#000000] tabular-nums shrink-0">
+                <span className="rounded-md border border-[#E3EAE5] bg-[#F5F7F5] px-2 py-0.5 font-mono text-[11px] font-bold text-[#000000] tabular-nums shrink-0">
                   {act.timestamp}
                 </span>
               </div>
