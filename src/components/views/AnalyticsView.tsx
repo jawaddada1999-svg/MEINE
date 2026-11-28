@@ -115,7 +115,7 @@ export function AnalyticsView() {
   );
 
   const subsByPlan = useMemo(() => {
-    const palette = ['#053332', '#DF4416', '#15803D', '#0A4E4C', '#D97706'];
+    const palette = ['#12352B', '#EA580C', '#15803D', '#1B4335', '#D97706'];
     return plans.map((plan, idx) => ({
       label: getLocalized(plan.name, lang),
       value: subscriptions.filter((s) => s.planId === plan.id).length,
@@ -219,7 +219,7 @@ export function AnalyticsView() {
               disabled={agencies.length === 0}
               className="ibonda-btn-secondary disabled:opacity-50"
             >
-              <Download className="h-3.5 w-3.5 text-[#053332]" />
+              <Download className="h-3.5 w-3.5 text-[#12352B]" />
               {t.common.exportCsv}
             </button>
             <button
@@ -244,8 +244,8 @@ export function AnalyticsView() {
               onClick={() => setPreset(p.key)}
               className={`rounded-lg px-3 py-1.5 text-xs font-bold transition-colors whitespace-nowrap ${
                 preset === p.key
-                  ? 'bg-[#053332] text-white shadow-xs'
-                  : 'text-[#000000] hover:bg-white/80 hover:text-[#DF4416]'
+                  ? 'bg-[#12352B] text-white shadow-xs'
+                  : 'text-[#1F2937] hover:bg-white/80 hover:text-[#EA580C]'
               }`}
             >
               {p.label}
@@ -255,14 +255,14 @@ export function AnalyticsView() {
 
         {preset === 'custom' && (
           <div className="flex items-center gap-2 text-xs">
-            <span className="font-bold text-[#000000]">{t.analytics.from}</span>
+            <span className="font-bold text-[#1F2937]">{t.analytics.from}</span>
             <input
               type="date"
               value={customFrom}
               onChange={(e) => setCustomFrom(e.target.value)}
               className="ibonda-input w-auto py-1.5 font-mono bg-white"
             />
-            <span className="font-bold text-[#000000]">{t.analytics.to}</span>
+            <span className="font-bold text-[#1F2937]">{t.analytics.to}</span>
             <input
               type="date"
               value={customTo}
@@ -288,18 +288,18 @@ export function AnalyticsView() {
 
       {/* 5 Charts */}
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
-        <div className="rounded-xl border-2 border-[#053332] bg-[#EDF7F2] overflow-hidden shadow-[0_3px_12px_rgba(0,0,0,0.08)]">
-          <div className="border-b border-[#053332]/25 bg-gradient-to-r from-[#B7DEC9] to-[#6AB894] px-5 py-3">
-            <h2 className="text-sm font-black text-[#000000]">{t.analytics.chartMonthlyGrowth}</h2>
+        <div className="rounded-xl border-2 border-[#12352B] bg-[#EDF7F2] overflow-hidden shadow-[0_3px_12px_rgba(0,0,0,0.08)]">
+          <div className="border-b border-[#12352B]/25 bg-gradient-to-r from-[#B7DEC9] to-[#6AB894] px-5 py-3">
+            <h2 className="text-sm font-black text-[#1F2937]">{t.analytics.chartMonthlyGrowth}</h2>
           </div>
           <div className="p-5 bg-white">
-            <SimpleBarChart data={growthSeries} primaryColor="#053332" />
+            <SimpleBarChart data={growthSeries} primaryColor="#12352B" />
           </div>
         </div>
 
         <div className="rounded-xl border-2 border-[#15803D] bg-[#EAFDF1] overflow-hidden shadow-[0_3px_12px_rgba(0,0,0,0.08)]">
           <div className="border-b border-[#15803D]/25 bg-gradient-to-r from-[#86EFAC] to-[#22C55E] px-5 py-3">
-            <h2 className="text-sm font-black text-[#000000]">{t.analytics.chartRevenueTrend}</h2>
+            <h2 className="text-sm font-black text-[#1F2937]">{t.analytics.chartRevenueTrend}</h2>
           </div>
           <div className="p-5 bg-white">
             <SmoothAreaChart
@@ -312,7 +312,7 @@ export function AnalyticsView() {
 
         <div className="rounded-xl border-2 border-[#B8320D] bg-[#FFF4EB] overflow-hidden shadow-[0_3px_12px_rgba(0,0,0,0.08)]">
           <div className="border-b border-[#B8320D]/25 bg-gradient-to-r from-[#FDBA74] to-[#F97316] px-5 py-3">
-            <h2 className="text-sm font-black text-[#000000]">{t.analytics.chartSubsByPlan}</h2>
+            <h2 className="text-sm font-black text-[#1F2937]">{t.analytics.chartSubsByPlan}</h2>
           </div>
           <div className="p-5 bg-white">
             <HorizontalDistributionList items={subsByPlan} />
@@ -321,12 +321,12 @@ export function AnalyticsView() {
 
         <div className="rounded-xl border-2 border-[#B45309] bg-[#FFFBEB] overflow-hidden shadow-[0_3px_12px_rgba(0,0,0,0.08)]">
           <div className="border-b border-[#B45309]/25 bg-gradient-to-r from-[#FDE047] to-[#F59E0B] px-5 py-3">
-            <h2 className="text-sm font-black text-[#000000]">{t.analytics.chartTrialsVsSubs}</h2>
+            <h2 className="text-sm font-black text-[#1F2937]">{t.analytics.chartTrialsVsSubs}</h2>
           </div>
           <div className="p-5 bg-white">
             <GroupedComparisonChart
               data={trialsVsPaidSeries}
-              primaryColor="#DF4416"
+              primaryColor="#EA580C"
               secondaryColor="#15803D"
               primaryLabel={t.overview.trialsLabel}
               secondaryLabel={t.overview.paidLabel}
@@ -336,7 +336,7 @@ export function AnalyticsView() {
 
         <div className="rounded-xl border-2 border-[#B91C1C] bg-[#FEF2F2] overflow-hidden shadow-[0_3px_12px_rgba(0,0,0,0.08)] lg:col-span-2">
           <div className="border-b border-[#B91C1C]/25 bg-gradient-to-r from-[#FCA5A5] via-[#FBBF24] to-[#4ADE80] px-5 py-3">
-            <h2 className="text-sm font-black text-[#000000]">{t.analytics.chartExpiredVsRenewed}</h2>
+            <h2 className="text-sm font-black text-[#1F2937]">{t.analytics.chartExpiredVsRenewed}</h2>
           </div>
           <div className="p-5 bg-white">
             <GroupedComparisonChart
