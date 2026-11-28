@@ -265,9 +265,9 @@ export function OverviewView({
       {/* Charts Grid */}
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
         <div className="rounded-xl border border-[#E3EAE5] bg-white overflow-hidden shadow-[0_3px_12px_rgba(0,0,0,0.08)]">
-          <div className="border-b border-[#12352B]/25 bg-gradient-to-r from-[#DCEFE5] to-[#16966A] flex items-center justify-between px-5 py-3">
+          <div className="border-b border-[#E3EAE5] bg-white flex items-center justify-between px-5 py-3">
             <h2 className="text-sm font-black text-[#1F2937]">{t.overview.chartAgencyGrowth}</h2>
-            <span className="h-2.5 w-2.5 rounded-full bg-[#12352B]" aria-hidden="true" />
+            <span className="h-2.5 w-2.5 rounded-full bg-[#16966A]" aria-hidden="true" />
           </div>
           <div className="p-5 bg-white">
             <SimpleBarChart data={agencyGrowthData} primaryColor="#12352B" />
@@ -275,7 +275,7 @@ export function OverviewView({
         </div>
 
         <div className="rounded-xl border border-[#E3EAE5] bg-white overflow-hidden shadow-[0_3px_12px_rgba(0,0,0,0.08)]">
-          <div className="border-b border-[#16966A]/25 bg-gradient-to-r from-[#DCEFE5] to-[#16966A] flex items-center justify-between px-5 py-3">
+          <div className="border-b border-[#E3EAE5] bg-white flex items-center justify-between px-5 py-3">
             <h2 className="text-sm font-black text-[#1F2937]">{t.overview.chartMonthlyRevenue}</h2>
             <span className="h-2.5 w-2.5 rounded-full bg-[#12352B]" aria-hidden="true" />
           </div>
@@ -289,9 +289,9 @@ export function OverviewView({
         </div>
 
         <div className="rounded-xl border border-[#E3EAE5] bg-white overflow-hidden shadow-[0_3px_12px_rgba(0,0,0,0.08)]">
-          <div className="border-b border-[#EA580C]/25 bg-gradient-to-r from-[#F5B58D] to-[#EA580C] flex items-center justify-between px-5 py-3">
+          <div className="border-b border-[#E3EAE5] bg-white flex items-center justify-between px-5 py-3">
             <h2 className="text-sm font-black text-[#1F2937]">{t.overview.chartStatusDist}</h2>
-            <span className="h-2.5 w-2.5 rounded-full bg-[#C2410C]" aria-hidden="true" />
+            <span className="h-2.5 w-2.5 rounded-full bg-[#EA580C]" aria-hidden="true" />
           </div>
           <div className="p-5 bg-white">
             <HorizontalDistributionList items={statusDistribution} />
@@ -299,9 +299,9 @@ export function OverviewView({
         </div>
 
         <div className="rounded-xl border border-[#E3EAE5] bg-white overflow-hidden shadow-[0_3px_12px_rgba(0,0,0,0.08)]">
-          <div className="border-b border-[#0284C7]/25 bg-gradient-to-r from-[#BAE0F2] to-[#0284C7] flex items-center justify-between px-5 py-3">
+          <div className="border-b border-[#E3EAE5] bg-white flex items-center justify-between px-5 py-3">
             <h2 className="text-sm font-black text-[#1F2937]">{t.overview.chartTrialsVsPaid}</h2>
-            <span className="h-2.5 w-2.5 rounded-full bg-[#075985]" aria-hidden="true" />
+            <span className="h-2.5 w-2.5 rounded-full bg-[#0284C7]" aria-hidden="true" />
           </div>
           <div className="p-5 bg-white">
             <GroupedComparisonChart
