@@ -675,3 +675,77 @@ aside nav button[aria-current="page"] { background:#16966A !important; border-co
   box-shadow: 0 4px 12px rgba(22,150,106,.28);
 }
 #root .ibonda-admin-header .bg-white { background: #FFFFFF; }
+
+
+/* Dashboard layout inspired by the real-estate agency reference */
+.dashboard-panel {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid #D5E2DB;
+  border-radius: 20px;
+  background: #FFFFFF;
+  box-shadow: 0 2px 5px rgba(18,53,43,.045), 0 12px 28px rgba(18,53,43,.055);
+  transition: box-shadow .18s ease, border-color .18s ease, transform .18s ease;
+}
+.dashboard-panel:hover {
+  border-color: rgba(22,150,106,.42);
+  box-shadow: 0 5px 14px rgba(18,53,43,.07), 0 18px 34px rgba(18,53,43,.055);
+}
+.dashboard-panel > .dashboard-panel-heading {
+  min-height: 52px;
+  padding: 13px 18px;
+  border-bottom: 1px solid #E3EAE5;
+  background: #F7FAF8;
+}
+.dashboard-panel > .dashboard-panel-body {
+  padding: 18px;
+  background: #FFFFFF;
+}
+#root main .kpi-card {
+  border-radius: 18px !important;
+  border: 1px solid #D5E2DB !important;
+  background: linear-gradient(145deg,#FFFFFF 0%,#FBFDFC 100%) !important;
+}
+#root main .kpi-card .rounded-xl,
+#root main .kpi-card .rounded-lg {
+  box-shadow: inset 0 0 0 1px rgba(22,150,106,.08);
+}
+#root main .ibonda-table-wrap,
+#root main .ibonda-card {
+  border-radius: 18px;
+  overflow: hidden;
+}
+#root main .ibonda-card-header {
+  background: #F2F7F3;
+}
+#root main .ibonda-filter-bar,
+#root main .ibonda-tabs-bar {
+  background: #EEF5F0;
+}
+#root main .ibonda-table-head,
+#root main table thead tr {
+  background: #12352B;
+}
+#root main .ibonda-btn-primary {
+  min-height: 40px;
+  padding: 0 15px;
+  font-weight: 750;
+  box-shadow: 0 3px 9px rgba(234,88,12,.17);
+}
+#root main .ibonda-btn-secondary,
+#root main .ibonda-btn-teal {
+  min-height: 40px;
+  padding: 0 13px;
+  font-weight: 700;
+}
+#root main .ibonda-btn-teal {
+  background: #16966A;
+}
+#root main .ibonda-btn-teal:hover {
+  background: #117A56;
+}
+@media (max-width: 639px) {
+  #root main .dashboard-panel { border-radius: 16px; }
+  #root main .dashboard-panel > .dashboard-panel-heading { padding: 11px 13px; }
+  #root main .dashboard-panel > .dashboard-panel-body { padding: 13px; }
+}
