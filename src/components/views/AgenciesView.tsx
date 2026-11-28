@@ -39,7 +39,7 @@ interface AgenciesViewProps {
   onConsumeOpenAdd?: () => void;
 }
 
-const LOGO_COLORS = ['#053332', '#DF4416', '#15803D', '#0A4E4C', '#D97706', '#111827'];
+const LOGO_COLORS = ['#12352B', '#EA580C', '#15803D', '#1B4335', '#D97706', '#1F2937'];
 const PAGE_SIZE = 6;
 
 const PACK_ACCENTS: Record<
@@ -59,7 +59,7 @@ const PACK_ACCENTS: Record<
     badgeText: 'text-[#0F5132]',
     badgeBorder: 'border-[#15803D]',
     dot: 'bg-[#0F5132]',
-    priceText: 'text-[#000000]',
+    priceText: 'text-[#1F2937]',
   },
   plan_pro: {
     cardSurface: 'from-[#FDBA74] via-[#FB923C] to-[#F97316] border-2 border-[#B8320D]',
@@ -67,27 +67,27 @@ const PACK_ACCENTS: Record<
     badgeText: 'text-[#9A2D0C]',
     badgeBorder: 'border-[#B8320D]',
     dot: 'bg-[#9A2D0C]',
-    priceText: 'text-[#000000]',
+    priceText: 'text-[#1F2937]',
   },
   plan_enterprise: {
-    cardSurface: 'from-[#B7DEC9] via-[#8AC9AA] to-[#5FB38C] border-2 border-[#053332]',
+    cardSurface: 'from-[#B7DEC9] via-[#8AC9AA] to-[#5FB38C] border-2 border-[#12352B]',
     badgeBg: 'bg-[#E6F2EC]',
-    badgeText: 'text-[#053332]',
-    badgeBorder: 'border-[#053332]',
-    dot: 'bg-[#053332]',
-    priceText: 'text-[#000000]',
+    badgeText: 'text-[#12352B]',
+    badgeBorder: 'border-[#12352B]',
+    dot: 'bg-[#12352B]',
+    priceText: 'text-[#1F2937]',
   },
 };
 
 function getPackAccent(planId: string) {
   return (
     PACK_ACCENTS[planId] || {
-      cardSurface: 'from-[#B7DEC9] via-[#8AC9AA] to-[#5FB38C] border-2 border-[#053332]',
+      cardSurface: 'from-[#B7DEC9] via-[#8AC9AA] to-[#5FB38C] border-2 border-[#12352B]',
       badgeBg: 'bg-[#E6F2EC]',
-      badgeText: 'text-[#053332]',
-      badgeBorder: 'border-[#053332]',
-      dot: 'bg-[#053332]',
-      priceText: 'text-[#000000]',
+      badgeText: 'text-[#12352B]',
+      badgeBorder: 'border-[#12352B]',
+      dot: 'bg-[#12352B]',
+      priceText: 'text-[#1F2937]',
     }
   );
 }
@@ -97,7 +97,7 @@ function agencyStatusSelectClass(status: AgencyStatus): string {
     case 'active':
       return 'border-emerald-400 bg-[#DCFCE7] text-[#14532D]';
     case 'free_trial':
-      return 'border-[#C6D1CF] bg-[#EFF3F2] text-[#053332]';
+      return 'border-[#E3EAE5] bg-[#F5F7F5] text-[#12352B]';
     case 'pending_payment':
       return 'border-amber-400 bg-[#FEF2D6] text-[#92400E]';
     case 'expired':
@@ -106,7 +106,7 @@ function agencyStatusSelectClass(status: AgencyStatus): string {
     case 'trial_rejected':
       return 'border-amber-400 bg-amber-50 text-amber-900';
     case 'suspended':
-      return 'border-[#C2D0CF] bg-[#EEF2F2] text-[#1F2937]';
+      return 'border-[#E3EAE5] bg-[#F5F7F5] text-[#1F2937]';
   }
 }
 
@@ -436,13 +436,13 @@ export function AgenciesView({ openAddOnMount, onConsumeOpenAdd }: AgenciesViewP
 
   const renderAgencyAvatar = (agency: Agency, sizeClass = 'h-9 w-9 text-xs') => {
     const customLogo = agency.branding?.logoUrl;
-    const bg = agency.branding?.primaryColor || agency.logoColor || '#053332';
+    const bg = agency.branding?.primaryColor || agency.logoColor || '#12352B';
     const agencyName = getLocalized(agency.name, lang);
     const initials = getLocalized(agency.logoInitials, lang);
     if (customLogo) {
       return (
         <div
-          className={`flex shrink-0 items-center justify-center overflow-hidden rounded-lg border border-[#C6D9D7] bg-white ${sizeClass}`}
+          className={`flex shrink-0 items-center justify-center overflow-hidden rounded-lg border border-[#E3EAE5] bg-white ${sizeClass}`}
         >
           <img src={customLogo} alt={agencyName} className="h-full w-full object-contain p-0.5" />
         </div>
@@ -481,18 +481,18 @@ export function AgenciesView({ openAddOnMount, onConsumeOpenAdd }: AgenciesViewP
               className="ibonda-btn-secondary"
             >
               {lang === 'ar' ? (
-                <ArrowRight className="h-3.5 w-3.5 text-[#DF4416]" />
+                <ArrowRight className="h-3.5 w-3.5 text-[#EA580C]" />
               ) : (
-                <ArrowLeft className="h-3.5 w-3.5 text-[#DF4416]" />
+                <ArrowLeft className="h-3.5 w-3.5 text-[#EA580C]" />
               )}
               {t.common.backToList}
             </button>
             <div className="flex items-center gap-3">
               {renderAgencyAvatar(selectedAgency, 'h-11 w-11 text-sm')}
               <div>
-                <h1 className="text-lg font-extrabold text-[#000000]">{selectedName}</h1>
+                <h1 className="text-lg font-extrabold text-[#1F2937]">{selectedName}</h1>
                 <div className="flex flex-wrap items-center gap-2 text-xs text-[#374151]">
-                  <span className="font-semibold text-[#053332]">{selectedCity}</span>
+                  <span className="font-semibold text-[#12352B]">{selectedCity}</span>
                   <span aria-hidden="true">·</span>
                   <StatusLabel
                     tone={statusStyle.tone}
@@ -513,9 +513,9 @@ export function AgenciesView({ openAddOnMount, onConsumeOpenAdd }: AgenciesViewP
             <button
               type="button"
               onClick={() => setPreviewAgency(selectedAgency)}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-[#C6D1CF] bg-[#EFF3F2] px-3 py-2 text-xs font-bold text-[#053332] hover:bg-[#E1E9E7] whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-[#E3EAE5] bg-[#F5F7F5] px-3 py-2 text-xs font-bold text-[#12352B] hover:bg-[#E3EAE5] whitespace-nowrap"
             >
-              <Eye className="h-3.5 w-3.5 text-[#053332]" />
+              <Eye className="h-3.5 w-3.5 text-[#12352B]" />
               {t.agencies.previewPortal}
             </button>
             <button
@@ -523,7 +523,7 @@ export function AgenciesView({ openAddOnMount, onConsumeOpenAdd }: AgenciesViewP
               onClick={() => openEditModal(selectedAgency)}
               className="ibonda-btn-secondary"
             >
-              <Edit3 className="h-3.5 w-3.5 text-[#DF4416]" />
+              <Edit3 className="h-3.5 w-3.5 text-[#EA580C]" />
               {t.common.edit}
             </button>
             <button
@@ -585,8 +585,8 @@ export function AgenciesView({ openAddOnMount, onConsumeOpenAdd }: AgenciesViewP
             onClick={() => setDetailTab('overview')}
             className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-bold transition-colors whitespace-nowrap ${
               detailTab === 'overview'
-                ? 'bg-[#053332] text-white shadow-xs'
-                : 'text-[#000000] hover:bg-white/80 hover:text-[#DF4416]'
+                ? 'bg-[#12352B] text-white shadow-xs'
+                : 'text-[#1F2937] hover:bg-white/80 hover:text-[#EA580C]'
             }`}
           >
             <Building2 className="h-3.5 w-3.5" />
@@ -597,8 +597,8 @@ export function AgenciesView({ openAddOnMount, onConsumeOpenAdd }: AgenciesViewP
             onClick={() => setDetailTab('branding')}
             className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-bold transition-colors whitespace-nowrap ${
               detailTab === 'branding'
-                ? 'bg-[#DF4416] text-white shadow-xs'
-                : 'text-[#000000] hover:bg-white/80 hover:text-[#053332]'
+                ? 'bg-[#EA580C] text-white shadow-xs'
+                : 'text-[#1F2937] hover:bg-white/80 hover:text-[#12352B]'
             }`}
           >
             <Palette className="h-3.5 w-3.5" />
@@ -612,50 +612,50 @@ export function AgenciesView({ openAddOnMount, onConsumeOpenAdd }: AgenciesViewP
           <>
             {/* Full-Color Info Cards */}
             <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
-              <div className="rounded-xl border-2 border-[#053332] bg-gradient-to-br from-[#B7DEC9] via-[#8AC9AA] to-[#5FB38C] overflow-hidden shadow-[0_3px_12px_rgba(0,0,0,0.08)]">
-                <div className="border-b border-[#053332]/30 bg-[#053332] px-5 py-3">
+              <div className="rounded-xl border-2 border-[#12352B] bg-gradient-to-br from-[#B7DEC9] via-[#8AC9AA] to-[#5FB38C] overflow-hidden shadow-[0_3px_12px_rgba(0,0,0,0.08)]">
+                <div className="border-b border-[#12352B]/30 bg-[#12352B] px-5 py-3">
                   <h2 className="text-sm font-extrabold text-white">{t.agencies.agencyInfoSection}</h2>
                 </div>
                 <div className="p-5 space-y-4">
                   <dl className="space-y-2 text-xs">
-                    <div className="flex justify-between gap-2 rounded-lg border border-[#053332]/20 bg-white/90 px-3 py-2">
-                      <dt className="font-bold text-[#111827]">{t.agencies.city}</dt>
-                      <dd className="font-extrabold text-[#000000]">{selectedCity}</dd>
+                    <div className="flex justify-between gap-2 rounded-lg border border-[#12352B]/20 bg-white/90 px-3 py-2">
+                      <dt className="font-bold text-[#1F2937]">{t.agencies.city}</dt>
+                      <dd className="font-extrabold text-[#1F2937]">{selectedCity}</dd>
                     </div>
-                    <div className="flex justify-between gap-2 rounded-lg border border-[#053332]/20 bg-white/90 px-3 py-2">
-                      <dt className="font-bold text-[#111827]">{t.agencies.address}</dt>
-                      <dd className="font-extrabold text-[#000000] text-end">
+                    <div className="flex justify-between gap-2 rounded-lg border border-[#12352B]/20 bg-white/90 px-3 py-2">
+                      <dt className="font-bold text-[#1F2937]">{t.agencies.address}</dt>
+                      <dd className="font-extrabold text-[#1F2937] text-end">
                         {getLocalized(selectedAgency.address, lang) || '—'}
                       </dd>
                     </div>
-                    <div className="flex justify-between gap-2 rounded-lg border border-[#053332]/20 bg-white/90 px-3 py-2">
-                      <dt className="font-bold text-[#111827]">{t.agencies.phone}</dt>
-                      <dd className="font-mono font-bold text-[#000000] tabular-nums" dir="ltr">{selectedAgency.phone}</dd>
+                    <div className="flex justify-between gap-2 rounded-lg border border-[#12352B]/20 bg-white/90 px-3 py-2">
+                      <dt className="font-bold text-[#1F2937]">{t.agencies.phone}</dt>
+                      <dd className="font-mono font-bold text-[#1F2937] tabular-nums" dir="ltr">{selectedAgency.phone}</dd>
                     </div>
-                    <div className="flex justify-between gap-2 rounded-lg border border-[#053332]/20 bg-white/90 px-3 py-2">
-                      <dt className="font-bold text-[#111827]">{t.agencies.email}</dt>
-                      <dd className="font-mono font-bold text-[#053332] truncate">{selectedAgency.email}</dd>
+                    <div className="flex justify-between gap-2 rounded-lg border border-[#12352B]/20 bg-white/90 px-3 py-2">
+                      <dt className="font-bold text-[#1F2937]">{t.agencies.email}</dt>
+                      <dd className="font-mono font-bold text-[#12352B] truncate">{selectedAgency.email}</dd>
                     </div>
-                    <div className="flex justify-between gap-2 rounded-lg border border-[#053332]/20 bg-white/90 px-3 py-2">
-                      <dt className="font-bold text-[#111827]">{t.common.propertiesCount}</dt>
-                      <dd className="font-black text-[#DF4416] tabular-nums">{selectedAgency.propertiesCount}</dd>
+                    <div className="flex justify-between gap-2 rounded-lg border border-[#12352B]/20 bg-white/90 px-3 py-2">
+                      <dt className="font-bold text-[#1F2937]">{t.common.propertiesCount}</dt>
+                      <dd className="font-black text-[#EA580C] tabular-nums">{selectedAgency.propertiesCount}</dd>
                     </div>
                   </dl>
 
-                  <div className="border-t border-[#053332]/25 pt-4">
-                    <h3 className="text-xs font-black text-[#000000] mb-2.5">{t.agencies.managerInfoSection}</h3>
+                  <div className="border-t border-[#12352B]/25 pt-4">
+                    <h3 className="text-xs font-black text-[#1F2937] mb-2.5">{t.agencies.managerInfoSection}</h3>
                     <dl className="space-y-2 text-xs">
-                      <div className="flex justify-between gap-2 rounded-lg border border-[#053332]/20 bg-white/90 px-3 py-2">
-                        <dt className="font-bold text-[#111827]">{t.agencies.colManager}</dt>
-                        <dd className="font-extrabold text-[#000000]">{getLocalized(selectedAgency.managerName, lang)}</dd>
+                      <div className="flex justify-between gap-2 rounded-lg border border-[#12352B]/20 bg-white/90 px-3 py-2">
+                        <dt className="font-bold text-[#1F2937]">{t.agencies.colManager}</dt>
+                        <dd className="font-extrabold text-[#1F2937]">{getLocalized(selectedAgency.managerName, lang)}</dd>
                       </div>
-                      <div className="flex justify-between gap-2 rounded-lg border border-[#053332]/20 bg-white/90 px-3 py-2">
-                        <dt className="font-bold text-[#111827]">{t.agencies.managerEmail}</dt>
-                        <dd className="font-mono font-bold text-[#053332] truncate">{selectedAgency.managerEmail}</dd>
+                      <div className="flex justify-between gap-2 rounded-lg border border-[#12352B]/20 bg-white/90 px-3 py-2">
+                        <dt className="font-bold text-[#1F2937]">{t.agencies.managerEmail}</dt>
+                        <dd className="font-mono font-bold text-[#12352B] truncate">{selectedAgency.managerEmail}</dd>
                       </div>
-                      <div className="flex justify-between gap-2 rounded-lg border border-[#053332]/20 bg-white/90 px-3 py-2">
-                        <dt className="font-bold text-[#111827]">{t.agencies.managerPhone}</dt>
-                        <dd className="font-mono font-bold text-[#000000] tabular-nums" dir="ltr">{selectedAgency.managerPhone}</dd>
+                      <div className="flex justify-between gap-2 rounded-lg border border-[#12352B]/20 bg-white/90 px-3 py-2">
+                        <dt className="font-bold text-[#1F2937]">{t.agencies.managerPhone}</dt>
+                        <dd className="font-mono font-bold text-[#1F2937] tabular-nums" dir="ltr">{selectedAgency.managerPhone}</dd>
                       </div>
                     </dl>
                   </div>
@@ -663,13 +663,13 @@ export function AgenciesView({ openAddOnMount, onConsumeOpenAdd }: AgenciesViewP
               </div>
 
               <div className="rounded-xl border-2 border-[#B8320D] bg-gradient-to-br from-[#FDBA74] via-[#FB923C] to-[#F97316] overflow-hidden shadow-[0_3px_12px_rgba(0,0,0,0.08)]">
-                <div className="border-b border-[#B8320D]/30 bg-[#DF4416] px-5 py-3">
+                <div className="border-b border-[#B8320D]/30 bg-[#EA580C] px-5 py-3">
                   <h2 className="text-sm font-extrabold text-white">{t.agencies.subscriptionInfoSection}</h2>
                 </div>
                 <div className="p-5 space-y-4">
                   <dl className="space-y-2 text-xs">
                     <div className="flex items-center justify-between gap-2 rounded-lg border border-[#B8320D]/20 bg-white/90 px-3 py-2">
-                      <dt className="font-bold text-[#111827]">{t.agencies.colPlan}</dt>
+                      <dt className="font-bold text-[#1F2937]">{t.agencies.colPlan}</dt>
                       <dd
                         className={`rounded-md border px-2 py-0.5 font-bold ${getPackAccent(selectedAgency.currentPlanId).badgeBorder} ${getPackAccent(selectedAgency.currentPlanId).badgeBg} ${getPackAccent(selectedAgency.currentPlanId).badgeText}`}
                       >
@@ -677,7 +677,7 @@ export function AgenciesView({ openAddOnMount, onConsumeOpenAdd }: AgenciesViewP
                       </dd>
                     </div>
                     <div className="flex items-center justify-between gap-2 rounded-lg border border-[#B8320D]/20 bg-white/90 px-3 py-2">
-                      <dt className="font-bold text-[#111827]">{t.agencies.colStatus}</dt>
+                      <dt className="font-bold text-[#1F2937]">{t.agencies.colStatus}</dt>
                       <dd>
                         <select
                           value={selectedAgency.status}
@@ -688,7 +688,7 @@ export function AgenciesView({ openAddOnMount, onConsumeOpenAdd }: AgenciesViewP
                         >
                           {(['free_trial', 'active', 'pending_payment', 'expired', 'suspended', 'cancelled', 'trial_rejected'] as AgencyStatus[]).map(
                             (st) => (
-                              <option key={st} value={st} className="bg-white text-[#000000]">
+                              <option key={st} value={st} className="bg-white text-[#1F2937]">
                                 {t.agencyStatus[st]}
                               </option>
                             )
@@ -697,23 +697,23 @@ export function AgenciesView({ openAddOnMount, onConsumeOpenAdd }: AgenciesViewP
                       </dd>
                     </div>
                     <div className="flex justify-between gap-2 rounded-lg border border-[#B8320D]/20 bg-white/90 px-3 py-2">
-                      <dt className="font-bold text-[#111827]">{t.agencies.startDate}</dt>
-                      <dd className="font-mono font-bold text-[#000000] tabular-nums">{selectedAgency.subscriptionStart}</dd>
+                      <dt className="font-bold text-[#1F2937]">{t.agencies.startDate}</dt>
+                      <dd className="font-mono font-bold text-[#1F2937] tabular-nums">{selectedAgency.subscriptionStart}</dd>
                     </div>
                     <div className="flex justify-between gap-2 rounded-lg border border-[#B8320D]/20 bg-white/90 px-3 py-2">
-                      <dt className="font-bold text-[#111827]">{t.agencies.endDate}</dt>
-                      <dd className="font-mono font-bold text-[#000000] tabular-nums">{selectedAgency.subscriptionEnd}</dd>
+                      <dt className="font-bold text-[#1F2937]">{t.agencies.endDate}</dt>
+                      <dd className="font-mono font-bold text-[#1F2937] tabular-nums">{selectedAgency.subscriptionEnd}</dd>
                     </div>
                     <div className="flex justify-between gap-2 rounded-lg border border-[#B8320D]/20 bg-white/90 px-3 py-2">
-                      <dt className="font-bold text-[#111827]">{t.plans.price}</dt>
-                      <dd className="font-black text-[#000000] tabular-nums">
+                      <dt className="font-bold text-[#1F2937]">{t.plans.price}</dt>
+                      <dd className="font-black text-[#1F2937] tabular-nums">
                         {plan ? formatCurrency(plan.price, settings.currency, lang) : '—'}
                       </dd>
                     </div>
                   </dl>
 
                   <div className="border-t border-[#9A2D0C]/25 pt-4">
-                    <h3 className="text-xs font-black text-[#000000] mb-2">{t.agencies.adminNotes}</h3>
+                    <h3 className="text-xs font-black text-[#1F2937] mb-2">{t.agencies.adminNotes}</h3>
                     <textarea
                       rows={3}
                       value={notesDraft}
@@ -740,8 +740,8 @@ export function AgenciesView({ openAddOnMount, onConsumeOpenAdd }: AgenciesViewP
                   <h2 className="text-sm font-extrabold text-white">{t.agencies.integrationsTitle}</h2>
                 </div>
                 <div className="p-5 space-y-3">
-                  <p className="text-[11px] font-bold leading-relaxed text-[#000000]">{t.agencies.integrationsNote}</p>
-                  <div className="divide-y divide-[#D6E4E3] rounded-lg border border-[#C6D9D7] bg-white overflow-hidden">
+                  <p className="text-[11px] font-bold leading-relaxed text-[#1F2937]">{t.agencies.integrationsNote}</p>
+                  <div className="divide-y divide-[#E3EAE5] rounded-lg border border-[#E3EAE5] bg-white overflow-hidden">
                     {selectedAgency.integrations.map((item) => {
                       const tone =
                         item.status === 'connected'
@@ -760,9 +760,9 @@ export function AgenciesView({ openAddOnMount, onConsumeOpenAdd }: AgenciesViewP
                       return (
                         <div key={item.provider} className="ibonda-table-row flex items-center justify-between px-3.5 py-2.5 text-xs">
                           <div>
-                            <p className="font-bold text-[#000000]">{t.integrationProvider[item.provider]}</p>
+                            <p className="font-bold text-[#1F2937]">{t.integrationProvider[item.provider]}</p>
                             {item.accountLabel && (
-                              <p className="text-[11px] font-semibold text-[#053332]">
+                              <p className="text-[11px] font-semibold text-[#12352B]">
                                 {getLocalized(item.accountLabel, lang)}
                               </p>
                             )}
@@ -780,7 +780,7 @@ export function AgenciesView({ openAddOnMount, onConsumeOpenAdd }: AgenciesViewP
             <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
               <div className="ibonda-table-wrap">
                 <div className="ibonda-card-header flex items-center justify-between px-5 py-3.5">
-                  <h2 className="text-sm font-extrabold text-[#000000]">
+                  <h2 className="text-sm font-extrabold text-[#1F2937]">
                     {t.agencies.employeesTitle} ({agencyUsers.length})
                   </h2>
                   <button
@@ -788,22 +788,22 @@ export function AgenciesView({ openAddOnMount, onConsumeOpenAdd }: AgenciesViewP
                     onClick={() => setActiveNav('users')}
                     className="ibonda-btn-secondary py-1 px-2.5"
                   >
-                    <Users className="h-3.5 w-3.5 text-[#DF4416]" />
+                    <Users className="h-3.5 w-3.5 text-[#EA580C]" />
                     {t.agencies.viewUsers}
                   </button>
                 </div>
-                <div className="divide-y divide-[#DDE8E7]">
+                <div className="divide-y divide-[#E3EAE5]">
                   {agencyUsers.length === 0 ? (
                     <p className="p-5 text-xs text-[#374151]">{t.common.noResults}</p>
                   ) : (
                     agencyUsers.map((usr) => (
                       <div key={usr.id} className="ibonda-table-row flex items-center justify-between px-5 py-3 text-xs">
                         <div>
-                          <p className="font-bold text-[#000000]">{getLocalized(usr.fullName, lang)}</p>
+                          <p className="font-bold text-[#1F2937]">{getLocalized(usr.fullName, lang)}</p>
                           <p className="font-mono text-[11px] text-[#374151]">{usr.email}</p>
                         </div>
                         <div className="text-end">
-                          <span className="inline-block rounded-md border border-[#C6D1CF] bg-[#EFF3F2] px-2 py-0.5 text-[11px] font-bold text-[#053332]">
+                          <span className="inline-block rounded-md border border-[#E3EAE5] bg-[#F5F7F5] px-2 py-0.5 text-[11px] font-bold text-[#12352B]">
                             {t.userRole[usr.role]}
                           </span>
                           <p className="mt-1 text-[11px] font-medium text-[#374151]">{t.userStatus[usr.status]}</p>
@@ -816,7 +816,7 @@ export function AgenciesView({ openAddOnMount, onConsumeOpenAdd }: AgenciesViewP
 
               <div className="ibonda-table-wrap">
                 <div className="ibonda-card-header flex items-center justify-between px-5 py-3.5">
-                  <h2 className="text-sm font-extrabold text-[#000000]">
+                  <h2 className="text-sm font-extrabold text-[#1F2937]">
                     {t.agencies.paymentsTitle} ({agencyPayments.length})
                   </h2>
                   <button
@@ -827,7 +827,7 @@ export function AgenciesView({ openAddOnMount, onConsumeOpenAdd }: AgenciesViewP
                     {t.nav.payments}
                   </button>
                 </div>
-                <div className="divide-y divide-[#DDE8E7]">
+                <div className="divide-y divide-[#E3EAE5]">
                   {agencyPayments.length === 0 ? (
                     <p className="p-5 text-xs text-[#374151]">{t.common.noResults}</p>
                   ) : (
@@ -835,13 +835,13 @@ export function AgenciesView({ openAddOnMount, onConsumeOpenAdd }: AgenciesViewP
                       return (
                         <div key={pay.id} className="ibonda-table-row flex items-center justify-between px-5 py-3 text-xs">
                           <div>
-                            <p className="font-mono font-bold text-[#000000]">{pay.transactionRef}</p>
+                            <p className="font-mono font-bold text-[#1F2937]">{pay.transactionRef}</p>
                             <p className="text-[11px] font-medium text-[#374151]">
                               {t.paymentMethod[pay.method]} · {pay.paymentDate || pay.dueDate}
                             </p>
                           </div>
                           <div className="text-end">
-                            <p className="font-extrabold text-[#000000] tabular-nums mb-1">
+                            <p className="font-extrabold text-[#1F2937] tabular-nums mb-1">
                               {formatCurrency(pay.amount, settings.currency, lang)}
                             </p>
                             <select
@@ -876,16 +876,16 @@ export function AgenciesView({ openAddOnMount, onConsumeOpenAdd }: AgenciesViewP
             {/* Agency Activity Log */}
             <div className="ibonda-table-wrap">
               <div className="ibonda-card-header px-5 py-3.5">
-                <h2 className="text-sm font-extrabold text-[#000000]">{t.agencies.activityTitle}</h2>
+                <h2 className="text-sm font-extrabold text-[#1F2937]">{t.agencies.activityTitle}</h2>
               </div>
-              <div className="divide-y divide-[#DDE8E7]">
+              <div className="divide-y divide-[#E3EAE5]">
                 {agencyActs.length === 0 ? (
                   <p className="p-5 text-xs text-[#374151]">{t.common.noResults}</p>
                 ) : (
                   agencyActs.map((act) => (
                     <div key={act.id} className="ibonda-table-row flex items-center justify-between px-5 py-3 text-xs">
-                      <span className="font-semibold text-[#000000]">{getLocalized(act.message, lang)}</span>
-                      <span className="rounded-md border border-[#C6D9D7] bg-[#F2F7F7] px-2 py-0.5 font-mono text-[11px] font-semibold text-[#000000] tabular-nums">
+                      <span className="font-semibold text-[#1F2937]">{getLocalized(act.message, lang)}</span>
+                      <span className="rounded-md border border-[#E3EAE5] bg-[#F5F7F5] px-2 py-0.5 font-mono text-[11px] font-semibold text-[#1F2937] tabular-nums">
                         {act.timestamp}
                       </span>
                     </div>
@@ -906,8 +906,8 @@ export function AgenciesView({ openAddOnMount, onConsumeOpenAdd }: AgenciesViewP
     const previewUsersCount = previewAgency
       ? users.filter((u) => u.agencyId === previewAgency.id).length
       : 0;
-    const previewBrandPrimary = previewAgency?.branding?.primaryColor || previewAgency?.logoColor || '#053332';
-    const previewBrandSecondary = previewAgency?.branding?.secondaryColor || '#DF4416';
+    const previewBrandPrimary = previewAgency?.branding?.primaryColor || previewAgency?.logoColor || '#12352B';
+    const previewBrandSecondary = previewAgency?.branding?.secondaryColor || '#EA580C';
     const previewDisplayName = previewAgency
       ? getLocalized(previewAgency.branding?.displayName || previewAgency.name, lang)
       : '';
@@ -928,16 +928,16 @@ export function AgenciesView({ openAddOnMount, onConsumeOpenAdd }: AgenciesViewP
               </div>
             )}
 
-            <div className="rounded-lg border border-[#C6D1CF] bg-[#EFF3F2] px-3.5 py-2.5 text-[11px] font-semibold text-[#053332]">
+            <div className="rounded-lg border border-[#E3EAE5] bg-[#F5F7F5] px-3.5 py-2.5 text-[11px] font-semibold text-[#12352B]">
               {t.agencies.multilingualHint}
             </div>
 
             <div>
-              <h4 className="mb-3 text-xs font-extrabold text-[#000000]">{t.agencies.agencyInfoSection}</h4>
+              <h4 className="mb-3 text-xs font-extrabold text-[#1F2937]">{t.agencies.agencyInfoSection}</h4>
               <div className="space-y-3">
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                   <div>
-                    <label className="mb-1 block text-xs font-semibold text-[#000000]">{t.agencies.nameAr} *</label>
+                    <label className="mb-1 block text-xs font-semibold text-[#1F2937]">{t.agencies.nameAr} *</label>
                     <input
                       type="text"
                       dir="rtl"
@@ -947,7 +947,7 @@ export function AgenciesView({ openAddOnMount, onConsumeOpenAdd }: AgenciesViewP
                     />
                   </div>
                   <div>
-                    <label className="mb-1 block text-xs font-semibold text-[#000000]">{t.agencies.nameFr}</label>
+                    <label className="mb-1 block text-xs font-semibold text-[#1F2937]">{t.agencies.nameFr}</label>
                     <input
                       type="text"
                       dir="ltr"
@@ -957,7 +957,7 @@ export function AgenciesView({ openAddOnMount, onConsumeOpenAdd }: AgenciesViewP
                     />
                   </div>
                   <div>
-                    <label className="mb-1 block text-xs font-semibold text-[#000000]">{t.agencies.nameEn}</label>
+                    <label className="mb-1 block text-xs font-semibold text-[#1F2937]">{t.agencies.nameEn}</label>
                     <input
                       type="text"
                       dir="ltr"
@@ -970,7 +970,7 @@ export function AgenciesView({ openAddOnMount, onConsumeOpenAdd }: AgenciesViewP
 
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                   <div>
-                    <label className="mb-1 block text-xs font-semibold text-[#000000]">{t.agencies.cityAr} *</label>
+                    <label className="mb-1 block text-xs font-semibold text-[#1F2937]">{t.agencies.cityAr} *</label>
                     <input
                       type="text"
                       dir="rtl"
@@ -980,7 +980,7 @@ export function AgenciesView({ openAddOnMount, onConsumeOpenAdd }: AgenciesViewP
                     />
                   </div>
                   <div>
-                    <label className="mb-1 block text-xs font-semibold text-[#000000]">{t.agencies.cityFr}</label>
+                    <label className="mb-1 block text-xs font-semibold text-[#1F2937]">{t.agencies.cityFr}</label>
                     <input
                       type="text"
                       dir="ltr"
@@ -990,7 +990,7 @@ export function AgenciesView({ openAddOnMount, onConsumeOpenAdd }: AgenciesViewP
                     />
                   </div>
                   <div>
-                    <label className="mb-1 block text-xs font-semibold text-[#000000]">{t.agencies.cityEn}</label>
+                    <label className="mb-1 block text-xs font-semibold text-[#1F2937]">{t.agencies.cityEn}</label>
                     <input
                       type="text"
                       dir="ltr"
@@ -1003,7 +1003,7 @@ export function AgenciesView({ openAddOnMount, onConsumeOpenAdd }: AgenciesViewP
 
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   <div>
-                    <label className="mb-1 block text-xs font-semibold text-[#000000]">{t.agencies.email} *</label>
+                    <label className="mb-1 block text-xs font-semibold text-[#1F2937]">{t.agencies.email} *</label>
                     <input
                       type="email"
                       required
@@ -1013,7 +1013,7 @@ export function AgenciesView({ openAddOnMount, onConsumeOpenAdd }: AgenciesViewP
                     />
                   </div>
                   <div>
-                    <label className="mb-1 block text-xs font-semibold text-[#000000]">{t.agencies.phone} *</label>
+                    <label className="mb-1 block text-xs font-semibold text-[#1F2937]">{t.agencies.phone} *</label>
                     <input
                       type="text"
                       required
@@ -1027,7 +1027,7 @@ export function AgenciesView({ openAddOnMount, onConsumeOpenAdd }: AgenciesViewP
 
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                   <div>
-                    <label className="mb-1 block text-xs font-semibold text-[#000000]">{t.agencies.addressAr}</label>
+                    <label className="mb-1 block text-xs font-semibold text-[#1F2937]">{t.agencies.addressAr}</label>
                     <input
                       type="text"
                       dir="rtl"
@@ -1037,7 +1037,7 @@ export function AgenciesView({ openAddOnMount, onConsumeOpenAdd }: AgenciesViewP
                     />
                   </div>
                   <div>
-                    <label className="mb-1 block text-xs font-semibold text-[#000000]">{t.agencies.addressFr}</label>
+                    <label className="mb-1 block text-xs font-semibold text-[#1F2937]">{t.agencies.addressFr}</label>
                     <input
                       type="text"
                       dir="ltr"
@@ -1047,7 +1047,7 @@ export function AgenciesView({ openAddOnMount, onConsumeOpenAdd }: AgenciesViewP
                     />
                   </div>
                   <div>
-                    <label className="mb-1 block text-xs font-semibold text-[#000000]">{t.agencies.addressEn}</label>
+                    <label className="mb-1 block text-xs font-semibold text-[#1F2937]">{t.agencies.addressEn}</label>
                     <input
                       type="text"
                       dir="ltr"
@@ -1059,15 +1059,15 @@ export function AgenciesView({ openAddOnMount, onConsumeOpenAdd }: AgenciesViewP
                 </div>
 
                 <div>
-                  <label className="mb-1.5 block text-xs font-semibold text-[#000000]">{t.agencies.logoColor}</label>
-                  <div className="flex items-center gap-2 rounded-lg border border-[#C6D9D7] bg-[#F2F7F7] p-2 w-fit">
+                  <label className="mb-1.5 block text-xs font-semibold text-[#1F2937]">{t.agencies.logoColor}</label>
+                  <div className="flex items-center gap-2 rounded-lg border border-[#E3EAE5] bg-[#F5F7F5] p-2 w-fit">
                     {LOGO_COLORS.map((color) => (
                       <button
                         key={color}
                         type="button"
                         onClick={() => setFormState({ ...formState, logoColor: color })}
                         className={`h-7 w-7 rounded-lg border-2 transition-transform ${
-                          formState.logoColor === color ? 'border-[#DF4416] scale-110 ring-2 ring-[#DF4416]/30' : 'border-transparent'
+                          formState.logoColor === color ? 'border-[#EA580C] scale-110 ring-2 ring-[#EA580C]/30' : 'border-transparent'
                         }`}
                         style={{ backgroundColor: color }}
                         aria-label={color}
@@ -1078,11 +1078,11 @@ export function AgenciesView({ openAddOnMount, onConsumeOpenAdd }: AgenciesViewP
               </div>
             </div>
 
-            <div className="border-t border-[#D6E4E3] pt-4 space-y-3">
-              <h4 className="text-xs font-extrabold text-[#000000]">{t.agencies.managerInfoSection}</h4>
+            <div className="border-t border-[#E3EAE5] pt-4 space-y-3">
+              <h4 className="text-xs font-extrabold text-[#1F2937]">{t.agencies.managerInfoSection}</h4>
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                 <div>
-                  <label className="mb-1 block text-xs font-semibold text-[#000000]">{t.agencies.managerNameAr} *</label>
+                  <label className="mb-1 block text-xs font-semibold text-[#1F2937]">{t.agencies.managerNameAr} *</label>
                   <input
                     type="text"
                     dir="rtl"
@@ -1092,7 +1092,7 @@ export function AgenciesView({ openAddOnMount, onConsumeOpenAdd }: AgenciesViewP
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block text-xs font-semibold text-[#000000]">{t.agencies.managerNameFr}</label>
+                  <label className="mb-1 block text-xs font-semibold text-[#1F2937]">{t.agencies.managerNameFr}</label>
                   <input
                     type="text"
                     dir="ltr"
@@ -1102,7 +1102,7 @@ export function AgenciesView({ openAddOnMount, onConsumeOpenAdd }: AgenciesViewP
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block text-xs font-semibold text-[#000000]">{t.agencies.managerNameEn}</label>
+                  <label className="mb-1 block text-xs font-semibold text-[#1F2937]">{t.agencies.managerNameEn}</label>
                   <input
                     type="text"
                     dir="ltr"
@@ -1114,7 +1114,7 @@ export function AgenciesView({ openAddOnMount, onConsumeOpenAdd }: AgenciesViewP
               </div>
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <div>
-                  <label className="mb-1 block text-xs font-semibold text-[#000000]">{t.agencies.managerEmail} *</label>
+                  <label className="mb-1 block text-xs font-semibold text-[#1F2937]">{t.agencies.managerEmail} *</label>
                   <input
                     type="email"
                     required
@@ -1124,7 +1124,7 @@ export function AgenciesView({ openAddOnMount, onConsumeOpenAdd }: AgenciesViewP
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block text-xs font-semibold text-[#000000]">{t.agencies.managerPhone} *</label>
+                  <label className="mb-1 block text-xs font-semibold text-[#1F2937]">{t.agencies.managerPhone} *</label>
                   <input
                     type="text"
                     required
@@ -1138,11 +1138,11 @@ export function AgenciesView({ openAddOnMount, onConsumeOpenAdd }: AgenciesViewP
             </div>
 
             {!editingAgency && (
-              <div className="border-t border-[#D6E4E3] pt-4">
-                <h4 className="mb-3 text-xs font-extrabold text-[#000000]">{t.agencies.subscriptionInfoSection}</h4>
+              <div className="border-t border-[#E3EAE5] pt-4">
+                <h4 className="mb-3 text-xs font-extrabold text-[#1F2937]">{t.agencies.subscriptionInfoSection}</h4>
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   <div>
-                    <label className="mb-1 block text-xs font-semibold text-[#000000]">{t.agencies.selectPlan}</label>
+                    <label className="mb-1 block text-xs font-semibold text-[#1F2937]">{t.agencies.selectPlan}</label>
                     <select
                       value={formState.planId}
                       onChange={(e) => {
@@ -1168,7 +1168,7 @@ export function AgenciesView({ openAddOnMount, onConsumeOpenAdd }: AgenciesViewP
                     </select>
                   </div>
                   <div>
-                    <label className="mb-1 block text-xs font-semibold text-[#000000]">{t.agencies.initialStatus}</label>
+                    <label className="mb-1 block text-xs font-semibold text-[#1F2937]">{t.agencies.initialStatus}</label>
                     <select
                       value={formState.initialStatus}
                       onChange={(e) => {
@@ -1189,7 +1189,7 @@ export function AgenciesView({ openAddOnMount, onConsumeOpenAdd }: AgenciesViewP
                     </select>
                   </div>
                   <div>
-                    <label className="mb-1 block text-xs font-semibold text-[#000000]">{t.agencies.startDate}</label>
+                    <label className="mb-1 block text-xs font-semibold text-[#1F2937]">{t.agencies.startDate}</label>
                     <input
                       type="date"
                       value={formState.startDate}
@@ -1198,7 +1198,7 @@ export function AgenciesView({ openAddOnMount, onConsumeOpenAdd }: AgenciesViewP
                     />
                   </div>
                   <div>
-                    <label className="mb-1 block text-xs font-semibold text-[#000000]">
+                    <label className="mb-1 block text-xs font-semibold text-[#1F2937]">
                       {t.agencies.durationDays} ({t.agencies.endDate}: {computedEndDate})
                     </label>
                     <input
@@ -1221,7 +1221,7 @@ export function AgenciesView({ openAddOnMount, onConsumeOpenAdd }: AgenciesViewP
             )}
 
             <div>
-              <label className="mb-1 block text-xs font-semibold text-[#000000]">{t.agencies.adminNotes}</label>
+              <label className="mb-1 block text-xs font-semibold text-[#1F2937]">{t.agencies.adminNotes}</label>
               <textarea
                 rows={2}
                 value={formState.adminNotes}
@@ -1230,7 +1230,7 @@ export function AgenciesView({ openAddOnMount, onConsumeOpenAdd }: AgenciesViewP
               />
             </div>
 
-            <div className="flex justify-end gap-2 border-t border-[#D6E4E3] pt-4">
+            <div className="flex justify-end gap-2 border-t border-[#E3EAE5] pt-4">
               <button
                 type="button"
                 onClick={() => setShowFormModal(false)}
@@ -1282,7 +1282,7 @@ export function AgenciesView({ openAddOnMount, onConsumeOpenAdd }: AgenciesViewP
           }
         >
           <div className="space-y-3">
-            <label className="block text-xs font-semibold text-[#000000]">{t.agencies.selectPlan}</label>
+            <label className="block text-xs font-semibold text-[#1F2937]">{t.agencies.selectPlan}</label>
             <select
               value={nextPlanId}
               onChange={(e) => setNextPlanId(e.target.value)}
@@ -1330,7 +1330,7 @@ export function AgenciesView({ openAddOnMount, onConsumeOpenAdd }: AgenciesViewP
           }
         >
           <div className="space-y-3">
-            <label className="block text-xs font-semibold text-[#000000]">{t.subscriptions.extendDaysLabel}</label>
+            <label className="block text-xs font-semibold text-[#1F2937]">{t.subscriptions.extendDaysLabel}</label>
             <input
               type="number"
               min={1}
@@ -1380,27 +1380,27 @@ export function AgenciesView({ openAddOnMount, onConsumeOpenAdd }: AgenciesViewP
                 </span>
               </div>
 
-              <div className="rounded-lg border border-[#C6D9D7] bg-[#F2F7F7] px-3.5 py-2.5 text-xs font-medium text-[#000000]">
+              <div className="rounded-lg border border-[#E3EAE5] bg-[#F5F7F5] px-3.5 py-2.5 text-xs font-medium text-[#1F2937]">
                 {t.agencies.previewReadOnlyNotice}
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div className="rounded-lg border border-[#86EFAC] bg-[#DCFCE7] p-3">
                   <p className="text-[11px] font-semibold text-[#374151]">{t.plans.maxUsers}</p>
-                  <p className="mt-1 text-base font-extrabold text-[#000000] tabular-nums">
+                  <p className="mt-1 text-base font-extrabold text-[#1F2937] tabular-nums">
                     {previewUsersCount} / {previewPlan.maxUsers}
                   </p>
                 </div>
                 <div className="rounded-lg border-2 border-[#B8320D] bg-[#FED7AA] p-3">
                   <p className="text-[11px] font-semibold text-[#374151]">{t.plans.maxProperties}</p>
-                  <p className="mt-1 text-base font-extrabold text-[#000000] tabular-nums">
+                  <p className="mt-1 text-base font-extrabold text-[#1F2937] tabular-nums">
                     {previewAgency.propertiesCount} / {previewPlan.maxProperties}
                   </p>
                 </div>
               </div>
 
               <div>
-                <h4 className="mb-2 text-xs font-extrabold text-[#000000]">{t.agencies.previewEnabledFeatures}</h4>
+                <h4 className="mb-2 text-xs font-extrabold text-[#1F2937]">{t.agencies.previewEnabledFeatures}</h4>
                 <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                   {features.map((feat) => {
                     const enabled = previewPlan.featureIds.includes(feat.id);
@@ -1409,8 +1409,8 @@ export function AgenciesView({ openAddOnMount, onConsumeOpenAdd }: AgenciesViewP
                         key={feat.id}
                         className={`flex items-center gap-2 rounded-lg border px-3 py-2 text-xs font-medium ${
                           enabled
-                            ? 'border-[#86EFAC] bg-[#DCFCE7] text-[#000000]'
-                            : 'border-[#D6E4E3] bg-slate-50 text-[#4B5563]'
+                            ? 'border-[#86EFAC] bg-[#DCFCE7] text-[#1F2937]'
+                            : 'border-[#E3EAE5] bg-slate-50 text-[#4B5563]'
                         }`}
                       >
                         {enabled ? (
@@ -1477,10 +1477,10 @@ export function AgenciesView({ openAddOnMount, onConsumeOpenAdd }: AgenciesViewP
       <div className="space-y-2.5">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <Layers className="h-4 w-4 text-[#053332]" />
-            <h2 className="text-xs font-extrabold text-[#000000]">{t.agencies.packDistributionTitle}</h2>
+            <Layers className="h-4 w-4 text-[#12352B]" />
+            <h2 className="text-xs font-extrabold text-[#1F2937]">{t.agencies.packDistributionTitle}</h2>
           </div>
-          <span className="text-[11px] font-extrabold text-[#000000] tabular-nums">
+          <span className="text-[11px] font-extrabold text-[#1F2937] tabular-nums">
             {filteredAgencies.length} / {agencies.length}
           </span>
         </div>
@@ -1491,15 +1491,15 @@ export function AgenciesView({ openAddOnMount, onConsumeOpenAdd }: AgenciesViewP
             type="button"
             onClick={() => setPlanFilter('all')}
             className={`rounded-xl border-2 border-[#B45309] bg-gradient-to-br from-[#FDE047] via-[#FBBF24] to-[#F59E0B] p-4 text-start shadow-[0_3px_12px_rgba(0,0,0,0.08)] transition-all hover:-translate-y-0.5 ${
-              planFilter === 'all' ? 'ring-2 ring-[#000000]' : ''
+              planFilter === 'all' ? 'ring-2 ring-[#1F2937]' : ''
             }`}
           >
             <div className="flex items-center justify-between gap-2">
-              <span className="text-xs font-black text-[#000000] truncate">{t.agencies.allPacks}</span>
-              <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-[#053332]" />
+              <span className="text-xs font-black text-[#1F2937] truncate">{t.agencies.allPacks}</span>
+              <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-[#12352B]" />
             </div>
             <div className="mt-2.5 flex items-baseline justify-between gap-2">
-              <span className="text-2xl font-black text-[#000000] tabular-nums">{agencies.length}</span>
+              <span className="text-2xl font-black text-[#1F2937] tabular-nums">{agencies.length}</span>
               <span className="rounded-md bg-[#78350F] px-2 py-0.5 text-[11px] font-bold text-white">
                 {t.agencies.packAgencyCount}
               </span>
@@ -1516,18 +1516,18 @@ export function AgenciesView({ openAddOnMount, onConsumeOpenAdd }: AgenciesViewP
                 type="button"
                 onClick={() => setPlanFilter(selected ? 'all' : p.id)}
                 className={`rounded-xl bg-gradient-to-br ${accent.cardSurface} p-4 text-start shadow-[0_3px_12px_rgba(0,0,0,0.08)] transition-all hover:-translate-y-0.5 ${
-                  selected ? 'ring-2 ring-[#000000]' : ''
+                  selected ? 'ring-2 ring-[#1F2937]' : ''
                 }`}
               >
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs font-black text-[#000000] truncate">
+                  <span className="text-xs font-black text-[#1F2937] truncate">
                     {getLocalized(p.name, lang)}
                   </span>
                   <span className={`h-2.5 w-2.5 shrink-0 rounded-full ${accent.dot}`} />
                 </div>
                 <div className="mt-2.5 flex items-baseline justify-between gap-2">
-                  <span className="text-2xl font-black text-[#000000] tabular-nums">{count}</span>
-                  <span className="rounded-md bg-[#053332] px-2 py-0.5 text-[11px] font-bold text-white tabular-nums">
+                  <span className="text-2xl font-black text-[#1F2937] tabular-nums">{count}</span>
+                  <span className="rounded-md bg-[#12352B] px-2 py-0.5 text-[11px] font-bold text-white tabular-nums">
                     {formatCurrency(p.price, settings.currency, lang)}
                   </span>
                 </div>
@@ -1540,7 +1540,7 @@ export function AgenciesView({ openAddOnMount, onConsumeOpenAdd }: AgenciesViewP
       {/* Search, Filters & View Mode Switcher Bar */}
       <div className="ibonda-filter-bar">
         <div className="relative min-w-[220px] flex-1">
-          <Search className="pointer-events-none absolute top-1/2 start-3 h-4 w-4 -translate-y-1/2 text-[#053332]" />
+          <Search className="pointer-events-none absolute top-1/2 start-3 h-4 w-4 -translate-y-1/2 text-[#12352B]" />
           <input
             type="text"
             value={search}
@@ -1605,20 +1605,20 @@ export function AgenciesView({ openAddOnMount, onConsumeOpenAdd }: AgenciesViewP
             }}
             className="ibonda-btn-secondary"
           >
-            <RotateCcw className="h-3.5 w-3.5 text-[#DF4416]" />
+            <RotateCcw className="h-3.5 w-3.5 text-[#EA580C]" />
             {t.common.resetFilters}
           </button>
         )}
 
         {/* Table vs Pack-Grouped Grid Switcher */}
-        <div className="inline-flex items-center rounded-lg border border-[#B2C9C7] bg-white p-0.5 shrink-0">
+        <div className="inline-flex items-center rounded-lg border border-[#CBD5D1] bg-white p-0.5 shrink-0">
           <button
             type="button"
             onClick={() => setViewMode('table')}
             className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-bold transition-colors whitespace-nowrap ${
               viewMode === 'table'
-                ? 'bg-[#053332] text-white'
-                : 'text-[#000000] hover:text-[#DF4416]'
+                ? 'bg-[#12352B] text-white'
+                : 'text-[#1F2937] hover:text-[#EA580C]'
             }`}
           >
             <Table2 className="h-3.5 w-3.5" />
@@ -1629,8 +1629,8 @@ export function AgenciesView({ openAddOnMount, onConsumeOpenAdd }: AgenciesViewP
             onClick={() => setViewMode('pack_grid')}
             className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-bold transition-colors whitespace-nowrap ${
               viewMode === 'pack_grid'
-                ? 'bg-[#DF4416] text-white'
-                : 'text-[#000000] hover:text-[#053332]'
+                ? 'bg-[#EA580C] text-white'
+                : 'text-[#1F2937] hover:text-[#12352B]'
             }`}
           >
             <LayoutGrid className="h-3.5 w-3.5" />
@@ -1653,15 +1653,15 @@ export function AgenciesView({ openAddOnMount, onConsumeOpenAdd }: AgenciesViewP
                 <div className={`flex flex-wrap items-center justify-between gap-3 border-b border-black/15 bg-gradient-to-r ${accent.cardSurface} border-0 px-5 py-3.5`}>
                   <div className="flex items-center gap-2.5 min-w-0">
                     <span className={`h-2.5 w-2.5 shrink-0 rounded-full ${accent.dot}`} />
-                    <h3 className="text-sm font-black text-[#000000] truncate">
+                    <h3 className="text-sm font-black text-[#1F2937] truncate">
                       {getLocalized(plan.name, lang)}
                     </h3>
-                    <span className="text-xs font-bold text-[#000000]/80 hidden sm:inline">
+                    <span className="text-xs font-bold text-[#1F2937]/80 hidden sm:inline">
                       · {getLocalized(plan.description, lang)}
                     </span>
                   </div>
                   <div className="flex items-center gap-2 shrink-0">
-                    <span className="rounded-md border border-[#BAC7C5] bg-white px-2.5 py-0.5 text-[11px] font-extrabold text-[#000000] tabular-nums">
+                    <span className="rounded-md border border-[#CBD5D1] bg-white px-2.5 py-0.5 text-[11px] font-extrabold text-[#1F2937] tabular-nums">
                       {formatCurrency(plan.price, settings.currency, lang)} / {t.billingCycle[plan.billingCycle]}
                     </span>
                     <span
@@ -1673,7 +1673,7 @@ export function AgenciesView({ openAddOnMount, onConsumeOpenAdd }: AgenciesViewP
                 </div>
 
                 {packAgencies.length === 0 ? (
-                  <p className="p-6 text-center text-xs text-[#111827]">{t.agencies.emptyPackNote}</p>
+                  <p className="p-6 text-center text-xs text-[#1F2937]">{t.agencies.emptyPackNote}</p>
                 ) : (
                   <div className="grid grid-cols-1 gap-4 p-5 md:grid-cols-2 xl:grid-cols-3">
                     {packAgencies.map((agency) => {
@@ -1694,11 +1694,11 @@ export function AgenciesView({ openAddOnMount, onConsumeOpenAdd }: AgenciesViewP
                               >
                                 {renderAgencyAvatar(agency, 'h-10 w-10 text-xs')}
                                 <div className="min-w-0">
-                                  <p className="text-sm font-extrabold text-[#000000] truncate group-hover:text-[#DF4416] group-hover:underline">
+                                  <p className="text-sm font-extrabold text-[#1F2937] truncate group-hover:text-[#EA580C] group-hover:underline">
                                     {getLocalized(agency.name, lang)}
                                   </p>
-                                  <p className="mt-0.5 inline-flex items-center gap-1 text-[11px] font-semibold text-[#053332]">
-                                    <MapPin className="h-3 w-3 text-[#DF4416]" />
+                                  <p className="mt-0.5 inline-flex items-center gap-1 text-[11px] font-semibold text-[#12352B]">
+                                    <MapPin className="h-3 w-3 text-[#EA580C]" />
                                     {getLocalized(agency.city, lang)}
                                   </p>
                                 </div>
@@ -1723,7 +1723,7 @@ export function AgenciesView({ openAddOnMount, onConsumeOpenAdd }: AgenciesViewP
                                     'trial_rejected',
                                   ] as AgencyStatus[]
                                 ).map((st) => (
-                                  <option key={st} value={st} className="bg-white text-[#000000]">
+                                  <option key={st} value={st} className="bg-white text-[#1F2937]">
                                     {t.agencyStatus[st]}
                                   </option>
                                 ))}
@@ -1733,29 +1733,29 @@ export function AgenciesView({ openAddOnMount, onConsumeOpenAdd }: AgenciesViewP
                             <div className="space-y-1.5 rounded-lg border border-white/80 bg-white/90 p-3 text-xs">
                               <div className="flex items-center justify-between gap-2">
                                 <span className="font-medium text-[#374151]">{t.agencies.colManager}</span>
-                                <span className="font-bold text-[#000000] truncate">
+                                <span className="font-bold text-[#1F2937] truncate">
                                   {getLocalized(agency.managerName, lang)}
                                 </span>
                               </div>
                               <div className="flex items-center justify-between gap-2">
                                 <span className="inline-flex items-center gap-1 text-[#374151]">
-                                  <Phone className="h-3 w-3 text-[#DF4416]" />
+                                  <Phone className="h-3 w-3 text-[#EA580C]" />
                                 </span>
-                                <span className="font-mono text-[11px] font-semibold text-[#000000] tabular-nums" dir="ltr">
+                                <span className="font-mono text-[11px] font-semibold text-[#1F2937] tabular-nums" dir="ltr">
                                   {agency.phone}
                                 </span>
                               </div>
                               <div className="flex items-center justify-between gap-2">
                                 <span className="inline-flex items-center gap-1 text-[#374151]">
-                                  <Mail className="h-3 w-3 text-[#053332]" />
+                                  <Mail className="h-3 w-3 text-[#12352B]" />
                                 </span>
-                                <span className="font-mono text-[11px] font-semibold text-[#053332] truncate">
+                                <span className="font-mono text-[11px] font-semibold text-[#12352B] truncate">
                                   {agency.email}
                                 </span>
                               </div>
-                              <div className="flex items-center justify-between gap-2 pt-1 border-t border-[#E5EEED]">
+                              <div className="flex items-center justify-between gap-2 pt-1 border-t border-[#E3EAE5]">
                                 <span className="text-[11px] font-medium text-[#374151]">{t.agencies.colPeriod}</span>
-                                <span className="font-mono text-[11px] font-semibold text-[#000000] tabular-nums">
+                                <span className="font-mono text-[11px] font-semibold text-[#1F2937] tabular-nums">
                                   {agency.subscriptionStart} → {agency.subscriptionEnd}
                                 </span>
                               </div>
@@ -1775,7 +1775,7 @@ export function AgenciesView({ openAddOnMount, onConsumeOpenAdd }: AgenciesViewP
                                 setDetailTab('overview');
                                 setSelectedAgencyId(agency.id);
                               }}
-                              className="flex-1 rounded-lg bg-[#053332] px-3 py-1.5 text-[11px] font-bold text-white hover:bg-[#0A4E4C] whitespace-nowrap"
+                              className="flex-1 rounded-lg bg-[#12352B] px-3 py-1.5 text-[11px] font-bold text-white hover:bg-[#1B4335] whitespace-nowrap"
                             >
                               {t.common.viewDetails}
                             </button>
@@ -1785,7 +1785,7 @@ export function AgenciesView({ openAddOnMount, onConsumeOpenAdd }: AgenciesViewP
                                 setDetailTab('branding');
                                 setSelectedAgencyId(agency.id);
                               }}
-                              className="rounded-lg border border-[#C6D9D7] bg-white p-1.5 text-[#053332] hover:bg-[#FFEDD5] hover:text-[#DF4416]"
+                              className="rounded-lg border border-[#E3EAE5] bg-white p-1.5 text-[#12352B] hover:bg-[#FFEDD5] hover:text-[#EA580C]"
                               title={t.agencies.brandingTab}
                             >
                               <Palette className="h-3.5 w-3.5" />
@@ -1793,7 +1793,7 @@ export function AgenciesView({ openAddOnMount, onConsumeOpenAdd }: AgenciesViewP
                             <button
                               type="button"
                               onClick={() => openEditModal(agency)}
-                              className="rounded-lg border border-[#C6D9D7] bg-white p-1.5 text-[#000000] hover:bg-[#FFEDD5] hover:text-[#DF4416]"
+                              className="rounded-lg border border-[#E3EAE5] bg-white p-1.5 text-[#1F2937] hover:bg-[#FFEDD5] hover:text-[#EA580C]"
                               title={t.common.edit}
                             >
                               <Edit3 className="h-3.5 w-3.5" />
@@ -1814,7 +1814,7 @@ export function AgenciesView({ openAddOnMount, onConsumeOpenAdd }: AgenciesViewP
           {filteredAgencies.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-14 text-center px-4">
               <Building2 className="h-8 w-8 text-[#9DB3B1]" />
-              <p className="mt-3 text-sm font-bold text-[#000000]">{t.common.noResults}</p>
+              <p className="mt-3 text-sm font-bold text-[#1F2937]">{t.common.noResults}</p>
               <p className="mt-1 text-xs text-[#374151]">{t.common.noResultsDesc}</p>
             </div>
           ) : (
@@ -1832,7 +1832,7 @@ export function AgenciesView({ openAddOnMount, onConsumeOpenAdd }: AgenciesViewP
                       <th className="px-4 py-3 text-end font-bold whitespace-nowrap">{t.common.actions}</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#DDE8E7]">
+                  <tbody className="divide-y divide-[#E3EAE5]">
                     {paginatedAgencies.map((agency) => {
                       const plan = plans.find((p) => p.id === agency.currentPlanId);
                       const accent = getPackAccent(agency.currentPlanId);
@@ -1849,16 +1849,16 @@ export function AgenciesView({ openAddOnMount, onConsumeOpenAdd }: AgenciesViewP
                             >
                               {renderAgencyAvatar(agency)}
                               <div>
-                                <p className="font-extrabold text-[#000000] group-hover:text-[#DF4416] group-hover:underline">
+                                <p className="font-extrabold text-[#1F2937] group-hover:text-[#EA580C] group-hover:underline">
                                   {getLocalized(agency.name, lang)}
                                 </p>
-                                <p className="text-[11px] text-[#053332] font-semibold">
+                                <p className="text-[11px] text-[#12352B] font-semibold">
                                   {getLocalized(agency.city, lang)}
                                 </p>
                               </div>
                             </button>
                           </td>
-                          <td className="px-4 py-3.5 font-bold text-[#000000] whitespace-nowrap">
+                          <td className="px-4 py-3.5 font-bold text-[#1F2937] whitespace-nowrap">
                             {getLocalized(agency.managerName, lang)}
                           </td>
                           <td className="px-4 py-3.5">
@@ -1870,7 +1870,7 @@ export function AgenciesView({ openAddOnMount, onConsumeOpenAdd }: AgenciesViewP
                                 compact
                               />
                               <div className="hidden xl:block">
-                                <p className="font-mono text-[11px] font-semibold text-[#053332]">{agency.email}</p>
+                                <p className="font-mono text-[11px] font-semibold text-[#12352B]">{agency.email}</p>
                                 <p className="font-mono text-[11px] font-medium text-[#374151] tabular-nums" dir="ltr">
                                   {agency.phone}
                                 </p>
@@ -1885,7 +1885,7 @@ export function AgenciesView({ openAddOnMount, onConsumeOpenAdd }: AgenciesViewP
                               {plan ? getLocalized(plan.name, lang) : '—'}
                             </span>
                           </td>
-                          <td className="px-4 py-3.5 font-mono text-[11px] font-semibold text-[#000000] tabular-nums whitespace-nowrap">
+                          <td className="px-4 py-3.5 font-mono text-[11px] font-semibold text-[#1F2937] tabular-nums whitespace-nowrap">
                             {agency.subscriptionStart} → {agency.subscriptionEnd}
                           </td>
                           <td className="px-4 py-3.5 whitespace-nowrap">
@@ -1908,7 +1908,7 @@ export function AgenciesView({ openAddOnMount, onConsumeOpenAdd }: AgenciesViewP
                                   'trial_rejected',
                                 ] as AgencyStatus[]
                               ).map((st) => (
-                                <option key={st} value={st} className="bg-white text-[#000000]">
+                                <option key={st} value={st} className="bg-white text-[#1F2937]">
                                   {t.agencyStatus[st]}
                                 </option>
                               ))}
@@ -1922,7 +1922,7 @@ export function AgenciesView({ openAddOnMount, onConsumeOpenAdd }: AgenciesViewP
                                   setDetailTab('overview');
                                   setSelectedAgencyId(agency.id);
                                 }}
-                                className="rounded-lg bg-[#053332] px-2.5 py-1.5 text-[11px] font-bold text-white hover:bg-[#0A4E4C] whitespace-nowrap"
+                                className="rounded-lg bg-[#12352B] px-2.5 py-1.5 text-[11px] font-bold text-white hover:bg-[#1B4335] whitespace-nowrap"
                               >
                                 {t.common.viewDetails}
                               </button>
@@ -1932,7 +1932,7 @@ export function AgenciesView({ openAddOnMount, onConsumeOpenAdd }: AgenciesViewP
                                   setDetailTab('branding');
                                   setSelectedAgencyId(agency.id);
                                 }}
-                                className="rounded-lg border border-[#C6D1CF] bg-[#EFF3F2] p-1.5 text-[#053332] hover:bg-[#E1E9E7]"
+                                className="rounded-lg border border-[#E3EAE5] bg-[#F5F7F5] p-1.5 text-[#12352B] hover:bg-[#E3EAE5]"
                                 title={t.agencies.brandingTab}
                               >
                                 <Palette className="h-3.5 w-3.5" />
@@ -1940,7 +1940,7 @@ export function AgenciesView({ openAddOnMount, onConsumeOpenAdd }: AgenciesViewP
                               <button
                                 type="button"
                                 onClick={() => openEditModal(agency)}
-                                className="rounded-lg border border-[#C6D9D7] bg-white p-1.5 text-[#000000] hover:border-[#DF4416] hover:bg-[#FFEDD5] hover:text-[#DF4416]"
+                                className="rounded-lg border border-[#E3EAE5] bg-white p-1.5 text-[#1F2937] hover:border-[#EA580C] hover:bg-[#FFEDD5] hover:text-[#EA580C]"
                                 title={t.common.edit}
                               >
                                 <Edit3 className="h-3.5 w-3.5" />
