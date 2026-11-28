@@ -96,7 +96,7 @@ export function OverviewView({
 
   const monthlyRevenueData = useMemo(
     () =>
-      months.map((ym) => ({
+      visibleMonths.map((ym) => ({
         label: monthNames[Number(ym.slice(5, 7)) - 1],
         value: payments
           .filter((p) => p.status === 'paid' && (p.paymentDate || p.createdAt).slice(0, 7) === ym)
@@ -110,7 +110,7 @@ export function OverviewView({
       visibleMonths.map((ym) => {
         const inMonth = subscriptions.filter((s) => s.createdAt.slice(0, 7) <= ym);
         return {
-          label: ym.slice(5),
+          label: monthNames[Number(ym.slice(5, 7)) - 1],
           value: inMonth.filter((s) => s.isTrial || s.status === 'free_trial').length,
           secondaryValue: inMonth.filter((s) => !s.isTrial && s.status === 'active').length,
         };
