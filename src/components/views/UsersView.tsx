@@ -104,11 +104,11 @@ export function UsersView() {
   const roleBadgeClass = (role: UserRole) => {
     switch (role) {
       case 'agency_owner':
-        return 'border-[#053332] bg-[#D1E7DF] text-[#000000]';
+        return 'border-[#12352B] bg-[#D1E7DF] text-[#1F2937]';
       case 'manager':
-        return 'border-[#C2410C] bg-[#FED7AA] text-[#000000]';
+        return 'border-[#C2410C] bg-[#FED7AA] text-[#1F2937]';
       default:
-        return 'border-[#15803D] bg-[#BBF7D0] text-[#000000]';
+        return 'border-[#15803D] bg-[#BBF7D0] text-[#1F2937]';
     }
   };
 
@@ -140,15 +140,15 @@ export function UsersView() {
       />
 
       {/* Security Rule Notice */}
-      <div className="flex items-start gap-2.5 rounded-xl border border-[#C6D1CF] bg-[#EFF3F2] px-4 py-3 text-xs font-bold text-[#000000]">
-        <Shield className="mt-0.5 h-4 w-4 shrink-0 text-[#053332]" />
+      <div className="flex items-start gap-2.5 rounded-xl border border-[#E3EAE5] bg-[#F5F7F5] px-4 py-3 text-xs font-bold text-[#1F2937]">
+        <Shield className="mt-0.5 h-4 w-4 shrink-0 text-[#12352B]" />
         <span>{t.users.securityRuleNote}</span>
       </div>
 
       {/* Filters */}
       <div className="ibonda-filter-bar">
         <div className="relative min-w-[220px] flex-1">
-          <Search className="pointer-events-none absolute top-1/2 start-3 h-4 w-4 -translate-y-1/2 text-[#053332]" />
+          <Search className="pointer-events-none absolute top-1/2 start-3 h-4 w-4 -translate-y-1/2 text-[#12352B]" />
           <input
             type="text"
             value={search}
@@ -222,7 +222,7 @@ export function UsersView() {
                 <th className="px-4 py-3 text-end font-semibold">{t.common.actions}</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#DDE8E7]">
+            <tbody className="divide-y divide-[#E3EAE5]">
               {paginated.length === 0 ? (
                 <tr>
                   <td colSpan={7} className="px-4 py-12 text-center text-[#374151]">
@@ -234,14 +234,14 @@ export function UsersView() {
                   const ag = agencies.find((a) => a.id === usr.agencyId);
                   return (
                     <tr key={usr.id} className="ibonda-table-row">
-                      <td className="px-4 py-3.5 font-extrabold text-[#000000]">{getLocalized(usr.fullName, lang)}</td>
+                      <td className="px-4 py-3.5 font-extrabold text-[#1F2937]">{getLocalized(usr.fullName, lang)}</td>
                       <td className="px-4 py-3.5">
-                        <p className="font-mono text-[11px] font-semibold text-[#053332]">{usr.email}</p>
+                        <p className="font-mono text-[11px] font-semibold text-[#12352B]">{usr.email}</p>
                         <p className="font-mono text-[11px] font-medium text-[#374151] tabular-nums" dir="ltr">
                           {usr.phone}
                         </p>
                       </td>
-                      <td className="px-4 py-3.5 font-semibold text-[#000000]">{ag ? getLocalized(ag.name, lang) : '—'}</td>
+                      <td className="px-4 py-3.5 font-semibold text-[#1F2937]">{ag ? getLocalized(ag.name, lang) : '—'}</td>
                       <td className="px-4 py-3.5 whitespace-nowrap">
                         <span
                           className={`inline-flex items-center rounded-md border px-2.5 py-0.5 text-[11px] font-bold ${roleBadgeClass(
@@ -266,7 +266,7 @@ export function UsersView() {
                           <button
                             type="button"
                             onClick={() => setSelectedUserId(usr.id)}
-                            className="rounded-md bg-[#053332] px-2.5 py-1 text-[11px] font-bold text-white hover:bg-[#0A4E4C] whitespace-nowrap"
+                            className="rounded-md bg-[#12352B] px-2.5 py-1 text-[11px] font-bold text-white hover:bg-[#1B4335] whitespace-nowrap"
                           >
                             {t.common.viewDetails}
                           </button>
@@ -321,7 +321,7 @@ export function UsersView() {
             </div>
           )}
           <div>
-            <label className="mb-1 block text-xs font-semibold text-[#000000]">{t.users.fullName} *</label>
+            <label className="mb-1 block text-xs font-semibold text-[#1F2937]">{t.users.fullName} *</label>
             <input
               type="text"
               required
@@ -332,7 +332,7 @@ export function UsersView() {
           </div>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div>
-              <label className="mb-1 block text-xs font-semibold text-[#000000]">{t.users.email} *</label>
+              <label className="mb-1 block text-xs font-semibold text-[#1F2937]">{t.users.email} *</label>
               <input
                 type="email"
                 required
@@ -342,7 +342,7 @@ export function UsersView() {
               />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-semibold text-[#000000]">{t.users.phone}</label>
+              <label className="mb-1 block text-xs font-semibold text-[#1F2937]">{t.users.phone}</label>
               <input
                 type="text"
                 value={inviteForm.phone}
@@ -353,7 +353,7 @@ export function UsersView() {
           </div>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div>
-              <label className="mb-1 block text-xs font-semibold text-[#000000]">{t.users.agency}</label>
+              <label className="mb-1 block text-xs font-semibold text-[#1F2937]">{t.users.agency}</label>
               <select
                 value={inviteForm.agencyId}
                 onChange={(e) => setInviteForm({ ...inviteForm, agencyId: e.target.value })}
@@ -367,7 +367,7 @@ export function UsersView() {
               </select>
             </div>
             <div>
-              <label className="mb-1 block text-xs font-semibold text-[#000000]">{t.users.role}</label>
+              <label className="mb-1 block text-xs font-semibold text-[#1F2937]">{t.users.role}</label>
               <select
                 value={inviteForm.role}
                 onChange={(e) => setInviteForm({ ...inviteForm, role: e.target.value as UserRole })}
@@ -379,7 +379,7 @@ export function UsersView() {
               </select>
             </div>
           </div>
-          <div className="flex justify-end gap-2 border-t border-[#D6E4E3] pt-4">
+          <div className="flex justify-end gap-2 border-t border-[#E3EAE5] pt-4">
             <button
               type="button"
               onClick={() => setShowInviteModal(false)}
@@ -416,14 +416,14 @@ export function UsersView() {
       >
         {selectedUser && (
           <div className="space-y-5 text-xs">
-            <div className="grid grid-cols-2 gap-3 rounded-xl border border-[#C6D1CF] bg-[#EFF3F2] p-4">
+            <div className="grid grid-cols-2 gap-3 rounded-xl border border-[#E3EAE5] bg-[#F5F7F5] p-4">
               <div>
                 <p className="text-[#374151] font-medium">{t.users.fullName}</p>
-                <p className="mt-0.5 font-extrabold text-[#000000]">{getLocalized(selectedUser.fullName, lang)}</p>
+                <p className="mt-0.5 font-extrabold text-[#1F2937]">{getLocalized(selectedUser.fullName, lang)}</p>
               </div>
               <div>
                 <p className="text-[#374151] font-medium">{t.users.agency}</p>
-                <p className="mt-0.5 font-bold text-[#053332]">
+                <p className="mt-0.5 font-bold text-[#12352B]">
                   {(() => {
                     const ag = agencies.find((a) => a.id === selectedUser.agencyId);
                     return ag ? getLocalized(ag.name, lang) : '—';
@@ -431,12 +431,12 @@ export function UsersView() {
                 </p>
               </div>
               <div>
-                <p className="text-[#111827] font-semibold">{t.users.role}</p>
-                <p className="mt-0.5 font-black text-[#DF4416]">{t.userRole[selectedUser.role]}</p>
+                <p className="text-[#1F2937] font-semibold">{t.users.role}</p>
+                <p className="mt-0.5 font-black text-[#EA580C]">{t.userRole[selectedUser.role]}</p>
               </div>
               <div>
-                <p className="text-[#111827] font-semibold">{t.users.colLastLogin}</p>
-                <p className="mt-0.5 font-mono font-bold text-[#000000]">
+                <p className="text-[#1F2937] font-semibold">{t.users.colLastLogin}</p>
+                <p className="mt-0.5 font-mono font-bold text-[#1F2937]">
                   {selectedUser.lastLogin || t.users.neverLoggedIn}
                 </p>
               </div>
@@ -448,7 +448,7 @@ export function UsersView() {
                 onClick={() => resendUserInvite(selectedUser.id)}
                 className="ibonda-btn-secondary"
               >
-                <MailCheck className="h-3.5 w-3.5 text-[#DF4416]" />
+                <MailCheck className="h-3.5 w-3.5 text-[#EA580C]" />
                 {t.users.resendInvite}
               </button>
               <button
@@ -456,24 +456,24 @@ export function UsersView() {
                 onClick={() => triggerUserPasswordReset(selectedUser.id)}
                 className="ibonda-btn-secondary"
               >
-                <KeyRound className="h-3.5 w-3.5 text-[#053332]" />
+                <KeyRound className="h-3.5 w-3.5 text-[#12352B]" />
                 {t.users.resetPassword}
               </button>
             </div>
 
             <div>
-              <h4 className="mb-2 font-extrabold text-[#000000]">{t.users.activityLog}</h4>
+              <h4 className="mb-2 font-extrabold text-[#1F2937]">{t.users.activityLog}</h4>
               {selectedUser.activityLog.length === 0 ? (
                 <p className="text-[#374151]">{t.common.noResults}</p>
               ) : (
-                <div className="divide-y divide-[#DDE8E7] rounded-xl border border-[#C6D9D7] overflow-hidden">
+                <div className="divide-y divide-[#E3EAE5] rounded-xl border border-[#E3EAE5] overflow-hidden">
                   {selectedUser.activityLog.map((entry) => (
                     <div key={entry.id} className="ibonda-table-row flex items-center justify-between px-3.5 py-2.5">
                       <div>
-                        <p className="font-bold text-[#000000]">{getLocalized(entry.action, lang)}</p>
+                        <p className="font-bold text-[#1F2937]">{getLocalized(entry.action, lang)}</p>
                         <p className="text-[11px] font-medium text-[#374151]">{getLocalized(entry.ipNote, lang)}</p>
                       </div>
-                      <span className="font-mono text-[11px] font-semibold text-[#000000] tabular-nums">
+                      <span className="font-mono text-[11px] font-semibold text-[#1F2937] tabular-nums">
                         {entry.timestamp}
                       </span>
                     </div>
