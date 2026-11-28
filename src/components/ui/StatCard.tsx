@@ -10,9 +10,11 @@ interface StatCardProps {
   helper?: string;
 }
 
+// Mirrors the My Business KPI palette. Keep semantic warning/error tones,
+// but use the same surfaces, borders, shadows and icon treatment.
 const TONE_MAP: Record<StatTone, { iconBg: string; iconText: string; iconBorder: string; helperBg: string; helperText: string }> = {
   navy: { iconBg: 'bg-[#12352B]/10', iconText: 'text-[#12352B]', iconBorder: 'border-[#12352B]/20', helperBg: 'bg-[#12352B]/10', helperText: 'text-[#12352B]' },
-  blue: { iconBg: 'bg-[#E0F2FE]', iconText: 'text-[#0284C7]', iconBorder: 'border-[#0EA5E9]/40', helperBg: 'bg-[#E0F2FE]', helperText: 'text-[#0284C7]' },
+  blue: { iconBg: 'bg-[#E0F2FE]', iconText: 'text-[#0EA5E9]', iconBorder: 'border-[#0EA5E9]/40', helperBg: 'bg-[#E0F2FE]', helperText: 'text-[#0284C7]' },
   teal: { iconBg: 'bg-[#D1FAE5]/75', iconText: 'text-[#117A57]', iconBorder: 'border-[#16966A]/35', helperBg: 'bg-[#D1FAE5]/75', helperText: 'text-[#117A57]' },
   orange: { iconBg: 'bg-[#FEF3C7]', iconText: 'text-[#F59E0B]', iconBorder: 'border-[#F59E0B]/40', helperBg: 'bg-[#FEF3C7]', helperText: 'text-[#B45309]' },
   success: { iconBg: 'bg-[#ECFDF5]', iconText: 'text-[#16966A]', iconBorder: 'border-[#10B981]/40', helperBg: 'bg-[#ECFDF5]', helperText: 'text-[#117A57]' },
@@ -24,9 +26,9 @@ const TONE_MAP: Record<StatTone, { iconBg: string; iconText: string; iconBorder:
 export function StatCard({ label, value, icon: Icon, tone = 'navy', helper }: StatCardProps) {
   const style = TONE_MAP[tone];
   return (
-    <div className="bg-white rounded-[22px] border border-[#D5E2DB] ring-1 ring-[#12352B]/[0.04] shadow-[0_8px_24px_-16px_rgba(18,53,43,0.35)] hover:border-[#16966A]/55 p-5 flex flex-col justify-between gap-4 transition-all duration-200 hover:-translate-y-1 hover:shadow-[0_14px_30px_-14px_rgba(18,53,43,0.3)] min-h-[132px]">
+    <div className="bg-white rounded-[22px] border border-[#D5E2DB] ring-1 ring-[#12352B]/[0.04] shadow-[0_8px_24px_-16px_rgba(18,53,43,0.35)] hover:border-[#16966A]/55 card-surface kpi-card p-5 flex flex-col justify-between gap-4 transition-all duration-200 hover:-translate-y-1 hover:shadow-[0_14px_30px_-14px_rgba(18,53,43,0.3)] min-h-[132px]">
       <div className="flex items-start justify-between gap-3">
-        <div className={`h-10 w-10 rounded-xl border flex items-center justify-center shrink-0 ${style.iconBg} ${style.iconText} ${style.iconBorder}`}>
+        <div className={`h-9 w-9 rounded-xl border flex items-center justify-center shrink-0 ${style.iconBg} ${style.iconText} ${style.iconBorder}`}>
           <Icon className="h-[18px] w-[18px]" />
         </div>
         {helper && <span className={`inline-flex items-center rounded-lg border px-2 py-0.5 text-[11px] font-bold tabular-nums ${style.helperBg} ${style.helperText} ${style.iconBorder}`}>{helper}</span>}
