@@ -1,14 +1,6 @@
 import React from 'react';
 
-export type StatTone =
-  | 'navy'
-  | 'blue'
-  | 'teal'
-  | 'orange'
-  | 'success'
-  | 'warning'
-  | 'danger'
-  | 'info';
+export type StatTone = 'navy' | 'blue' | 'teal' | 'orange' | 'success' | 'warning' | 'danger' | 'info';
 
 interface StatCardProps {
   label: string;
@@ -18,111 +10,31 @@ interface StatCardProps {
   helper?: string;
 }
 
-const TONE_MAP: Record<
-  StatTone,
-  {
-    cardStyle: string;
-    iconWrap: string;
-    labelColor: string;
-    valueColor: string;
-    helperBadge: string;
-    accent: string;
-  }
-> = {
-  navy: {
-    cardStyle: 'border-[#9FB7EE] bg-[#C6D7FF]',
-    iconWrap: 'bg-[#A9C2F5] text-[#263E78]',
-    labelColor: 'text-black',
-    valueColor: 'text-black',
-    helperBadge: 'bg-[#A9C2F5] text-[#263E78]',
-    accent: 'bg-[#365FC2]',
-  },
-  blue: {
-    cardStyle: 'border-[#83C7F4] bg-[#A9DEFF]',
-    iconWrap: 'bg-[#82C8F5] text-[#124E7C]',
-    labelColor: 'text-black',
-    valueColor: 'text-black',
-    helperBadge: 'bg-[#82C8F5] text-[#124E7C]',
-    accent: 'bg-[#1676B8]',
-  },
-  teal: {
-    cardStyle: 'border-[#65CDB8] bg-[#91E4D1]',
-    iconWrap: 'bg-[#65D2BC] text-[#075B50]',
-    labelColor: 'text-black',
-    valueColor: 'text-black',
-    helperBadge: 'bg-[#65D2BC] text-[#075B50]',
-    accent: 'bg-[#0D8B79]',
-  },
-  orange: {
-    cardStyle: 'border-[#F2B36B] bg-[#FFC987]',
-    iconWrap: 'bg-[#F5B66F] text-[#75400C]',
-    labelColor: 'text-black',
-    valueColor: 'text-black',
-    helperBadge: 'bg-[#F5B66F] text-[#75400C]',
-    accent: 'bg-[#C66A18]',
-  },
-  success: {
-    cardStyle: 'border-[#78CE91] bg-[#A9E8B8]',
-    iconWrap: 'bg-[#82D79B] text-[#155A2D]',
-    labelColor: 'text-black',
-    valueColor: 'text-black',
-    helperBadge: 'bg-[#82D79B] text-[#155A2D]',
-    accent: 'bg-[#258344]',
-  },
-  warning: {
-    cardStyle: 'border-[#E7C34E] bg-[#FFE27A]',
-    iconWrap: 'bg-[#F4D45C] text-[#654B00]',
-    labelColor: 'text-black',
-    valueColor: 'text-black',
-    helperBadge: 'bg-[#F4D45C] text-[#654B00]',
-    accent: 'bg-[#B88A08]',
-  },
-  danger: {
-    cardStyle: 'border-[#EA9298] bg-[#FFB4B8]',
-    iconWrap: 'bg-[#F29CA2] text-[#7A202B]',
-    labelColor: 'text-black',
-    valueColor: 'text-black',
-    helperBadge: 'bg-[#F29CA2] text-[#7A202B]',
-    accent: 'bg-[#C53F4B]',
-  },
-  info: {
-    cardStyle: 'border-[#B49AEF] bg-[#D0BEFF]',
-    iconWrap: 'bg-[#B9A2F2] text-[#4A2C91]',
-    labelColor: 'text-black',
-    valueColor: 'text-black',
-    helperBadge: 'bg-[#B9A2F2] text-[#4A2C91]',
-    accent: 'bg-[#7652C7]',
-  },
+const TONE_MAP: Record<StatTone, { accent: string; iconWrap: string; helperBadge: string }> = {
+  navy: { accent: 'bg-[#12352B]', iconWrap: 'bg-[#EAF0EC] text-[#12352B]', helperBadge: 'bg-[#EAF0EC] text-[#12352B]' },
+  blue: { accent: 'bg-[#0284C7]', iconWrap: 'bg-[#EAF4FA] text-[#0369A1]', helperBadge: 'bg-[#EAF4FA] text-[#0369A1]' },
+  teal: { accent: 'bg-[#16966A]', iconWrap: 'bg-[#E7F4ED] text-[#147A56]', helperBadge: 'bg-[#E7F4ED] text-[#147A56]' },
+  orange: { accent: 'bg-[#EA580C]', iconWrap: 'bg-[#FFF1E8] text-[#C2410C]', helperBadge: 'bg-[#FFF1E8] text-[#C2410C]' },
+  success: { accent: 'bg-[#16966A]', iconWrap: 'bg-[#E7F4ED] text-[#147A56]', helperBadge: 'bg-[#E7F4ED] text-[#147A56]' },
+  warning: { accent: 'bg-[#D97706]', iconWrap: 'bg-[#FFF7E6] text-[#92400E]', helperBadge: 'bg-[#FFF7E6] text-[#92400E]' },
+  danger: { accent: 'bg-[#DC2626]', iconWrap: 'bg-[#FEF2F2] text-[#B91C1C]', helperBadge: 'bg-[#FEF2F2] text-[#B91C1C]' },
+  info: { accent: 'bg-[#0284C7]', iconWrap: 'bg-[#EAF4FA] text-[#0369A1]', helperBadge: 'bg-[#EAF4FA] text-[#0369A1]' },
 };
 
 export function StatCard({ label, value, icon: Icon, tone = 'navy', helper }: StatCardProps) {
   const style = TONE_MAP[tone];
-
   return (
-    <div
-      className={`group relative min-h-[148px] overflow-hidden rounded-[22px] border p-4 sm:p-5 shadow-[0_6px_18px_rgba(25,45,80,0.075)] transition-all duration-200 hover:-translate-y-1 hover:shadow-[0_13px_28px_rgba(25,45,80,0.13)] ${style.cardStyle}`}
-    >
-      <div className={`absolute inset-x-5 top-0 h-[3px] rounded-b-full opacity-80 ${style.accent}`} />
+    <div className="group relative min-h-[132px] overflow-hidden rounded-2xl border border-[#E3EAE5] bg-white p-4 sm:p-5 shadow-[0_2px_10px_rgba(18,53,43,0.05)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_8px_22px_rgba(18,53,43,0.09)]">
+      <div className={`absolute inset-x-4 top-0 h-[3px] rounded-b-full ${style.accent}`} />
       <div className="flex items-start justify-between gap-3">
-        <p className={`text-[14px] font-bold leading-6 ${style.labelColor}`}>{label}</p>
-        <div
-          className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl ${style.iconWrap}`}
-        >
-          <Icon className="h-[19px] w-[19px]" />
+        <p className="text-[13px] font-semibold leading-6 text-[#64748B]">{label}</p>
+        <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${style.iconWrap}`}>
+          <Icon className="h-[18px] w-[18px]" />
         </div>
       </div>
-
-      <div className="mt-5 flex items-baseline justify-between gap-2">
-        <p className={`text-[32px] font-extrabold tracking-[-0.045em] tabular-nums ${style.valueColor}`}>
-          {value}
-        </p>
-        {helper && (
-          <span
-            className={`rounded-full px-2.5 py-1 text-[10px] font-bold tabular-nums ${style.helperBadge}`}
-          >
-            {helper}
-          </span>
-        )}
+      <div className="mt-4 flex items-baseline justify-between gap-2">
+        <p className="text-[30px] font-extrabold tracking-[-0.04em] text-[#1F2937] tabular-nums">{value}</p>
+        {helper && <span className={`rounded-full px-2.5 py-1 text-[10px] font-bold tabular-nums ${style.helperBadge}`}>{helper}</span>}
       </div>
     </div>
   );
