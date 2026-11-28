@@ -265,3 +265,75 @@ export function HorizontalDistributionList({ items }: { items: SegmentItem[] }) 
     </div>
   );
 }
+
+
+export function MonthlyRevenueChart({
+  data,
+  valueFormatter = (v) => String(v),
+}: ChartProps) {
+  const [hovered, setHovered] = useState<number | null>(null);
+  const maxVal = Math.max(1, ...data.map((d) => d.value));
+  return (
+    <div className="w-full" dir="ltr">
+      <div className="flex h-52 items-end gap-1.5 sm:gap-2.5 rounded-xl bg-gradient-to-b from-[#F7FAF8] to-white px-2 pt-5 pb-1">
+        {data.map((d, idx) => {
+          const heightPct = Math.max(3, (d.value / maxVal) * 100);
+          const isActive = hovered === idx;
+          return (
+            <div key={d.label} className="relative flex h-full min-w-0 flex-1 flex-col items-center justify-end"
+              onMouseEnter={() => setHovered(idx)} onMouseLeave={() => setHovered(null)}>
+              {isActive && <div className="absolute z-10 -top-7 rounded-lg bg-[#142F26] px-2 py-1 text-[10px] font-bold text-white shadow-lg whitespace-nowrap">{valueFormatter(d.value)}</div>}
+              <div className="flex h-full w-full items-end justify-center">
+                <div className={`w-full max-w-[30px] rounded-t-lg transition-all duration-300 ${isActive ? 'brightness-110' : ''}`}
+                  style={{height:`${heightPct}%`, background: isActive ? 'linear-gradient(180deg,#F97316,#EA580C)' : 'linear-gradient(180deg,#34D399,#059669)', boxShadow: isActive ? '0 4px 12px rgba(234,88,12,.25)' : '0 3px 9px rgba(5,150,105,.12)'}} />
+              </div>
+              <span className="mt-2 text-[9px] sm:text-[10px] font-bold text-[#50645A] whitespace-nowrap">{d.label}</span>
+            </div>
+          );
+        })}
+      </div>
+      <div className="mt-3 flex items-center justify-between gap-2 text-xs text-[#50645A]">
+        <span className="inline-flex items-center gap-1.5 font-semibold"><span className="h-2 w-2 rounded-full bg-[#10B981]"/> {data.length ? 'Monthly revenue' : ''}</span>
+        <span className="font-black text-[#12352B]">{valueFormatter(data.reduce((sum, d) => sum + d.value, 0))}</span>
+      </div>
+    </div>
+  );
+}
+
+export function DonutDistributionChart({ items }: { items: SegmentItem[] }) {
+  const total = items.reduce((sum, item) => sum + item.value, 0);
+  let cursor = 0;
+  const slices = items.filter((item) => item.value > 0).map((item) => {
+    const start = cursor;
+    cursor += total > 0 ? (item.value / total) * 100 : 0;
+    return `${item.color} ${start}% ${cursor}%`;
+  });
+  return (
+    <div className="grid grid-cols-1 items-center gap-5 sm:grid-cols-[minmax(150px,1fr)_minmax(0,1.2fr)]">
+      <div className="relative mx-auto h-40 w-40">
+        <div className="h-full w-full rounded-full" style={{ background: total > 0 ? `conic-gradient(${slices.join(', ')})` : '#E7EEE9' }} />
+        <div className="absolute inset-[22%] flex flex-col items-center justify-center rounded-full bg-white shadow-inner">
+          <span className="text-2xl font-black text-[#12352B]">{total}</span>
+          <span className="text-[10px] font-bold text-[#64776D]">Agencies</span>
+        </div>
+      </div>
+      <div className="space-y-2.5">
+        {items.map((item) => {
+          const percent = total > 0 ? Math.round((item.value / total) * 100) : 0;
+          return (
+            <div key={item.label} className="flex items-center justify-between gap-2 text-xs">
+              <div className="flex min-w-0 items-center gap-2">
+                <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ backgroundColor: item.color }} />
+                <span className="truncate font-bold text-[#34483F]">{item.label}</span>
+              </div>
+              <div className="flex shrink-0 items-baseline gap-1.5 tabular-nums">
+                <span className="font-black text-[#18382B]">{item.value}</span>
+                <span className="text-[10px] font-bold text-[#728279]">{percent}%</span>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
