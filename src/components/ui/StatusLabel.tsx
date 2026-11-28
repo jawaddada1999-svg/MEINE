@@ -17,13 +17,13 @@ interface StatusLabelProps {
 }
 
 const BADGE_CLASSES: Record<SemanticTone, string> = {
-  green: 'bg-[#BBF7D0] text-[#000000] border-[#15803D]',
-  blue: 'bg-[#FED7AA] text-[#000000] border-[#C2410C]',
-  teal: 'bg-[#D1E7DF] text-[#000000] border-[#053332]',
-  amber: 'bg-[#FDE68A] text-[#000000] border-[#B45309]',
-  red: 'bg-[#FECACA] text-[#000000] border-[#B91C1C]',
-  slate: 'bg-[#E2E8F0] text-[#000000] border-[#64748B]',
-  navy: 'bg-[#DFE8E6] text-[#000000] border-[#053332]',
+  green: 'bg-[#BBF7D0] text-[#1F2937] border-[#15803D]',
+  blue: 'bg-[#FED7AA] text-[#1F2937] border-[#C2410C]',
+  teal: 'bg-[#D1E7DF] text-[#1F2937] border-[#12352B]',
+  amber: 'bg-[#FDE68A] text-[#1F2937] border-[#B45309]',
+  red: 'bg-[#FECACA] text-[#1F2937] border-[#B91C1C]',
+  slate: 'bg-[#E2E8F0] text-[#1F2937] border-[#64748B]',
+  navy: 'bg-[#DFE8E6] text-[#1F2937] border-[#12352B]',
 };
 
 export function StatusLabel({ tone, label, icon }: StatusLabelProps) {
