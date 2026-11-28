@@ -266,7 +266,7 @@ export function OverviewView({
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
         <div className="rounded-xl border border-[#E3EAE5] bg-white overflow-hidden shadow-[0_3px_12px_rgba(0,0,0,0.08)]">
           <div className="border-b border-[#12352B]/25 bg-gradient-to-r from-[#DCEFE5] to-[#16966A] flex items-center justify-between px-5 py-3">
-            <h2 className="text-sm font-black text-[#000000]">{t.overview.chartAgencyGrowth}</h2>
+            <h2 className="text-sm font-black text-[#1F2937]">{t.overview.chartAgencyGrowth}</h2>
             <span className="h-2.5 w-2.5 rounded-full bg-[#12352B]" aria-hidden="true" />
           </div>
           <div className="p-5 bg-white">
@@ -276,7 +276,7 @@ export function OverviewView({
 
         <div className="rounded-xl border border-[#E3EAE5] bg-white overflow-hidden shadow-[0_3px_12px_rgba(0,0,0,0.08)]">
           <div className="border-b border-[#16966A]/25 bg-gradient-to-r from-[#DCEFE5] to-[#16966A] flex items-center justify-between px-5 py-3">
-            <h2 className="text-sm font-black text-[#000000]">{t.overview.chartMonthlyRevenue}</h2>
+            <h2 className="text-sm font-black text-[#1F2937]">{t.overview.chartMonthlyRevenue}</h2>
             <span className="h-2.5 w-2.5 rounded-full bg-[#12352B]" aria-hidden="true" />
           </div>
           <div className="p-5 bg-white">
@@ -290,7 +290,7 @@ export function OverviewView({
 
         <div className="rounded-xl border border-[#E3EAE5] bg-white overflow-hidden shadow-[0_3px_12px_rgba(0,0,0,0.08)]">
           <div className="border-b border-[#EA580C]/25 bg-gradient-to-r from-[#F5B58D] to-[#EA580C] flex items-center justify-between px-5 py-3">
-            <h2 className="text-sm font-black text-[#000000]">{t.overview.chartStatusDist}</h2>
+            <h2 className="text-sm font-black text-[#1F2937]">{t.overview.chartStatusDist}</h2>
             <span className="h-2.5 w-2.5 rounded-full bg-[#C2410C]" aria-hidden="true" />
           </div>
           <div className="p-5 bg-white">
@@ -300,7 +300,7 @@ export function OverviewView({
 
         <div className="rounded-xl border border-[#E3EAE5] bg-white overflow-hidden shadow-[0_3px_12px_rgba(0,0,0,0.08)]">
           <div className="border-b border-[#0284C7]/25 bg-gradient-to-r from-[#BAE0F2] to-[#0284C7] flex items-center justify-between px-5 py-3">
-            <h2 className="text-sm font-black text-[#000000]">{t.overview.chartTrialsVsPaid}</h2>
+            <h2 className="text-sm font-black text-[#1F2937]">{t.overview.chartTrialsVsPaid}</h2>
             <span className="h-2.5 w-2.5 rounded-full bg-[#075985]" aria-hidden="true" />
           </div>
           <div className="p-5 bg-white">
@@ -322,7 +322,7 @@ export function OverviewView({
             <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#12352B] text-[#FDBA74]">
               <Activity className="h-3.5 w-3.5" />
             </span>
-            <h2 className="text-sm font-black text-[#000000]">{t.overview.recentActivities}</h2>
+            <h2 className="text-sm font-black text-[#1F2937]">{t.overview.recentActivities}</h2>
           </div>
           <button
             type="button"
@@ -343,14 +343,14 @@ export function OverviewView({
                 className="ibonda-table-row flex flex-col gap-1 px-5 py-3.5 sm:flex-row sm:items-center sm:justify-between"
               >
                 <div className="flex items-center gap-3 min-w-0">
-                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[#B8C5C3] bg-[#EAF0EC] text-[#000000]">
+                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[#B8C5C3] bg-[#EAF0EC] text-[#1F2937]">
                     <Building2 className="h-4 w-4 text-[#12352B]" />
                   </div>
                   <div className="min-w-0">
-                    <p className="text-xs font-extrabold text-[#000000] truncate">
+                    <p className="text-xs font-extrabold text-[#1F2937] truncate">
                       {getLocalized(act.message, lang)}
                     </p>
-                    <div className="mt-0.5 flex items-center gap-2 text-[11px] font-semibold text-[#111827]">
+                    <div className="mt-0.5 flex items-center gap-2 text-[11px] font-semibold text-[#1F2937]">
                       <span>{getLocalized(act.actor, lang)}</span>
                       {agency && (
                         <>
@@ -361,7 +361,7 @@ export function OverviewView({
                               setSelectedAgencyId(agency.id);
                               setActiveNav('agencies');
                             }}
-                            className="font-extrabold text-[#EA580C] hover:text-[#000000] hover:underline"
+                            className="font-extrabold text-[#EA580C] hover:text-[#1F2937] hover:underline"
                           >
                             {getLocalized(agency.name, lang)}
                           </button>
@@ -370,7 +370,7 @@ export function OverviewView({
                     </div>
                   </div>
                 </div>
-                <span className="rounded-md border border-[#E3EAE5] bg-[#F5F7F5] px-2 py-0.5 font-mono text-[11px] font-bold text-[#000000] tabular-nums shrink-0">
+                <span className="rounded-md border border-[#E3EAE5] bg-[#F5F7F5] px-2 py-0.5 font-mono text-[11px] font-bold text-[#1F2937] tabular-nums shrink-0">
                   {act.timestamp}
                 </span>
               </div>
