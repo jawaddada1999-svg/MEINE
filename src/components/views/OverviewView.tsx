@@ -307,11 +307,7 @@ export function OverviewView({
             <span className="h-2.5 w-2.5 rounded-full bg-[#12352B]" aria-hidden="true" />
           </div>
           <div className="dashboard-panel-body">
-            <SmoothAreaChart
-              data={monthlyRevenueData}
-              valueFormatter={(v) => formatCurrency(v, settings.currency, lang)}
-              primaryColor="#16966A"
-            />
+            <MonthlyRevenueChart data={monthlyRevenueData} valueFormatter={(v) => formatCurrency(v, settings.currency, lang)} />
           </div>
         </div>
 
