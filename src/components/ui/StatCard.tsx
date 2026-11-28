@@ -26,7 +26,7 @@ const TONE_MAP: Record<StatTone, { iconBg: string; iconText: string; iconBorder:
 export function StatCard({ label, value, icon: Icon, tone = 'navy', helper }: StatCardProps) {
   const style = TONE_MAP[tone];
   return (
-    <div className="bg-white rounded-[22px] border border-[#D5E2DB] ring-1 ring-[#12352B]/[0.04] shadow-[0_8px_24px_-16px_rgba(18,53,43,0.35)] hover:border-[#16966A]/55 card-surface kpi-card p-5 flex flex-col justify-between gap-4 transition-all duration-200 hover:-translate-y-1 hover:shadow-[0_14px_30px_-14px_rgba(18,53,43,0.3)] min-h-[132px]">
+    <div className="bg-white rounded-2xl border border-[#E5ECE8] bg-white shadow-[0_8px_24px_rgba(16,40,30,0.045)] hover:border-[#B8D4C5] card-surface kpi-card p-5 flex flex-col justify-between gap-4 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_10px_28px_rgba(16,40,30,0.085)] min-h-[132px]">
       <div className="flex items-start justify-between gap-3">
         <div className={`h-9 w-9 rounded-xl border flex items-center justify-center shrink-0 ${style.iconBg} ${style.iconText} ${style.iconBorder}`}>
           <Icon className="h-[18px] w-[18px]" />
