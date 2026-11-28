@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
   Activity,
   ArrowUpRight,
@@ -18,9 +18,9 @@ import { useIbonda } from '../../store/IbondaStore';
 import { formatCurrency, formatNumber, getLocalized } from '../../utils/formatters';
 import {
   GroupedComparisonChart,
-  HorizontalDistributionList,
+  DonutDistributionChart,
+  MonthlyRevenueChart,
   SimpleBarChart,
-  SmoothAreaChart,
 } from '../ui/SvgCharts';
 import { REFERENCE_TODAY } from '../../data/seedData';
 import { PageHeader } from '../ui/PageHeader';
@@ -71,15 +71,27 @@ export function OverviewView({
     };
   }, [agencies, payments]);
 
-  const months = useMemo(() => ['2026-06', '2026-07', '2026-08', '2026-09', '2026-10', '2026-11'], []);
+  const [periodMonths, setPeriodMonths] = useState(12);
+  const year = Number(REFERENCE_TODAY.slice(0, 4));
+  const currentMonth = Number(REFERENCE_TODAY.slice(5, 7));
+  const monthNames = useMemo(() => {
+    const locale = lang === 'ar' ? 'ar-MA' : lang === 'fr' ? 'fr-FR' : 'en-US';
+    return Array.from({ length: 12 }, (_, index) =>
+      new Intl.DateTimeFormat(locale, { month: 'short' }).format(new Date(year, index, 1))
+    );
+  }, [lang, year]);
+  const months = useMemo(() => Array.from({ length: 12 }, (_, index) =>
+    `${year}-${String(index + 1).padStart(2, '0')}`
+  ).slice(0, currentMonth), [year, currentMonth]);
+  const visibleMonths = useMemo(() => months.slice(-periodMonths), [months, periodMonths]);
 
   const agencyGrowthData = useMemo(
     () =>
-      months.map((ym) => ({
-        label: ym.slice(5),
+      visibleMonths.map((ym) => ({
+        label: monthNames[Number(ym.slice(5, 7)) - 1],
         value: agencies.filter((a) => a.createdAt.slice(0, 7) <= ym).length,
       })),
-    [agencies, months]
+    [agencies, visibleMonths, monthNames]
   );
 
   const monthlyRevenueData = useMemo(
@@ -90,12 +102,12 @@ export function OverviewView({
           .filter((p) => p.status === 'paid' && (p.paymentDate || p.createdAt).slice(0, 7) === ym)
           .reduce((sum, p) => sum + p.amount, 0),
       })),
-    [payments, months]
+    [payments, visibleMonths, monthNames]
   );
 
   const trialsVsPaidData = useMemo(
     () =>
-      months.map((ym) => {
+      visibleMonths.map((ym) => {
         const inMonth = subscriptions.filter((s) => s.createdAt.slice(0, 7) <= ym);
         return {
           label: ym.slice(5),
@@ -103,7 +115,7 @@ export function OverviewView({
           secondaryValue: inMonth.filter((s) => !s.isTrial && s.status === 'active').length,
         };
       }),
-    [subscriptions, months]
+    [subscriptions, visibleMonths, monthNames]
   );
 
   const statusDistribution = useMemo(
@@ -262,6 +274,21 @@ export function OverviewView({
         ))}
       </div>
 
+      {/* Period filter */}
+      <div className="overview-period-filter flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#DCE7E1] bg-white px-4 py-3 shadow-sm">
+        <div className="flex items-center gap-2 text-sm font-extrabold text-[#12352B]">
+          <Clock className="h-4 w-4 text-[#16966A]" />
+          <span>{lang === 'ar' ? 'الفترة الزمنية' : lang === 'fr' ? 'Période' : 'Time period'}</span>
+        </div>
+        <div className="flex flex-wrap gap-1.5">
+          {[1, 3, 6, 12].map((n) => (
+            <button key={n} type="button" onClick={() => setPeriodMonths(n)} aria-pressed={periodMonths === n}
+              className={`rounded-xl px-3 py-1.5 text-xs font-extrabold transition-all ${periodMonths === n ? 'bg-[#12352B] text-white shadow' : 'bg-[#F1F5F2] text-[#496057] hover:bg-[#E3EBE6]'}`}>{n} {lang === 'ar' ? 'شهر' : lang === 'fr' ? 'mois' : n === 1 ? 'month' : 'months'}</button>
+          ))}
+        </div>
+      </div>
+
+
       {/* Charts Grid */}
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
         <div className="dashboard-panel">
@@ -294,7 +321,7 @@ export function OverviewView({
             <span className="h-2.5 w-2.5 rounded-full bg-[#EA580C]" aria-hidden="true" />
           </div>
           <div className="dashboard-panel-body">
-            <HorizontalDistributionList items={statusDistribution} />
+            <DonutDistributionChart items={statusDistribution} />
           </div>
         </div>
 
