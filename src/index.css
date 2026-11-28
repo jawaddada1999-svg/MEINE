@@ -618,3 +618,60 @@ body { background: #F5F7F5; color: #1F2937; }
 .ibonda-btn-secondary:hover { background:#EAF0EC; border-color:#16966A; }
 aside { background:#12352B !important; }
 aside nav button[aria-current="page"] { background:#16966A !important; border-color:#16966A !important; color:#fff !important; }
+
+
+/* Admin shell alignment: exact My Business canvas, header and navigation identity */
+#root > div.min-h-screen {
+  background: var(--app-canvas) !important;
+}
+#root > div.min-h-screen > div.flex.min-w-0.flex-1.flex-col {
+  background: var(--app-canvas) !important;
+}
+#root header.ibonda-admin-header {
+  background: var(--agency-header) !important;
+  color: #FFFFFF !important;
+  border-color: rgba(255,255,255,.10) !important;
+}
+#root header.ibonda-admin-header > div > nav,
+#root header.ibonda-admin-header > div > nav button,
+#root header.ibonda-admin-header > div > button,
+#root header.ibonda-admin-header > div > div > button {
+  color: #FFFFFF;
+}
+#root header.ibonda-admin-header > div > button,
+#root header.ibonda-admin-header > div > div > button {
+  border-color: rgba(255,255,255,.18);
+}
+#root header.ibonda-admin-header input {
+  background: rgba(18,53,43,.72);
+  color: #FFFFFF;
+  border-color: rgba(255,255,255,.18);
+}
+#root header.ibonda-admin-header input::placeholder { color: rgba(255,255,255,.68); }
+#root header.ibonda-admin-header input:focus {
+  background: #FFFFFF;
+  color: #1F2937;
+}
+#root header.ibonda-admin-header .bg-white,
+#root header.ibonda-admin-header .bg-white * {
+  color: #1F2937;
+}
+#root header.ibonda-admin-header .bg-white button:hover { color: #C2410C; }
+#root main { background: var(--app-canvas) !important; }
+#root main .card-surface,
+#root main .kpi-card {
+  background: #FFFFFF;
+  border-color: #D5E2DB;
+  box-shadow: var(--app-shadow);
+}
+#root main .kpi-card:hover {
+  border-color: rgba(22,150,106,.55);
+  box-shadow: var(--app-shadow-hover);
+}
+#root aside nav button[aria-current="page"] {
+  background: #16966A !important;
+  border-color: #16966A !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 4px 12px rgba(22,150,106,.28);
+}
+#root .ibonda-admin-header .bg-white { background: #FFFFFF; }
