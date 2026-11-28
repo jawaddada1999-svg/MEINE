@@ -499,7 +499,7 @@ function DashboardShell() {
   };
 
   return (
-    <div className="min-h-screen bg-white text-[#000000] flex">
+    <div className="min-h-screen bg-white text-[#1F2937] flex">
       {/* Desktop Collapsible Sidebar */}
       <aside
         className={`hidden lg:block lg:shrink-0 border-e border-[#1B4335] transition-[width] duration-200 no-print ${
@@ -531,17 +531,17 @@ function DashboardShell() {
             <button
               type="button"
               onClick={() => setMobileMenuOpen(true)}
-              className="rounded-lg border border-[#E3EAE5] bg-[#F5F7F5] p-2 text-[#000000] hover:bg-[#E1E9E7] lg:hidden"
+              className="rounded-lg border border-[#E3EAE5] bg-[#F5F7F5] p-2 text-[#1F2937] hover:bg-[#E3EAE5] lg:hidden"
               aria-label={t.common.openMenu}
             >
               <Menu className="h-4 w-4" />
             </button>
 
-            <nav aria-label={t.common.breadcrumb} className="flex items-center gap-1.5 text-xs text-[#000000] min-w-0">
+            <nav aria-label={t.common.breadcrumb} className="flex items-center gap-1.5 text-xs text-[#1F2937] min-w-0">
               <button
                 type="button"
                 onClick={() => navigateTo('overview')}
-                className="font-black text-[#000000] hover:text-[#EA580C] whitespace-nowrap"
+                className="font-black text-[#1F2937] hover:text-[#EA580C] whitespace-nowrap"
               >
                 {platformName}
               </button>
@@ -557,8 +557,8 @@ function DashboardShell() {
                 }}
                 className={`truncate ${
                   selectedAgency && activeNav === 'agencies'
-                    ? 'font-bold text-[#111827] hover:text-[#000000]'
-                    : 'rounded-md border border-[#E3EAE5] bg-[#F5F7F5] px-2.5 py-0.5 font-extrabold text-[#000000]'
+                    ? 'font-bold text-[#1F2937] hover:text-[#1F2937]'
+                    : 'rounded-md border border-[#E3EAE5] bg-[#F5F7F5] px-2.5 py-0.5 font-extrabold text-[#1F2937]'
                 }`}
               >
                 {t.nav[activeNav]}
@@ -568,7 +568,7 @@ function DashboardShell() {
                   <span className="text-[#EA580C]" aria-hidden="true">
                     {lang === 'ar' ? <ChevronLeft className="h-3.5 w-3.5" /> : <ChevronRight className="h-3.5 w-3.5" />}
                   </span>
-                  <span className="rounded-md border border-[#C2410C] bg-[#FED7AA] px-2.5 py-0.5 font-extrabold text-[#000000] truncate max-w-[180px]">
+                  <span className="rounded-md border border-[#C2410C] bg-[#FED7AA] px-2.5 py-0.5 font-extrabold text-[#1F2937] truncate max-w-[180px]">
                     {getLocalized(selectedAgency.name, lang)}
                   </span>
                 </>
@@ -578,7 +578,7 @@ function DashboardShell() {
 
           {/* Center: Working Global Search */}
           <div ref={searchRef} className="relative hidden md:block w-full max-w-sm">
-            <Search className="pointer-events-none absolute top-1/2 start-3 h-3.5 w-3.5 -translate-y-1/2 text-[#000000]" />
+            <Search className="pointer-events-none absolute top-1/2 start-3 h-3.5 w-3.5 -translate-y-1/2 text-[#1F2937]" />
             <input
               type="text"
               value={globalQuery}
@@ -594,7 +594,7 @@ function DashboardShell() {
               <button
                 type="button"
                 onClick={() => setGlobalQuery('')}
-                className="absolute top-1/2 end-2.5 -translate-y-1/2 rounded p-0.5 text-[#000000] hover:bg-[#F5F7F5]"
+                className="absolute top-1/2 end-2.5 -translate-y-1/2 rounded p-0.5 text-[#1F2937] hover:bg-[#F5F7F5]"
                 aria-label={t.common.clearSearch}
               >
                 <X className="h-3 w-3" />
@@ -604,11 +604,11 @@ function DashboardShell() {
             {searchFocused && globalQuery.trim().length > 0 && (
               <div className="absolute top-full mt-1.5 inset-x-0 z-50 overflow-hidden rounded-xl border border-[#E3EAE5] bg-white shadow-xl">
                 {searchResults.length === 0 ? (
-                  <div className="px-4 py-6 text-center text-xs font-semibold text-[#111827]">
+                  <div className="px-4 py-6 text-center text-xs font-semibold text-[#1F2937]">
                     {t.common.noSearchResults}
                   </div>
                 ) : (
-                  <div className="max-h-80 divide-y divide-[#E5EEED] overflow-y-auto">
+                  <div className="max-h-80 divide-y divide-[#E3EAE5] overflow-y-auto">
                     {searchResults.map((hit) => (
                       <button
                         key={hit.id}
@@ -617,10 +617,10 @@ function DashboardShell() {
                         className="flex w-full items-center justify-between gap-3 px-3.5 py-2.5 text-start transition-colors hover:bg-[#F5F7F5]"
                       >
                         <div className="min-w-0">
-                          <p className="text-xs font-extrabold text-[#000000] truncate">{hit.title}</p>
-                          <p className="text-[11px] font-medium text-[#111827] truncate">{hit.subtitle}</p>
+                          <p className="text-xs font-extrabold text-[#1F2937] truncate">{hit.title}</p>
+                          <p className="text-[11px] font-medium text-[#1F2937] truncate">{hit.subtitle}</p>
                         </div>
-                        <span className="shrink-0 rounded-md border border-[#E3EAE5] bg-[#F5F7F5] px-2 py-0.5 text-[10px] font-extrabold text-[#000000]">
+                        <span className="shrink-0 rounded-md border border-[#E3EAE5] bg-[#F5F7F5] px-2 py-0.5 text-[10px] font-extrabold text-[#1F2937]">
                           {categoryLabel(hit.category)}
                         </span>
                       </button>
@@ -641,11 +641,11 @@ function DashboardShell() {
                   setNotifPopoverOpen((v) => !v);
                   setProfileMenuOpen(false);
                 }}
-                className="relative flex h-9 w-9 items-center justify-center rounded-lg border border-[#E3EAE5] bg-[#F5F7F5] text-[#000000] transition-colors hover:border-[#EA580C] hover:bg-[#FFEDD5]"
+                className="relative flex h-9 w-9 items-center justify-center rounded-lg border border-[#E3EAE5] bg-[#F5F7F5] text-[#1F2937] transition-colors hover:border-[#EA580C] hover:bg-[#FFEDD5]"
                 aria-label={t.nav.notifications}
                 title={t.nav.notifications}
               >
-                <Bell className="h-4 w-4 text-[#000000]" />
+                <Bell className="h-4 w-4 text-[#1F2937]" />
                 {alertTotalCount > 0 && (
                   <span className="absolute -top-1 -end-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[#EA580C] px-1 font-mono text-[10px] font-bold text-white shadow-xs">
                     {alertTotalCount}
@@ -656,14 +656,14 @@ function DashboardShell() {
               {notifPopoverOpen && (
                 <div className="absolute end-0 top-full mt-2 z-50 w-80 overflow-hidden rounded-xl border border-[#E3EAE5] bg-white shadow-xl">
                   <div className="flex items-center justify-between border-b border-[#E3EAE5] bg-[#F5F7F5] px-4 py-3">
-                    <span className="text-xs font-extrabold text-[#000000]">{t.nav.notifications}</span>
+                    <span className="text-xs font-extrabold text-[#1F2937]">{t.nav.notifications}</span>
                     {alertTotalCount > 0 && (
                       <span className="rounded-md bg-[#EA580C] px-2 py-0.5 font-mono text-[10px] font-bold text-white">
                         {alertTotalCount}
                       </span>
                     )}
                   </div>
-                  <div className="max-h-72 divide-y divide-[#E5EEED] overflow-y-auto">
+                  <div className="max-h-72 divide-y divide-[#E3EAE5] overflow-y-auto">
                     {expiringTrials.map((sub) => {
                       const ag = agencies.find((a) => a.id === sub.agencyId);
                       const d = diffDaysFromToday(sub.endDate);
@@ -676,10 +676,10 @@ function DashboardShell() {
                         >
                           <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[#EA580C]" />
                           <div className="min-w-0">
-                            <p className="text-xs font-bold text-[#000000] truncate">
+                            <p className="text-xs font-bold text-[#1F2937] truncate">
                               {t.subscriptions.trialAlertExpiring}
                             </p>
-                            <p className="mt-0.5 text-[11px] font-medium text-[#111827] truncate">
+                            <p className="mt-0.5 text-[11px] font-medium text-[#1F2937] truncate">
                               {ag ? getLocalized(ag.name, lang) : ''} · {d} {t.common.days} {t.common.daysLeft}
                             </p>
                           </div>
@@ -695,10 +695,10 @@ function DashboardShell() {
                       >
                         <Bell className="mt-0.5 h-4 w-4 shrink-0 text-[#12352B]" />
                         <div className="min-w-0">
-                          <p className="text-xs font-bold text-[#000000] truncate">
+                          <p className="text-xs font-bold text-[#1F2937] truncate">
                             {getLocalized(item.title, lang)}
                           </p>
-                          <p className="mt-0.5 text-[11px] font-medium text-[#111827] line-clamp-1">
+                          <p className="mt-0.5 text-[11px] font-medium text-[#1F2937] line-clamp-1">
                             {getLocalized(item.content, lang)}
                           </p>
                         </div>
@@ -720,7 +720,7 @@ function DashboardShell() {
 
             {/* Top Header Language Switcher */}
             <div className="flex items-center gap-0.5 rounded-lg border border-[#E3EAE5] bg-[#F5F7F5] p-1">
-              <Globe className="mx-1 h-3.5 w-3.5 text-[#000000] hidden sm:block" />
+              <Globe className="mx-1 h-3.5 w-3.5 text-[#1F2937] hidden sm:block" />
               {(['ar', 'fr', 'en'] as Language[])
                 .filter((l) => settings.enabledLanguages.includes(l))
                 .map((l) => (
@@ -731,7 +731,7 @@ function DashboardShell() {
                     className={`rounded-md px-2 py-1 text-[11px] font-extrabold transition-colors whitespace-nowrap ${
                       lang === l
                         ? 'bg-[#EA580C] text-white shadow-xs'
-                        : 'text-[#000000] hover:bg-white'
+                        : 'text-[#1F2937] hover:bg-white'
                     }`}
                   >
                     {t.common.langShort[l]}
@@ -762,23 +762,23 @@ function DashboardShell() {
                     {t.common.brandInitials}
                   </div>
                 )}
-                <span className="hidden xl:block text-xs font-extrabold text-[#000000] truncate max-w-[130px]">
+                <span className="hidden xl:block text-xs font-extrabold text-[#1F2937] truncate max-w-[130px]">
                   {adminName}
                 </span>
-                <ChevronDown className="h-3.5 w-3.5 text-[#000000] hidden sm:block" />
+                <ChevronDown className="h-3.5 w-3.5 text-[#1F2937] hidden sm:block" />
               </button>
 
               {profileMenuOpen && (
                 <div className="absolute end-0 top-full mt-2 z-50 w-56 overflow-hidden rounded-xl border border-[#E3EAE5] bg-white shadow-xl">
                   <div className="border-b border-[#E3EAE5] bg-[#F5F7F5] px-4 py-3">
-                    <p className="text-xs font-extrabold text-[#000000] truncate">{adminName}</p>
-                    <p className="mt-0.5 text-[11px] font-mono font-semibold text-[#111827] truncate">{settings.adminEmail}</p>
+                    <p className="text-xs font-extrabold text-[#1F2937] truncate">{adminName}</p>
+                    <p className="mt-0.5 text-[11px] font-mono font-semibold text-[#1F2937] truncate">{settings.adminEmail}</p>
                   </div>
                   <div className="p-1.5 space-y-0.5">
                     <button
                       type="button"
                       onClick={() => navigateTo('settings')}
-                      className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-xs font-bold text-[#000000] hover:bg-[#F5F7F5]"
+                      className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-xs font-bold text-[#1F2937] hover:bg-[#F5F7F5]"
                     >
                       <User className="h-3.5 w-3.5 text-[#EA580C]" />
                       {t.settings.tabAccount}
@@ -786,7 +786,7 @@ function DashboardShell() {
                     <button
                       type="button"
                       onClick={() => navigateTo('settings')}
-                      className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-xs font-bold text-[#000000] hover:bg-[#F5F7F5]"
+                      className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-xs font-bold text-[#1F2937] hover:bg-[#F5F7F5]"
                     >
                       <Settings className="h-3.5 w-3.5 text-[#12352B]" />
                       {t.nav.settings}
@@ -794,7 +794,7 @@ function DashboardShell() {
                     <button
                       type="button"
                       onClick={() => navigateTo('analytics')}
-                      className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-xs font-bold text-[#000000] hover:bg-[#F5F7F5]"
+                      className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-xs font-bold text-[#1F2937] hover:bg-[#F5F7F5]"
                     >
                       <BarChart3 className="h-3.5 w-3.5 text-[#12352B]" />
                       {t.nav.analytics}
@@ -807,7 +807,7 @@ function DashboardShell() {
         </header>
 
         {/* Honest Demo Mode Strip */}
-        <div className="border-b border-[#E3EAE5] bg-[#F7F9F8] px-4 py-2 text-[11px] font-bold text-[#111827] sm:px-6 no-print">
+        <div className="border-b border-[#E3EAE5] bg-[#F7F9F8] px-4 py-2 text-[11px] font-bold text-[#1F2937] sm:px-6 no-print">
           {t.common.demoBannerText}
         </div>
 
