@@ -139,8 +139,8 @@ export function PaymentsView({ initialStatusFilter, onConsumeInitialFilter }: Pa
       const payDate = p.paymentDate || p.dueDate || p.createdAt;
       const now = new Date(REFERENCE_TODAY + 'T12:00:00');
       const weekStart = new Date(now); weekStart.setDate(now.getDate() - ((now.getDay() + 6) % 7));
-      const weekEnd = new Date(weekStart); weekEnd.setDate(weekStart.getDate() + 7;
-      const lastWeekStart = new Date(weekStart); lastWeekStart.setDate(lastWeekStart.getDate() - 7;
+      const weekEnd = new Date(weekStart); weekEnd.setDate(weekStart.getDate() + 7);
+      const lastWeekStart = new Date(weekStart); lastWeekStart.setDate(lastWeekStart.getDate() - 7);
       const lastWeekEnd = new Date(weekStart);
       const thisMonth = REFERENCE_TODAY.slice(0,7);
       const lastMonthDate = new Date(now.getFullYear(), now.getMonth()-1, 1);
@@ -420,7 +420,8 @@ export function PaymentsView({ initialStatusFilter, onConsumeInitialFilter }: Pa
                           <button type="button" onClick={() => { setEditPayment(pay); setEditDraft({...pay}); }} className="inline-flex items-center gap-1 rounded-md border border-[#E3EAE5] bg-white px-2.5 py-1.5 text-xs font-semibold text-[#1F2937] hover:bg-[#FFEDD5]">
                             {lang==='ar'?'تعديل':lang==='fr'?'Modifier':'Edit'}
                           </button>
-                                              </td>
+                        </div>
+                      </td>
                     </tr>
                   );
                 })
