@@ -210,7 +210,8 @@ export function SubscriptionsView() {
           <div><label className="mb-1.5 block text-xs font-extrabold text-slate-700">إلى تاريخ</label><input type="date" value={dateTo} onChange={e=>{setDateTo(e.target.value);setPage(1);}} className={inputClass}/></div>
         </div>
         <div className="inline-flex rounded-xl border border-slate-200 bg-slate-100 p-1"><button type="button" onClick={()=>setViewMode('table')} className={'rounded-lg px-4 py-2 text-xs font-extrabold transition '+(viewMode==='table'?'bg-white text-emerald-900 shadow-sm':'text-slate-500 hover:text-slate-800')}>جدول</button><button type="button" onClick={()=>setViewMode('kanban')} className={'rounded-lg px-4 py-2 text-xs font-extrabold transition '+(viewMode==='kanban'?'bg-white text-emerald-900 shadow-sm':'text-slate-500 hover:text-slate-800')}>Kanban</button></div>
-      </div>\n      {/* Segmented Category Tabs */}
+      </div>
+      {/* Segmented Category Tabs */}
       <div className="ibonda-tabs-bar">
         {tabItems.map((item) => {
           const active = tab === item.key;
@@ -234,21 +235,22 @@ export function SubscriptionsView() {
         })}
       </div>
 
-      {viewMode === 'table' && (<>\n      {/* Subscriptions Table */}
+      {viewMode === 'table' && (<>
+      {/* Subscriptions Table */}
       <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
         <div className="overflow-x-auto">
           <table className="w-full border-separate border-spacing-0 text-start text-xs">
             <thead>
               <tr className="bg-slate-50 text-slate-700">
                 <th className="border-b border-r border-slate-200 px-4 py-4 text-start text-[11px] font-black tracking-wide">{t.subscriptions.colAgency}</th>
-                <th className="px-4 py-3 text-start font-semibold">{t.subscriptions.colPlan}</th>
-                <th className="px-4 py-3 text-start font-semibold">{t.subscriptions.colStart}</th>
-                <th className="px-4 py-3 text-start font-semibold">يوم الأداء الشهري</th>
+                <th className="border-b border-r border-slate-200 px-4 py-4 text-start text-[11px] font-black tracking-wide">{t.subscriptions.colPlan}</th>
+                <th className="border-b border-r border-slate-200 px-4 py-4 text-start text-[11px] font-black tracking-wide">{t.subscriptions.colStart}</th>
+                <th className="border-b border-r border-slate-200 px-4 py-4 text-start text-[11px] font-black tracking-wide">يوم الأداء الشهري</th>
                 
                 <th className="border-b border-r border-slate-200 px-4 py-4 text-end text-[11px] font-black tracking-wide">{t.subscriptions.colPrice}</th>
-                <th className="px-4 py-3 text-start font-semibold">{t.subscriptions.colPaymentStatus}</th>
-                <th className="px-4 py-3 text-start font-semibold">{t.subscriptions.colSubStatus}</th>
-                <th className="px-4 py-3 text-end font-semibold">{t.common.actions}</th>
+                <th className="border-b border-r border-slate-200 px-4 py-4 text-start text-[11px] font-black tracking-wide">{t.subscriptions.colPaymentStatus}</th>
+                <th className="border-b border-r border-slate-200 px-4 py-4 text-start text-[11px] font-black tracking-wide">{t.subscriptions.colSubStatus}</th>
+                <th className="border-b border-slate-200 px-4 py-4 text-end text-[11px] font-black tracking-wide">{t.common.actions}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
@@ -262,7 +264,6 @@ export function SubscriptionsView() {
                 paginated.map((sub) => {
                   const agency = agencies.find((a) => a.id === sub.agencyId);
                   const plan = plans.find((p) => p.id === sub.planId);
-                  const daysLeft = diffDaysFromToday(sub.endDate);
                   const st = agencyStatusTone(sub.status);
                   const pst = paymentStatusTone(sub.paymentStatus);
 
@@ -290,21 +291,21 @@ export function SubscriptionsView() {
                           {plan ? getLocalized(plan.name, lang) : '—'}
                         </span>
                       </td>
-                      <td className="px-4 py-3.5 font-mono text-[11px] font-semibold text-[#1F2937] tabular-nums whitespace-nowrap">
+                      <td className="border-b border-r border-slate-100 px-4 py-4 font-mono text-xs font-bold text-slate-700 tabular-nums whitespace-nowrap">
                         {sub.startDate}
                       </td>
-                      <td className="px-4 py-3.5 whitespace-nowrap"><span className="inline-flex items-center rounded-lg border border-indigo-100 bg-indigo-50 px-3 py-1.5 text-sm font-black text-indigo-800">يوم {Number(sub.startDate.slice(8,10)) || '—'} من كل شهر</span></td>
-                      <td className="px-4 py-3.5 text-end font-extrabold text-[#1F2937] tabular-nums whitespace-nowrap">
+                      <td className="border-b border-r border-slate-100 px-4 py-4 whitespace-nowrap"><span className="inline-flex items-center rounded-lg border border-indigo-100 bg-indigo-50 px-3 py-1.5 text-sm font-black text-indigo-800">يوم {Number(sub.startDate.slice(8,10)) || '—'} من كل شهر</span></td>
+                      <td className="border-b border-r border-slate-100 px-4 py-4 text-end font-extrabold text-slate-800 tabular-nums whitespace-nowrap">
                         {formatCurrency(sub.price, settings.currency, lang)}
                       </td>
-                      <td className="px-4 py-3.5">
+                      <td className="border-b border-r border-slate-100 px-4 py-4">
                         <StatusLabel
                           tone={pst.tone}
                           icon={pst.icon}
                           label={t.paymentStatus[sub.paymentStatus]}
                         />
                       </td>
-                      <td className="px-4 py-3.5">
+                      <td className="border-b border-r border-slate-100 px-4 py-4">
                         <StatusLabel
                           tone={st.tone}
                           icon={st.icon}
