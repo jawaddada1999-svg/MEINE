@@ -180,6 +180,8 @@ export interface Payment {
   subscriptionId: string;
   planId: string;
   amount: number;
+  category?: 'setup' | 'monthly_maintenance' | 'trial';
+  monthlyPaymentDay?: number;
   paymentDate: string;
   dueDate: string;
   method: PaymentMethod;
