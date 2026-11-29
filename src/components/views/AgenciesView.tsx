@@ -1827,7 +1827,9 @@ export function AgenciesView({ openAddOnMount, onConsumeOpenAdd }: AgenciesViewP
                       <th className="px-4 py-3 text-start font-bold whitespace-nowrap border-r border-[#CBD5E1]">{t.agencies.colManager}</th>
                       <th className="px-4 py-3 text-start font-bold whitespace-nowrap border-r border-[#CBD5E1]">{t.agencies.colContact}</th>
                       <th className="px-4 py-3 text-start font-bold whitespace-nowrap border-r border-[#CBD5E1]">{t.agencies.colPlan}</th>
-                      <th className="px-4 py-3 text-start font-bold whitespace-nowrap">{t.agencies.startDate}</th>
+                      <th className="px-3 py-3 text-start font-extrabold whitespace-nowrap border-r border-[#CBD5E1]">{lang === 'ar' ? 'استلام المشروع' : lang === 'fr' ? 'Projet reçu' : 'Project received'}</th>
+                      <th className="px-3 py-3 text-start font-extrabold whitespace-nowrap border-r border-[#CBD5E1]">{lang === 'ar' ? 'بداية التجربة' : lang === 'fr' ? 'Début d’essai' : 'Trial start'}</th>
+                      <th className="px-3 py-3 text-start font-extrabold whitespace-nowrap border-r border-[#CBD5E1]">{lang === 'ar' ? 'نهاية التجربة' : lang === 'fr' ? 'Fin d’essai' : 'Trial end'}</th>
                       <th className="px-4 py-3 text-start font-bold whitespace-nowrap border-r border-[#CBD5E1]">{t.agencies.colStatus}</th>
                       <th className="px-4 py-3 text-end font-bold whitespace-nowrap">{t.common.actions}</th>
                     </tr>
