@@ -25,7 +25,7 @@ export type PaymentStatus = 'paid' | 'pending' | 'overdue' | 'refunded';
 
 export type PaymentMethod = 'bank_transfer' | 'card' | 'cash' | 'check';
 
-export type BillingCycle = 'monthly' | 'quarterly' | 'annual';
+export type BillingCycle = 'monthly' | 'quarterly' | 'semiannual' | 'annual';
 
 export type UserRole = 'agency_owner' | 'manager' | 'employee';
 
@@ -92,7 +92,10 @@ export interface Plan {
   id: string;
   name: LocalizedText;
   description: LocalizedText;
-  price: number; // monthly base price in platform currency
+  setupPrice: number; // one-time onboarding/setup fee
+  price: number; // monthly maintenance price
+  quarterlyPrice: number; // total maintenance price for 3 months
+  semiannualPrice: number; // total maintenance price for 6 months
   billingCycle: BillingCycle;
   durationDays: number;
   maxUsers: number;
