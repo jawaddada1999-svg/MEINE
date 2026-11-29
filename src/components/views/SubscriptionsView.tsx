@@ -440,7 +440,7 @@ export function SubscriptionsView() {
               ][index];
               const rows = filteredByPeriod.filter((sub) => sub.status === item.key);
               return <section key={item.key} className={"overflow-hidden rounded-2xl border " + lane[0] + " bg-[#F8FAF9] shadow-sm"}>
-                <header className={"border-b " + lane[0] + " " + lane[1] + " px-3.5 py-3">
+                <header className={"border-b " + lane[0] + " " + lane[1] + " px-3.5 py-3"}>
                   <div className="flex items-center justify-between gap-2"><div className="flex min-w-0 items-center gap-2"><span className={"h-2.5 w-2.5 shrink-0 rounded-full " + lane[2]} /><h3 className="truncate text-xs font-black text-[#1F2937]">{item.label}</h3></div><span className={"rounded-full px-2.5 py-1 text-[11px] font-black tabular-nums " + lane[3]}>{rows.length}</span></div>
                   <div className="mt-2 h-1 overflow-hidden rounded-full bg-white/80"><div className={"h-full rounded-full " + lane[2]} style={{ width: rows.length ? Math.min(100, rows.length * 14) + "%" : "0%" }} /></div>
                 </header>
