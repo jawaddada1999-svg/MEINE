@@ -57,6 +57,7 @@ export function SubscriptionsView() {
   const [period, setPeriod] = useState<'this_month' | 'last_month' | 'this_week' | 'last_3_months' | 'all'>('this_month');
 
   const [showCreateModal, setShowCreateModal] = useState(false);
+  const [editTarget, setEditTarget] = useState<Subscription | null>(null);
   const [createForm, setCreateForm] = useState({
     agencyId: agencies[0]?.id || '',
     planId: plans[0]?.id || '',
@@ -330,13 +331,8 @@ export function SubscriptionsView() {
                       <td className="px-4 py-3.5 text-end">
                         <button
                           type="button"
-                          onClick={() => {
-                            if (agency) {
-                              setSelectedAgencyId(agency.id);
-                              setActiveNav('agencies');
-                            }
-                          }}
-                          className="inline-flex items-center gap-1.5 rounded-lg border border-[#C9D9D0] bg-[#F1F7F3] px-3 py-2 text-[11px] font-extrabold text-[#12352B] transition hover:border-[#16966A] hover:bg-[#E2F1E8]"
+                          onClick={() => setEditTarget(sub)}
+                          className="inline-flex items-center gap-1.5 rounded-lg border border-[#B9D8C8] bg-gradient-to-r from-[#EAF7EF] to-[#DDF1E6] px-3 py-2 text-[11px] font-extrabold text-[#14532D] shadow-sm transition hover:border-[#16966A] hover:from-[#DDF1E6] hover:to-[#CDEBDD]"
                         >
                           <Edit3 className="h-3.5 w-3.5 text-[#EA580C]" />
                           {t.common.edit}
@@ -385,7 +381,7 @@ export function SubscriptionsView() {
                       <div className="mt-2 flex items-center justify-between gap-1.5 border-t border-dashed border-slate-200 pt-1.5"><span className="text-[9px] font-semibold text-slate-400">{t.subscriptions.colStart}</span><span className="text-[9px] font-bold tabular-nums text-slate-700">{sub.startDate}</span></div>
                       <div className="mt-1 flex items-center justify-between gap-1.5"><span className="text-[9px] font-semibold text-slate-400">{t.subscriptions.colPaymentStatus}</span><StatusLabel tone={paymentTone.tone} icon={paymentTone.icon} label={t.paymentStatus[sub.paymentStatus]} /></div>
                       <div className="mt-2 flex items-center gap-1.5">
-                        <button type="button" disabled={!agency} onClick={() => { if (agency) { setSelectedAgencyId(agency.id); setActiveNav("agencies"); } }} className="inline-flex flex-1 items-center justify-center gap-1 rounded-md border border-[#C9D9D0] bg-[#F1F7F3] px-2 py-1.5 text-[9px] font-extrabold text-[#12352B] hover:bg-[#E2F1E8] disabled:opacity-40"><Edit3 className="h-3 w-3 text-[#EA580C]" />{t.common.edit}</button>
+                        <button type="button" onClick={() => setEditTarget(sub)} className="inline-flex flex-1 items-center justify-center gap-1 rounded-md border border-[#B9D8C8] bg-[#EAF7EF] px-2 py-1.5 text-[9px] font-extrabold text-[#14532D] shadow-sm hover:bg-[#DDF1E6]"><Edit3 className="h-3 w-3 text-[#168653]" />{t.common.edit}</button>
                         <select aria-label={t.subscriptions.colSubStatus} value={sub.status} onChange={(e) => updateAgencyStatus(sub.agencyId, e.target.value as AgencyStatus)} className="min-w-0 flex-1 rounded-md border border-slate-200 bg-white px-1.5 py-1.5 text-[9px] font-bold text-slate-700 focus:border-[#16966A] focus:outline-none">
                           {tabItems.slice(1).map((status) => <option key={status.key} value={status.key}>{status.label}</option>)}
                         </select>
@@ -398,6 +394,86 @@ export function SubscriptionsView() {
           </div>
         </div>
       )}
+      {/* Subscription-only edit panel */}
+      <Modal
+        open={Boolean(editTarget)}
+        onClose={() => setEditTarget(null)}
+        title={editTarget ? `${t.common.edit} — ${getLocalized(agencies.find((a) => a.id === editTarget.agencyId)?.name || '', lang)}` : t.common.edit}
+        maxWidthClass="max-w-2xl"
+        footer={
+          <button type="button" onClick={() => setEditTarget(null)} className="ibonda-btn-secondary">
+            {t.common.close}
+          </button>
+        }
+      >
+        {editTarget && (() => {
+          const agency = agencies.find((a) => a.id === editTarget.agencyId);
+          const plan = plans.find((p) => p.id === editTarget.planId);
+          const statusTone = agencyStatusTone(editTarget.status);
+          const openAction = (fn: () => void) => { setEditTarget(null); fn(); };
+          const actionButton = (label: string, tone: 'green' | 'blue' | 'amber' | 'red', onClick: () => void) => {
+            const tones = {
+              green: 'border-emerald-200 bg-emerald-50 text-emerald-800 hover:bg-emerald-100',
+              blue: 'border-sky-200 bg-sky-50 text-sky-800 hover:bg-sky-100',
+              amber: 'border-amber-200 bg-amber-50 text-amber-800 hover:bg-amber-100',
+              red: 'border-rose-200 bg-rose-50 text-rose-800 hover:bg-rose-100',
+            };
+            return <button type="button" onClick={onClick} className={`flex min-h-10 items-center justify-center gap-2 rounded-xl border px-3 py-2 text-xs font-extrabold transition ${tones[tone]}`}>{label}</button>;
+          };
+          return (
+            <div className="space-y-4">
+              <section className="rounded-2xl border border-[#D7E6DD] bg-gradient-to-br from-[#F1F8F4] via-white to-[#E7F3EC] p-4">
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                  <div>
+                    <p className="text-[10px] font-extrabold uppercase tracking-wider text-[#648071]">{t.subscriptions.title}</p>
+                    <h3 className="mt-1 text-lg font-black leading-tight text-[#163D2D]">{agency ? getLocalized(agency.name, lang) : '—'}</h3>
+                    <p className="mt-1 text-xs font-semibold text-[#607568]">{plan ? getLocalized(plan.name, lang) : '—'}</p>
+                  </div>
+                  <span className={`inline-flex rounded-full border px-3 py-1.5 text-xs font-black ${statusTone.tone}`}>{t.agencyStatus[editTarget.status]}</span>
+                </div>
+                <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
+                  <div className="rounded-xl border border-white bg-white/90 p-2.5"><p className="text-[10px] font-bold text-slate-500">{t.subscriptions.colPrice}</p><p className="mt-1 text-sm font-black text-[#163D2D]">{formatCurrency(editTarget.price, settings.currency, lang)}</p></div>
+                  <div className="rounded-xl border border-white bg-white/90 p-2.5"><p className="text-[10px] font-bold text-slate-500">{t.subscriptions.colStart}</p><p className="mt-1 text-xs font-black text-slate-800">{editTarget.startDate}</p></div>
+                  <div className="rounded-xl border border-white bg-white/90 p-2.5"><p className="text-[10px] font-bold text-slate-500">{t.subscriptions.colEnd}</p><p className="mt-1 text-xs font-black text-slate-800">{editTarget.endDate}</p></div>
+                  <div className="rounded-xl border border-white bg-white/90 p-2.5"><p className="text-[10px] font-bold text-slate-500">{t.subscriptions.colPaymentStatus}</p><p className="mt-1 text-xs font-black text-slate-800">{t.paymentStatus[editTarget.paymentStatus]}</p></div>
+                </div>
+              </section>
+
+              <section className="rounded-2xl border border-slate-200 bg-white p-4">
+                <div className="mb-3 flex items-center gap-2"><span className="h-5 w-1 rounded-full bg-[#168653]" /><h4 className="text-sm font-black text-slate-900">{t.subscriptions.title}</h4></div>
+                <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                  {editTarget.status === 'free_trial' && <>
+                    {actionButton(t.subscriptions.convertTrialModalTitle, 'green', () => openAction(() => { setConvertPlanId(editTarget.planId); setConvertTarget(editTarget); }))}
+                    {actionButton(t.subscriptions.extendAction, 'blue', () => openAction(() => { setExtraDays(14); setExtendTarget(editTarget); }))}
+                    {actionButton(t.subscriptions.changePlanAction, 'amber', () => openAction(() => { setNewPlanId(editTarget.planId); setChangePlanTarget(editTarget); }))}
+                  </>}
+                  {editTarget.status === 'pending_payment' && <>
+                    {actionButton(t.subscriptions.activateAfterPayment, 'green', () => openAction(() => { setActivateTarget(editTarget); }))}
+                    {actionButton(t.subscriptions.changePlanAction, 'blue', () => openAction(() => { setNewPlanId(editTarget.planId); setChangePlanTarget(editTarget); }))}
+                    {actionButton(t.subscriptions.extendAction, 'amber', () => openAction(() => { setExtraDays(14); setExtendTarget(editTarget); }))}
+                  </>}
+                  {editTarget.status === 'active' && <>
+                    {actionButton(t.subscriptions.changePlanAction, 'blue', () => openAction(() => { setNewPlanId(editTarget.planId); setChangePlanTarget(editTarget); }))}
+                    {actionButton(t.subscriptions.extendAction, 'green', () => openAction(() => { setExtraDays(30); setExtendTarget(editTarget); }))}
+                    {actionButton(t.subscriptions.suspendAction, 'amber', () => openAction(() => setConfirmAction({ type: 'suspend', sub: editTarget })))}
+                    {actionButton(t.subscriptions.cancelAction, 'red', () => openAction(() => setConfirmAction({ type: 'cancel', sub: editTarget })))}
+                  </>}
+                  {editTarget.status === 'expired' && <>
+                    {actionButton(t.subscriptions.extendAction, 'green', () => openAction(() => { setExtraDays(30); setExtendTarget(editTarget); }))}
+                    {actionButton(t.subscriptions.changePlanAction, 'blue', () => openAction(() => { setNewPlanId(editTarget.planId); setChangePlanTarget(editTarget); }))}
+                    {actionButton(t.subscriptions.renewAction, 'amber', () => openAction(() => renewSubscription(editTarget.id)))}
+                  </>}
+                  {editTarget.status === 'suspended' && actionButton(t.subscriptions.activateAfterPayment, 'green', () => openAction(() => updateAgencyStatus(editTarget.agencyId, 'active')))}
+                  {editTarget.status === 'cancelled' && actionButton(t.subscriptions.activateAfterPayment, 'green', () => openAction(() => updateAgencyStatus(editTarget.agencyId, 'active')))}
+                  {actionButton(t.subscriptions.historyTitle, 'blue', () => openAction(() => setHistoryTarget(editTarget)))}
+                </div>
+              </section>
+              <p className="rounded-xl border border-sky-100 bg-sky-50 px-3 py-2.5 text-[11px] font-semibold leading-5 text-sky-900">{t.subscriptions.convertTrialRuleNote}</p>
+            </div>
+          );
+        })()}
+      </Modal>
+
       {/* Create Subscription Modal */}
       <Modal
         open={showCreateModal}
