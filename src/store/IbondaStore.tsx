@@ -192,6 +192,7 @@ interface IbondaContextValue extends PersistedState {
   markPaymentOverdue: (paymentId: string) => void;
   refundPayment: (paymentId: string) => void;
   updatePaymentStatus: (paymentId: string, nextStatus: PaymentStatus) => void;
+  updatePayment: (paymentId: string, patch: Partial<Payment>) => void;
 
   // Users operations
   inviteUser: (input: {
@@ -1396,6 +1397,16 @@ export function IbondaProvider({ children }: { children: React.ReactNode }) {
     notifyToast('success', t.toasts.paymentStatusUpdated);
   };
 
+  const updatePayment = (paymentId: string, patch: Partial<Payment>) => {
+    const old = state.payments.find((p) => p.id === paymentId);
+    if (!old) return;
+    setState((prev) => ({
+      ...prev,
+      payments: prev.payments.map((p) => p.id === paymentId ? { ...p, ...patch } : p),
+    }));
+    notifyToast('success', t.toasts.paymentStatusUpdated);
+  };
+
   const inviteUser = (input: {
     fullName: string;
     email: string;
@@ -1739,6 +1750,7 @@ export function IbondaProvider({ children }: { children: React.ReactNode }) {
         markPaymentOverdue,
         refundPayment,
         updatePaymentStatus,
+        updatePayment,
         inviteUser,
         toggleUserStatus,
         resendUserInvite,
