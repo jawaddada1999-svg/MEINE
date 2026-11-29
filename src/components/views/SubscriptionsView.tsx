@@ -46,6 +46,9 @@ export function SubscriptionsView() {
 
   const [tab, setTab] = useState<SubTab>('all');
   const [page, setPage] = useState(1);
+  const [viewMode, setViewMode] = useState<'table' | 'kanban'>('table');
+  const [dateFrom, setDateFrom] = useState('');
+  const [dateTo, setDateTo] = useState('');
 
   const [showCreateModal, setShowCreateModal] = useState(false);
   const [createForm, setCreateForm] = useState({
@@ -113,10 +116,7 @@ export function SubscriptionsView() {
     [subscriptions, t]
   );
 
-  const filtered = useMemo(
-    () => (tab === 'all' ? subscriptions : subscriptions.filter((s) => s.status === tab)),
-    [subscriptions, tab]
-  );
+  const filtered = useMemo(() => subscriptions.filter((s) => (tab === 'all' || s.status === tab) && (!dateFrom || s.startDate >= dateFrom) && (!dateTo || s.startDate <= dateTo)), [subscriptions, tab, dateFrom, dateTo]);
 
   const paginated = useMemo(() => {
     const start = (page - 1) * PAGE_SIZE;
@@ -201,7 +201,16 @@ export function SubscriptionsView() {
         </div>
       )}
 
-      {/* Segmented Category Tabs */}
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-6">
+        {tabItems.slice(1).map((item, i) => {const colors=['border-amber-200 bg-amber-50 text-amber-900','border-emerald-200 bg-emerald-50 text-emerald-900','border-sky-200 bg-sky-50 text-sky-900','border-slate-200 bg-slate-50 text-slate-800','border-violet-200 bg-violet-50 text-violet-900','border-rose-200 bg-rose-50 text-rose-900'];return <button key={item.key} onClick={()=>{setTab(item.key);setPage(1);}} className={'rounded-xl border p-3 text-start shadow-sm '+colors[i]}><div className="text-xs font-extrabold">{item.label}</div><div className="mt-1 text-2xl font-black">{item.count}</div></button>;})}
+      </div>
+      <div className="flex flex-col gap-3 rounded-xl border border-slate-200 bg-white p-3 shadow-sm sm:flex-row sm:items-end sm:justify-between">
+        <div className="grid grid-cols-2 gap-3 sm:max-w-md">
+          <div><label className="mb-1 block text-xs font-bold text-slate-600">From date</label><input type="date" value={dateFrom} onChange={e=>{setDateFrom(e.target.value);setPage(1);}} className={inputClass}/></div>
+          <div><label className="mb-1 block text-xs font-bold text-slate-600">To date</label><input type="date" value={dateTo} onChange={e=>{setDateTo(e.target.value);setPage(1);}} className={inputClass}/></div>
+        </div>
+        <div className="inline-flex rounded-lg bg-slate-100 p-1"><button onClick={()=>setViewMode('table')} className={'rounded-md px-3 py-2 text-xs font-bold '+(viewMode==='table'?'bg-white shadow':'text-slate-500')}>Table</button><button onClick={()=>setViewMode('kanban')} className={'rounded-md px-3 py-2 text-xs font-bold '+(viewMode==='kanban'?'bg-white shadow':'text-slate-500')}>Kanban</button></div>
+      </div>\n      {/* Segmented Category Tabs */}
       <div className="ibonda-tabs-bar">
         {tabItems.map((item) => {
           const active = tab === item.key;
@@ -225,7 +234,7 @@ export function SubscriptionsView() {
         })}
       </div>
 
-      {/* Subscriptions Table */}
+      {viewMode === 'table' && (<>\n      {/* Subscriptions Table */}
       <div className="ibonda-table-wrap">
         <div className="overflow-x-auto">
           <table className="w-full border-collapse text-start text-xs">
@@ -234,8 +243,8 @@ export function SubscriptionsView() {
                 <th className="px-4 py-3 text-start font-semibold">{t.subscriptions.colAgency}</th>
                 <th className="px-4 py-3 text-start font-semibold">{t.subscriptions.colPlan}</th>
                 <th className="px-4 py-3 text-start font-semibold">{t.subscriptions.colStart}</th>
-                <th className="px-4 py-3 text-start font-semibold">{t.subscriptions.colEnd}</th>
-                <th className="px-4 py-3 text-start font-semibold">{t.subscriptions.colRemaining}</th>
+                <th className="px-4 py-3 text-start font-semibold">Payment day</th>
+                <th className="px-4 py-3 text-start font-semibold">Days remaining</th>
                 <th className="px-4 py-3 text-end font-semibold">{t.subscriptions.colPrice}</th>
                 <th className="px-4 py-3 text-start font-semibold">{t.subscriptions.colPaymentStatus}</th>
                 <th className="px-4 py-3 text-start font-semibold">{t.subscriptions.colSubStatus}</th>
@@ -285,7 +294,7 @@ export function SubscriptionsView() {
                         {sub.startDate}
                       </td>
                       <td className="px-4 py-3.5 font-mono text-[11px] font-semibold text-[#1F2937] tabular-nums whitespace-nowrap">
-                        {sub.endDate}
+                        Day {Number(sub.startDate.slice(8,10)) || '—'}
                       </td>
                       <td className="px-4 py-3.5 tabular-nums whitespace-nowrap">
                         {daysLeft >= 0 ? (
@@ -421,6 +430,8 @@ export function SubscriptionsView() {
         />
       </div>
 
+      </>)}
+      {viewMode === 'kanban' && <div className="grid grid-cols-1 gap-3 lg:grid-cols-3 xl:grid-cols-6">{tabItems.slice(1).map(item=>{const rows=filtered.filter(sub=>sub.status===item.key);return <section key={item.key} className="rounded-xl border border-slate-200 bg-slate-50 p-3"><header className="mb-3 flex items-center justify-between"><h3 className="text-sm font-black">{item.label}</h3><span className="rounded-full bg-white px-2 py-1 text-xs font-black">{rows.length}</span></header><div className="space-y-2">{rows.map(sub=>{const ag=agencies.find(a=>a.id===sub.agencyId);const plan=plans.find(p=>p.id===sub.planId);return <article key={sub.id} className="rounded-lg border border-slate-200 bg-white p-3 shadow-sm"><div className="font-extrabold">{ag?getLocalized(ag.name,lang):'—'}</div><div className="mt-1 flex justify-between gap-2"><span className="text-xs font-semibold">{plan?getLocalized(plan.name,lang):'—'}</span><span className="text-sm font-black text-orange-600">{formatCurrency(sub.price,settings.currency,lang)}</span></div><div className="mt-2 text-xs font-bold">{sub.startDate} · Payment day: {Number(sub.startDate.slice(8,10))||'—'}</div></article>})}</div></section>})}</div>}
       {/* Create Subscription Modal */}
       <Modal
         open={showCreateModal}
