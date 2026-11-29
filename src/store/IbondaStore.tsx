@@ -68,7 +68,10 @@ function loadInitialState(): PersistedState {
     if (raw) {
       const parsed = JSON.parse(raw) as PersistedState;
       if (parsed && Array.isArray(parsed.agencies) && Array.isArray(parsed.plans)) {
-        return parsed;
+        return {
+          ...parsed,
+          plans: parsed.plans.map((plan) => ({ ...plan, setupPrice: plan.setupPrice ?? 0, price: plan.price ?? 0, quarterlyPrice: plan.quarterlyPrice ?? (plan.price ?? 0) * 3, semiannualPrice: plan.semiannualPrice ?? (plan.price ?? 0) * 6 })),
+        };
       }
     }
   } catch {
