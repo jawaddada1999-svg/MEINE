@@ -7,6 +7,7 @@ import {
   CalendarDays,
   CreditCard,
   AlertCircle,
+  Edit3,
   History,
   PauseCircle,
   Plus,
@@ -38,6 +39,7 @@ export function SubscriptionsView() {
     t,
     setSelectedAgencyId,
     setActiveNav,
+    updateAgencyStatus,
     createSubscription,
     changeSubscriptionPlan,
     extendSubscription,
@@ -325,89 +327,20 @@ export function SubscriptionsView() {
                           label={t.agencyStatus[sub.status]}
                         />
                       </td>
-                      <td className="px-4 py-3.5">
-                        <div className="flex flex-wrap items-center justify-end gap-1.5">
-                          {sub.status === 'free_trial' && (
-                            <button
-                              type="button"
-                              onClick={() => {
-                                setConvertTarget(sub);
-                                setConvertPlanId(sub.planId);
-                                setConfirmNow(false);
-                              }}
-                              className="rounded-md bg-[#EA580C] px-2.5 py-1 text-[11px] font-bold text-white hover:bg-[#C2410C] whitespace-nowrap"
-                            >
-                              {t.subscriptions.convertTrialAction}
-                            </button>
-                          )}
-                          {sub.status === 'pending_payment' && (
-                            <button
-                              type="button"
-                              onClick={() => setActivateTarget(sub)}
-                              className="inline-flex items-center gap-1 rounded-md bg-[#12352B] px-2.5 py-1 text-[11px] font-bold text-white hover:bg-[#1B4335] whitespace-nowrap"
-                            >
-                              <CheckCircle2 className="h-3 w-3 text-[#FB923C]" />
-                              {t.subscriptions.activateAfterPayment}
-                            </button>
-                          )}
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setExtendTarget(sub);
-                              setExtraDays(14);
-                            }}
-                            className="rounded-md border border-[#E3EAE5] bg-white p-1.5 text-[#1F2937] hover:bg-[#EAF0EC]"
-                            title={t.subscriptions.extendAction}
-                          >
-                            <CalendarPlus className="h-3.5 w-3.5" />
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => renewSubscription(sub.id)}
-                            className="rounded-md border border-[#E3EAE5] bg-white p-1.5 text-[#1F2937] hover:bg-[#EAF0EC]"
-                            title={t.subscriptions.renewAction}
-                          >
-                            <RefreshCw className="h-3.5 w-3.5" />
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setChangePlanTarget(sub);
-                              setNewPlanId(sub.planId);
-                            }}
-                            className="rounded-md border border-[#E3EAE5] bg-white px-2.5 py-1 text-[11px] font-bold text-[#1F2937] hover:bg-[#EAF0EC] whitespace-nowrap"
-                          >
-                            {t.subscriptions.changePlanAction}
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => setHistoryTarget(sub)}
-                            className="rounded-md border border-[#E3EAE5] bg-white p-1.5 text-[#1F2937] hover:bg-[#EAF0EC]"
-                            title={t.subscriptions.historyAction}
-                          >
-                            <History className="h-3.5 w-3.5" />
-                          </button>
-                          {sub.status !== 'suspended' && sub.status !== 'cancelled' && (
-                            <button
-                              type="button"
-                              onClick={() => setConfirmAction({ type: 'suspend', sub })}
-                              className="rounded-md border border-amber-300 bg-[#FEF2D6] p-1.5 text-[#92400E] hover:bg-amber-200"
-                              title={t.subscriptions.suspendAction}
-                            >
-                              <PauseCircle className="h-3.5 w-3.5" />
-                            </button>
-                          )}
-                          {sub.status !== 'cancelled' && (
-                            <button
-                              type="button"
-                              onClick={() => setConfirmAction({ type: 'cancel', sub })}
-                              className="rounded-md border border-red-300 bg-[#FDE4E4] p-1.5 text-[#991B1B] hover:bg-red-200"
-                              title={t.subscriptions.cancelAction}
-                            >
-                              <XCircle className="h-3.5 w-3.5" />
-                            </button>
-                          )}
-                        </div>
+                      <td className="px-4 py-3.5 text-end">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            if (agency) {
+                              setSelectedAgencyId(agency.id);
+                              setActiveNav('agencies');
+                            }
+                          }}
+                          className="inline-flex items-center gap-1.5 rounded-lg border border-[#C9D9D0] bg-[#F1F7F3] px-3 py-2 text-[11px] font-extrabold text-[#12352B] transition hover:border-[#16966A] hover:bg-[#E2F1E8]"
+                        >
+                          <Edit3 className="h-3.5 w-3.5 text-[#EA580C]" />
+                          {t.common.edit}
+                        </button>
                       </td>
                     </tr>
                   );
@@ -427,8 +360,8 @@ export function SubscriptionsView() {
 
       </>)}
       {viewMode === 'kanban' && (
-        <div className="overflow-x-auto pb-3">
-          <div className="grid min-w-[1320px] grid-cols-6 items-start gap-3">
+        <div className="overflow-x-auto pb-2">
+          <div className="grid min-w-[1260px] grid-cols-6 items-start gap-2.5">
             {tabItems.slice(1).map((item, index) => {
               const lane = [
                 ['border-amber-200','bg-amber-50','bg-amber-500','bg-amber-100 text-amber-800'],
@@ -439,20 +372,24 @@ export function SubscriptionsView() {
                 ['border-slate-300','bg-slate-100','bg-slate-500','bg-slate-200 text-slate-700'],
               ][index];
               const rows = filteredByPeriod.filter((sub) => sub.status === item.key);
-              return <section key={item.key} className={"overflow-hidden rounded-2xl border " + lane[0] + " bg-[#F8FAF9] shadow-sm"}>
-                <header className={"border-b " + lane[0] + " " + lane[1] + " px-3.5 py-3"}>
-                  <div className="flex items-center justify-between gap-2"><div className="flex min-w-0 items-center gap-2"><span className={"h-2.5 w-2.5 shrink-0 rounded-full " + lane[2]} /><h3 className="truncate text-xs font-black text-[#1F2937]">{item.label}</h3></div><span className={"rounded-full px-2.5 py-1 text-[11px] font-black tabular-nums " + lane[3]}>{rows.length}</span></div>
-                  <div className="mt-2 h-1 overflow-hidden rounded-full bg-white/80"><div className={"h-full rounded-full " + lane[2]} style={{ width: rows.length ? Math.min(100, rows.length * 14) + "%" : "0%" }} /></div>
+              return <section key={item.key} className={"overflow-hidden rounded-xl border " + lane[0] + " bg-[#F8FAF9] shadow-sm"}>
+                <header className={"border-b " + lane[0] + " " + lane[1] + " px-2.5 py-2.5">
+                  <div className="flex items-center justify-between gap-1.5"><div className="flex min-w-0 items-center gap-1.5"><span className={"h-2 w-2 shrink-0 rounded-full " + lane[2]} /><h3 className="truncate text-[11px] font-black text-[#1F2937]">{item.label}</h3></div><span className={"rounded-full px-2 py-0.5 text-[10px] font-black tabular-nums " + lane[3]}>{rows.length}</span></div>
                 </header>
-                <div className="max-h-[680px] min-h-[190px] space-y-2.5 overflow-y-auto p-2.5">
-                  {rows.length === 0 ? <div className="rounded-xl border border-dashed border-slate-300 bg-white/70 px-3 py-8 text-center text-[11px] font-semibold text-slate-400">{t.subscriptions.boardEmpty}</div> : rows.map((sub) => {
+                <div className="max-h-[620px] min-h-[150px] space-y-2 overflow-y-auto p-2">
+                  {rows.length === 0 ? <div className="rounded-lg border border-dashed border-slate-300 bg-white/70 px-2 py-6 text-center text-[10px] font-semibold text-slate-400">{t.subscriptions.boardEmpty}</div> : rows.map((sub) => {
                     const agency = agencies.find((a) => a.id === sub.agencyId); const plan = plans.find((p) => p.id === sub.planId); const paymentTone = paymentStatusTone(sub.paymentStatus);
-                    return <article key={sub.id} className="rounded-xl border border-[#E3EAE5] border-s-4 border-s-[#16966A] bg-white p-3 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
-                      <div className="flex items-start justify-between gap-2"><button type="button" onClick={() => { if (agency) { setSelectedAgencyId(agency.id); setActiveNav("agencies"); } }} className="min-w-0 text-start text-xs font-black leading-5 text-[#1F2937] hover:text-[#EA580C] hover:underline">{agency ? getLocalized(agency.name, lang) : "—"}</button>{sub.isTrial && <span className="shrink-0 rounded-md bg-amber-50 px-1.5 py-1 text-[9px] font-extrabold text-amber-800">{t.subscriptions.trialBadge}</span>}</div>
-                      <div className="mt-2 flex items-center justify-between gap-2"><span className="truncate rounded-md bg-[#F1F5F2] px-2 py-1 text-[10px] font-bold text-[#496057]">{plan ? getLocalized(plan.name, lang) : "—"}</span><span className="shrink-0 text-xs font-black tabular-nums text-[#EA580C]">{formatCurrency(sub.price, settings.currency, lang)}</span></div>
-                      <div className="mt-3 grid grid-cols-2 gap-2 border-t border-dashed border-slate-200 pt-2.5"><div><div className="text-[9px] font-bold text-slate-400">{t.subscriptions.colStart}</div><div className="mt-0.5 text-[10px] font-bold tabular-nums text-slate-700">{sub.startDate}</div></div><div><div className="text-[9px] font-bold text-slate-400">{t.subscriptions.colBillingDay}</div><div className="mt-0.5 text-[10px] font-bold text-indigo-700">{Number(sub.startDate.slice(8,10)) || "—"}</div></div></div>
-                      <div className="mt-2 flex items-center justify-between border-t border-slate-100 pt-2"><span className="text-[10px] font-semibold text-slate-500">{t.subscriptions.colPaymentStatus}</span><StatusLabel tone={paymentTone.tone} icon={paymentTone.icon} label={t.paymentStatus[sub.paymentStatus]} /></div>
-                      <div className="mt-2 flex flex-wrap gap-1.5">{sub.status === "free_trial" && <button type="button" onClick={() => { setConvertTarget(sub); setConvertPlanId(sub.planId); setConfirmNow(false); }} className="rounded-md bg-[#EA580C] px-2 py-1 text-[9px] font-bold text-white hover:bg-[#C2410C]">{t.subscriptions.convertTrialAction}</button>}{sub.status === "pending_payment" && <button type="button" onClick={() => setActivateTarget(sub)} className="rounded-md bg-[#12352B] px-2 py-1 text-[9px] font-bold text-white hover:bg-[#1B4335]">{t.subscriptions.activateAfterPayment}</button>}<button type="button" onClick={() => setHistoryTarget(sub)} className="rounded-md border border-slate-200 px-2 py-1 text-[9px] font-bold text-slate-600 hover:bg-slate-50">{t.subscriptions.historyAction}</button></div>
+                    return <article key={sub.id} className="rounded-lg border border-[#E3EAE5] border-s-4 border-s-[#16966A] bg-white p-2.5 shadow-sm transition hover:shadow-md">
+                      <div className="flex items-start justify-between gap-1.5"><button type="button" onClick={() => { if (agency) { setSelectedAgencyId(agency.id); setActiveNav("agencies"); } }} className="min-w-0 text-start text-[11px] font-black leading-4 text-[#1F2937] hover:text-[#EA580C] hover:underline">{agency ? getLocalized(agency.name, lang) : "—"}</button>{sub.isTrial && <span className="shrink-0 rounded bg-amber-50 px-1 py-0.5 text-[8px] font-extrabold text-amber-800">{t.subscriptions.trialBadge}</span>}</div>
+                      <div className="mt-1.5 flex items-center justify-between gap-1.5"><span className="truncate rounded bg-[#F1F5F2] px-1.5 py-1 text-[9px] font-bold text-[#496057]">{plan ? getLocalized(plan.name, lang) : "—"}</span><span className="shrink-0 text-[10px] font-black tabular-nums text-[#EA580C]">{formatCurrency(sub.price, settings.currency, lang)}</span></div>
+                      <div className="mt-2 flex items-center justify-between gap-1.5 border-t border-dashed border-slate-200 pt-1.5"><span className="text-[9px] font-semibold text-slate-400">{t.subscriptions.colStart}</span><span className="text-[9px] font-bold tabular-nums text-slate-700">{sub.startDate}</span></div>
+                      <div className="mt-1 flex items-center justify-between gap-1.5"><span className="text-[9px] font-semibold text-slate-400">{t.subscriptions.colPaymentStatus}</span><StatusLabel tone={paymentTone.tone} icon={paymentTone.icon} label={t.paymentStatus[sub.paymentStatus]} /></div>
+                      <div className="mt-2 flex items-center gap-1.5">
+                        <button type="button" disabled={!agency} onClick={() => { if (agency) { setSelectedAgencyId(agency.id); setActiveNav("agencies"); } }} className="inline-flex flex-1 items-center justify-center gap-1 rounded-md border border-[#C9D9D0] bg-[#F1F7F3] px-2 py-1.5 text-[9px] font-extrabold text-[#12352B] hover:bg-[#E2F1E8] disabled:opacity-40"><Edit3 className="h-3 w-3 text-[#EA580C]" />{t.common.edit}</button>
+                        <select aria-label={t.subscriptions.colSubStatus} value={sub.status} onChange={(e) => updateAgencyStatus(sub.agencyId, e.target.value as AgencyStatus)} className="min-w-0 flex-1 rounded-md border border-slate-200 bg-white px-1.5 py-1.5 text-[9px] font-bold text-slate-700 focus:border-[#16966A] focus:outline-none">
+                          {tabItems.slice(1).map((status) => <option key={status.key} value={status.key}>{status.label}</option>)}
+                        </select>
+                      </div>
                     </article>;
                   })}
                 </div>
