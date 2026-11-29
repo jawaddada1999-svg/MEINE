@@ -3,6 +3,10 @@ import {
   AlertTriangle,
   CalendarPlus,
   CheckCircle2,
+  Clock3,
+  CalendarDays,
+  CreditCard,
+  AlertCircle,
   History,
   PauseCircle,
   Plus,
@@ -19,6 +23,7 @@ import { ConfirmModal } from '../ui/ConfirmModal';
 import { agencyStatusTone, paymentStatusTone, StatusLabel } from '../ui/StatusLabel';
 import { PageHeader } from '../ui/PageHeader';
 import { TablePagination } from '../ui/TablePagination';
+import { StatCard, StatTone } from '../ui/StatCard';
 
 type SubTab = 'all' | AgencyStatus;
 const PAGE_SIZE = 8;
@@ -47,8 +52,7 @@ export function SubscriptionsView() {
   const [tab, setTab] = useState<SubTab>('all');
   const [page, setPage] = useState(1);
   const [viewMode, setViewMode] = useState<'table' | 'kanban'>('table');
-  const [dateFrom, setDateFrom] = useState('');
-  const [dateTo, setDateTo] = useState('');
+  const [period, setPeriod] = useState<'this_month' | 'last_month' | 'this_week' | 'last_3_months' | 'all'>('this_month');
 
   const [showCreateModal, setShowCreateModal] = useState(false);
   const [createForm, setCreateForm] = useState({
@@ -116,7 +120,25 @@ export function SubscriptionsView() {
     [subscriptions, t]
   );
 
-  const filtered = useMemo(() => subscriptions.filter((s) => (tab === 'all' || s.status === tab) && (!dateFrom || s.startDate >= dateFrom) && (!dateTo || s.startDate <= dateTo)), [subscriptions, tab, dateFrom, dateTo]);
+  const periodRange = useMemo(() => {
+    const today = new Date(REFERENCE_TODAY + 'T12:00:00');
+    const start = new Date(today); const end = new Date(today);
+    if (period === 'this_month') start.setDate(1);
+    if (period === 'last_month') { start.setDate(1); start.setMonth(start.getMonth() - 1); end.setDate(0); }
+    if (period === 'this_week') { const day = (start.getDay() + 6) % 7; start.setDate(start.getDate() - day); }
+    if (period === 'last_3_months') { start.setMonth(start.getMonth() - 3); start.setDate(start.getDate() + 1); }
+    const fmt = (d: Date) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    return period === 'all' ? null : { from: fmt(start), to: fmt(end) };
+  }, [period]);
+  const periodOptions = [
+    { value: 'this_month', label: t.subscriptions.periodThisMonth },
+    { value: 'last_month', label: t.subscriptions.periodLastMonth },
+    { value: 'this_week', label: t.subscriptions.periodThisWeek },
+    { value: 'last_3_months', label: t.subscriptions.periodLast3Months },
+    { value: 'all', label: t.subscriptions.periodAllTime },
+  ] as const;
+  const filteredByPeriod = useMemo(() => subscriptions.filter((sub) => !periodRange || (sub.startDate >= periodRange.from && sub.startDate <= periodRange.to)), [subscriptions, periodRange]);
+  const filtered = useMemo(() => filteredByPeriod.filter((sub) => tab === 'all' || sub.status === tab), [filteredByPeriod, tab]);
 
   const paginated = useMemo(() => {
     const start = (page - 1) * PAGE_SIZE;
@@ -201,40 +223,31 @@ export function SubscriptionsView() {
         </div>
       )}
 
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-6">
-        {tabItems.slice(1).map((item, i) => {const colors=['border-amber-200 bg-amber-50 text-amber-900','border-emerald-200 bg-emerald-50 text-emerald-900','border-sky-200 bg-sky-50 text-sky-900','border-slate-200 bg-slate-50 text-slate-800','border-violet-200 bg-violet-50 text-violet-900','border-rose-200 bg-rose-50 text-rose-900'];return <button key={item.key} onClick={()=>{setTab(item.key);setPage(1);}} className={'group rounded-2xl border p-4 text-start shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md '+colors[i]}><div className="flex items-center justify-between gap-2"><div className="text-xs font-extrabold tracking-wide">{item.label}</div><span className="rounded-full bg-white/75 px-2 py-0.5 text-[10px] font-bold">عرض</span></div><div className="mt-2 text-3xl font-black tabular-nums">{item.count}</div><div className="mt-1 h-1.5 overflow-hidden rounded-full bg-white/70"><div className="h-full w-2/3 rounded-full bg-current opacity-35" /></div></button>;})}
-      </div>
-      <div className="flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:flex-row sm:items-end sm:justify-between">
-        <div className="grid grid-cols-2 gap-3 sm:max-w-md">
-          <div><label className="mb-1.5 block text-xs font-extrabold text-slate-700">من تاريخ</label><input type="date" value={dateFrom} onChange={e=>{setDateFrom(e.target.value);setPage(1);}} className={inputClass}/></div>
-          <div><label className="mb-1.5 block text-xs font-extrabold text-slate-700">إلى تاريخ</label><input type="date" value={dateTo} onChange={e=>{setDateTo(e.target.value);setPage(1);}} className={inputClass}/></div>
+      <div className="rounded-2xl border border-[#DCE7E1] bg-white px-4 py-3 shadow-sm">
+        <div className="mb-2 flex items-center gap-2 text-sm font-extrabold text-[#12352B]"><Clock3 className="h-4 w-4 text-[#16966A]" /><span>{t.subscriptions.periodLabel}</span></div>
+        <div className="flex flex-wrap gap-2">
+          {periodOptions.map((option) => <button key={option.value} type="button" onClick={() => { setPeriod(option.value); setPage(1); }} aria-pressed={period === option.value} className={"rounded-xl px-3.5 py-2 text-xs font-extrabold transition-all " + (period === option.value ? "bg-[#12352B] text-white shadow" : "bg-[#F1F5F2] text-[#496057] hover:bg-[#E3EBE6]")}>{option.label}</button>)}
         </div>
-        <div className="inline-flex rounded-xl border border-slate-200 bg-slate-100 p-1"><button type="button" onClick={()=>setViewMode('table')} className={'rounded-lg px-4 py-2 text-xs font-extrabold transition '+(viewMode==='table'?'bg-white text-emerald-900 shadow-sm':'text-slate-500 hover:text-slate-800')}>جدول</button><button type="button" onClick={()=>setViewMode('kanban')} className={'rounded-lg px-4 py-2 text-xs font-extrabold transition '+(viewMode==='kanban'?'bg-white text-emerald-900 shadow-sm':'text-slate-500 hover:text-slate-800')}>Kanban</button></div>
       </div>
-      {/* Segmented Category Tabs */}
-      <div className="ibonda-tabs-bar">
-        {tabItems.map((item) => {
-          const active = tab === item.key;
-          return (
-            <button
-              key={item.key}
-              type="button"
-              onClick={() => {
-                setTab(item.key);
-                setPage(1);
-              }}
-              className={`rounded-lg px-3 py-1.5 text-xs font-bold transition-colors whitespace-nowrap ${
-                active
-                  ? 'bg-[#12352B] text-white shadow-xs'
-                  : 'text-[#1F2937] hover:bg-white/80 hover:text-[#EA580C]'
-              }`}
-            >
-              {item.label} <span className="tabular-nums opacity-85">({item.count})</span>
-            </button>
-          );
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
+        {tabItems.slice(1).map((item, index) => {
+          const styles: { tone: StatTone; icon: React.ComponentType<{ className?: string }> }[] = [
+            { tone: 'orange', icon: CalendarDays }, { tone: 'success', icon: CheckCircle2 }, { tone: 'warning', icon: CreditCard },
+            { tone: 'danger', icon: AlertCircle }, { tone: 'blue', icon: PauseCircle }, { tone: 'navy', icon: XCircle },
+          ];
+          const selected = tab === item.key; const style = styles[index];
+          return <button key={item.key} type="button" onClick={() => { setTab(selected ? "all" : item.key); setPage(1); }} aria-pressed={selected} className={"min-w-0 rounded-2xl text-start transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#16966A] focus-visible:ring-offset-2 " + (selected ? "ring-2 ring-[#16966A] ring-offset-2" : "hover:-translate-y-0.5")}>
+            <StatCard label={item.label} value={filteredByPeriod.filter((sub) => sub.status === item.key).length} icon={style.icon} tone={style.tone} helper={selected ? t.common.filter : undefined} />
+          </button>;
         })}
       </div>
-
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="text-xs font-semibold text-[#66776D]">{tab === "all" ? t.subscriptions.tabAll : tabItems.find((item) => item.key === tab)?.label} · {filtered.length}</div>
+        <div className="inline-flex rounded-xl border border-[#DCE7E1] bg-[#F1F5F2] p-1">
+          <button type="button" onClick={() => setViewMode("table")} aria-pressed={viewMode === "table"} className={"rounded-lg px-4 py-2 text-xs font-extrabold transition " + (viewMode === "table" ? "bg-white text-[#12352B] shadow-sm" : "text-[#66776D] hover:text-[#12352B]")}>{t.subscriptions.viewTable}</button>
+          <button type="button" onClick={() => setViewMode("kanban")} aria-pressed={viewMode === "kanban"} className={"rounded-lg px-4 py-2 text-xs font-extrabold transition " + (viewMode === "kanban" ? "bg-white text-[#12352B] shadow-sm" : "text-[#66776D] hover:text-[#12352B]")}>{t.subscriptions.viewKanban}</button>
+        </div>
+      </div>
       {viewMode === 'table' && (<>
       {/* Subscriptions Table */}
       <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
@@ -245,7 +258,7 @@ export function SubscriptionsView() {
                 <th className="border-b border-r border-slate-200 px-4 py-4 text-start text-[11px] font-black tracking-wide">{t.subscriptions.colAgency}</th>
                 <th className="border-b border-r border-slate-200 px-4 py-4 text-start text-[11px] font-black tracking-wide">{t.subscriptions.colPlan}</th>
                 <th className="border-b border-r border-slate-200 px-4 py-4 text-start text-[11px] font-black tracking-wide">{t.subscriptions.colStart}</th>
-                <th className="border-b border-r border-slate-200 px-4 py-4 text-start text-[11px] font-black tracking-wide">يوم الأداء الشهري</th>
+                <th className="border-b border-r border-slate-200 px-4 py-4 text-start text-[11px] font-black tracking-wide">{t.subscriptions.colBillingDay}</th>
                 
                 <th className="border-b border-r border-slate-200 px-4 py-4 text-end text-[11px] font-black tracking-wide">{t.subscriptions.colPrice}</th>
                 <th className="border-b border-r border-slate-200 px-4 py-4 text-start text-[11px] font-black tracking-wide">{t.subscriptions.colPaymentStatus}</th>
@@ -294,7 +307,7 @@ export function SubscriptionsView() {
                       <td className="border-b border-r border-slate-100 px-4 py-4 font-mono text-xs font-bold text-slate-700 tabular-nums whitespace-nowrap">
                         {sub.startDate}
                       </td>
-                      <td className="border-b border-r border-slate-100 px-4 py-4 whitespace-nowrap"><span className="inline-flex items-center rounded-lg border border-indigo-100 bg-indigo-50 px-3 py-1.5 text-sm font-black text-indigo-800">يوم {Number(sub.startDate.slice(8,10)) || '—'} من كل شهر</span></td>
+                      <td className="border-b border-r border-slate-100 px-4 py-4 whitespace-nowrap"><span className="inline-flex items-center rounded-lg border border-indigo-100 bg-indigo-50 px-3 py-1.5 text-sm font-black text-indigo-800">{lang === "ar" ? "يوم " + (Number(sub.startDate.slice(8,10)) || "—") + " من كل شهر" : lang === "fr" ? "Le " + (Number(sub.startDate.slice(8,10)) || "—") + " de chaque mois" : "Day " + (Number(sub.startDate.slice(8,10)) || "—") + " of each month"}</span></td>
                       <td className="border-b border-r border-slate-100 px-4 py-4 text-end font-extrabold text-slate-800 tabular-nums whitespace-nowrap">
                         {formatCurrency(sub.price, settings.currency, lang)}
                       </td>
@@ -413,7 +426,41 @@ export function SubscriptionsView() {
       </div>
 
       </>)}
-      {viewMode === 'kanban' && <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">{tabItems.slice(1).map(item=>{const rows=filtered.filter(sub=>sub.status===item.key);return <section key={item.key} className="rounded-2xl border border-slate-200 bg-gradient-to-b from-slate-50 to-white p-3.5 shadow-sm"><header className="mb-3 flex items-center justify-between border-b border-slate-200 pb-3"><h3 className="text-sm font-black">{item.label}</h3><span className="rounded-full bg-white px-2 py-1 text-xs font-black">{rows.length}</span></header><div className="space-y-2">{rows.map(sub=>{const ag=agencies.find(a=>a.id===sub.agencyId);const plan=plans.find(p=>p.id===sub.planId);return <article key={sub.id} className="rounded-xl border border-slate-200 bg-white p-3.5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md"><div className="font-extrabold">{ag?getLocalized(ag.name,lang):'—'}</div><div className="mt-1 flex justify-between gap-2"><span className="text-xs font-semibold">{plan?getLocalized(plan.name,lang):'—'}</span><span className="text-sm font-black text-orange-600">{formatCurrency(sub.price,settings.currency,lang)}</span></div><div className="mt-2 text-xs font-bold">{sub.startDate} · يوم الأداء: {Number(sub.startDate.slice(8,10))||'—'} من كل شهر</div></article>})}</div></section>})}</div>}
+      {viewMode === 'kanban' && (
+        <div className="overflow-x-auto pb-3">
+          <div className="grid min-w-[1320px] grid-cols-6 items-start gap-3">
+            {tabItems.slice(1).map((item, index) => {
+              const lane = [
+                ['border-amber-200','bg-amber-50','bg-amber-500','bg-amber-100 text-amber-800'],
+                ['border-emerald-200','bg-emerald-50','bg-emerald-500','bg-emerald-100 text-emerald-800'],
+                ['border-sky-200','bg-sky-50','bg-sky-500','bg-sky-100 text-sky-800'],
+                ['border-rose-200','bg-rose-50','bg-rose-500','bg-rose-100 text-rose-800'],
+                ['border-violet-200','bg-violet-50','bg-violet-500','bg-violet-100 text-violet-800'],
+                ['border-slate-300','bg-slate-100','bg-slate-500','bg-slate-200 text-slate-700'],
+              ][index];
+              const rows = filteredByPeriod.filter((sub) => sub.status === item.key);
+              return <section key={item.key} className={"overflow-hidden rounded-2xl border " + lane[0] + " bg-[#F8FAF9] shadow-sm"}>
+                <header className={"border-b " + lane[0] + " " + lane[1] + " px-3.5 py-3">
+                  <div className="flex items-center justify-between gap-2"><div className="flex min-w-0 items-center gap-2"><span className={"h-2.5 w-2.5 shrink-0 rounded-full " + lane[2]} /><h3 className="truncate text-xs font-black text-[#1F2937]">{item.label}</h3></div><span className={"rounded-full px-2.5 py-1 text-[11px] font-black tabular-nums " + lane[3]}>{rows.length}</span></div>
+                  <div className="mt-2 h-1 overflow-hidden rounded-full bg-white/80"><div className={"h-full rounded-full " + lane[2]} style={{ width: rows.length ? Math.min(100, rows.length * 14) + "%" : "0%" }} /></div>
+                </header>
+                <div className="max-h-[680px] min-h-[190px] space-y-2.5 overflow-y-auto p-2.5">
+                  {rows.length === 0 ? <div className="rounded-xl border border-dashed border-slate-300 bg-white/70 px-3 py-8 text-center text-[11px] font-semibold text-slate-400">{t.subscriptions.boardEmpty}</div> : rows.map((sub) => {
+                    const agency = agencies.find((a) => a.id === sub.agencyId); const plan = plans.find((p) => p.id === sub.planId); const paymentTone = paymentStatusTone(sub.paymentStatus);
+                    return <article key={sub.id} className="rounded-xl border border-[#E3EAE5] border-s-4 border-s-[#16966A] bg-white p-3 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
+                      <div className="flex items-start justify-between gap-2"><button type="button" onClick={() => { if (agency) { setSelectedAgencyId(agency.id); setActiveNav("agencies"); } }} className="min-w-0 text-start text-xs font-black leading-5 text-[#1F2937] hover:text-[#EA580C] hover:underline">{agency ? getLocalized(agency.name, lang) : "—"}</button>{sub.isTrial && <span className="shrink-0 rounded-md bg-amber-50 px-1.5 py-1 text-[9px] font-extrabold text-amber-800">{t.subscriptions.trialBadge}</span>}</div>
+                      <div className="mt-2 flex items-center justify-between gap-2"><span className="truncate rounded-md bg-[#F1F5F2] px-2 py-1 text-[10px] font-bold text-[#496057]">{plan ? getLocalized(plan.name, lang) : "—"}</span><span className="shrink-0 text-xs font-black tabular-nums text-[#EA580C]">{formatCurrency(sub.price, settings.currency, lang)}</span></div>
+                      <div className="mt-3 grid grid-cols-2 gap-2 border-t border-dashed border-slate-200 pt-2.5"><div><div className="text-[9px] font-bold text-slate-400">{t.subscriptions.colStart}</div><div className="mt-0.5 text-[10px] font-bold tabular-nums text-slate-700">{sub.startDate}</div></div><div><div className="text-[9px] font-bold text-slate-400">{t.subscriptions.colBillingDay}</div><div className="mt-0.5 text-[10px] font-bold text-indigo-700">{Number(sub.startDate.slice(8,10)) || "—"}</div></div></div>
+                      <div className="mt-2 flex items-center justify-between border-t border-slate-100 pt-2"><span className="text-[10px] font-semibold text-slate-500">{t.subscriptions.colPaymentStatus}</span><StatusLabel tone={paymentTone.tone} icon={paymentTone.icon} label={t.paymentStatus[sub.paymentStatus]} /></div>
+                      <div className="mt-2 flex flex-wrap gap-1.5">{sub.status === "free_trial" && <button type="button" onClick={() => { setConvertTarget(sub); setConvertPlanId(sub.planId); setConfirmNow(false); }} className="rounded-md bg-[#EA580C] px-2 py-1 text-[9px] font-bold text-white hover:bg-[#C2410C]">{t.subscriptions.convertTrialAction}</button>}{sub.status === "pending_payment" && <button type="button" onClick={() => setActivateTarget(sub)} className="rounded-md bg-[#12352B] px-2 py-1 text-[9px] font-bold text-white hover:bg-[#1B4335]">{t.subscriptions.activateAfterPayment}</button>}<button type="button" onClick={() => setHistoryTarget(sub)} className="rounded-md border border-slate-200 px-2 py-1 text-[9px] font-bold text-slate-600 hover:bg-slate-50">{t.subscriptions.historyAction}</button></div>
+                    </article>;
+                  })}
+                </div>
+              </section>;
+            })}
+          </div>
+        </div>
+      )}
       {/* Create Subscription Modal */}
       <Modal
         open={showCreateModal}
