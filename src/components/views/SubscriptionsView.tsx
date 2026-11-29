@@ -21,7 +21,7 @@ import { PageHeader } from '../ui/PageHeader';
 import { TablePagination } from '../ui/TablePagination';
 
 type SubTab = 'all' | AgencyStatus;
-const PAGE_SIZE = 6;
+const PAGE_SIZE = 8;
 
 export function SubscriptionsView() {
   const {
@@ -202,14 +202,14 @@ export function SubscriptionsView() {
       )}
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-6">
-        {tabItems.slice(1).map((item, i) => {const colors=['border-amber-200 bg-amber-50 text-amber-900','border-emerald-200 bg-emerald-50 text-emerald-900','border-sky-200 bg-sky-50 text-sky-900','border-slate-200 bg-slate-50 text-slate-800','border-violet-200 bg-violet-50 text-violet-900','border-rose-200 bg-rose-50 text-rose-900'];return <button key={item.key} onClick={()=>{setTab(item.key);setPage(1);}} className={'rounded-xl border p-3 text-start shadow-sm '+colors[i]}><div className="text-xs font-extrabold">{item.label}</div><div className="mt-1 text-2xl font-black">{item.count}</div></button>;})}
+        {tabItems.slice(1).map((item, i) => {const colors=['border-amber-200 bg-amber-50 text-amber-900','border-emerald-200 bg-emerald-50 text-emerald-900','border-sky-200 bg-sky-50 text-sky-900','border-slate-200 bg-slate-50 text-slate-800','border-violet-200 bg-violet-50 text-violet-900','border-rose-200 bg-rose-50 text-rose-900'];return <button key={item.key} onClick={()=>{setTab(item.key);setPage(1);}} className={'group rounded-2xl border p-4 text-start shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md '+colors[i]}><div className="flex items-center justify-between gap-2"><div className="text-xs font-extrabold tracking-wide">{item.label}</div><span className="rounded-full bg-white/75 px-2 py-0.5 text-[10px] font-bold">عرض</span></div><div className="mt-2 text-3xl font-black tabular-nums">{item.count}</div><div className="mt-1 h-1.5 overflow-hidden rounded-full bg-white/70"><div className="h-full w-2/3 rounded-full bg-current opacity-35" /></div></button>;})}
       </div>
-      <div className="flex flex-col gap-3 rounded-xl border border-slate-200 bg-white p-3 shadow-sm sm:flex-row sm:items-end sm:justify-between">
+      <div className="flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:flex-row sm:items-end sm:justify-between">
         <div className="grid grid-cols-2 gap-3 sm:max-w-md">
-          <div><label className="mb-1 block text-xs font-bold text-slate-600">From date</label><input type="date" value={dateFrom} onChange={e=>{setDateFrom(e.target.value);setPage(1);}} className={inputClass}/></div>
-          <div><label className="mb-1 block text-xs font-bold text-slate-600">To date</label><input type="date" value={dateTo} onChange={e=>{setDateTo(e.target.value);setPage(1);}} className={inputClass}/></div>
+          <div><label className="mb-1.5 block text-xs font-extrabold text-slate-700">من تاريخ</label><input type="date" value={dateFrom} onChange={e=>{setDateFrom(e.target.value);setPage(1);}} className={inputClass}/></div>
+          <div><label className="mb-1.5 block text-xs font-extrabold text-slate-700">إلى تاريخ</label><input type="date" value={dateTo} onChange={e=>{setDateTo(e.target.value);setPage(1);}} className={inputClass}/></div>
         </div>
-        <div className="inline-flex rounded-lg bg-slate-100 p-1"><button onClick={()=>setViewMode('table')} className={'rounded-md px-3 py-2 text-xs font-bold '+(viewMode==='table'?'bg-white shadow':'text-slate-500')}>Table</button><button onClick={()=>setViewMode('kanban')} className={'rounded-md px-3 py-2 text-xs font-bold '+(viewMode==='kanban'?'bg-white shadow':'text-slate-500')}>Kanban</button></div>
+        <div className="inline-flex rounded-xl border border-slate-200 bg-slate-100 p-1"><button type="button" onClick={()=>setViewMode('table')} className={'rounded-lg px-4 py-2 text-xs font-extrabold transition '+(viewMode==='table'?'bg-white text-emerald-900 shadow-sm':'text-slate-500 hover:text-slate-800')}>جدول</button><button type="button" onClick={()=>setViewMode('kanban')} className={'rounded-lg px-4 py-2 text-xs font-extrabold transition '+(viewMode==='kanban'?'bg-white text-emerald-900 shadow-sm':'text-slate-500 hover:text-slate-800')}>Kanban</button></div>
       </div>\n      {/* Segmented Category Tabs */}
       <div className="ibonda-tabs-bar">
         {tabItems.map((item) => {
@@ -235,26 +235,26 @@ export function SubscriptionsView() {
       </div>
 
       {viewMode === 'table' && (<>\n      {/* Subscriptions Table */}
-      <div className="ibonda-table-wrap">
+      <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
         <div className="overflow-x-auto">
-          <table className="w-full border-collapse text-start text-xs">
+          <table className="w-full border-separate border-spacing-0 text-start text-xs">
             <thead>
-              <tr className="ibonda-table-head">
-                <th className="px-4 py-3 text-start font-semibold">{t.subscriptions.colAgency}</th>
+              <tr className="bg-slate-50 text-slate-700">
+                <th className="border-b border-r border-slate-200 px-4 py-4 text-start text-[11px] font-black tracking-wide">{t.subscriptions.colAgency}</th>
                 <th className="px-4 py-3 text-start font-semibold">{t.subscriptions.colPlan}</th>
                 <th className="px-4 py-3 text-start font-semibold">{t.subscriptions.colStart}</th>
-                <th className="px-4 py-3 text-start font-semibold">Payment day</th>
-                <th className="px-4 py-3 text-start font-semibold">Days remaining</th>
-                <th className="px-4 py-3 text-end font-semibold">{t.subscriptions.colPrice}</th>
+                <th className="px-4 py-3 text-start font-semibold">يوم الأداء الشهري</th>
+                
+                <th className="border-b border-r border-slate-200 px-4 py-4 text-end text-[11px] font-black tracking-wide">{t.subscriptions.colPrice}</th>
                 <th className="px-4 py-3 text-start font-semibold">{t.subscriptions.colPaymentStatus}</th>
                 <th className="px-4 py-3 text-start font-semibold">{t.subscriptions.colSubStatus}</th>
                 <th className="px-4 py-3 text-end font-semibold">{t.common.actions}</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#E3EAE5]">
+            <tbody className="divide-y divide-slate-100">
               {paginated.length === 0 ? (
                 <tr>
-                  <td colSpan={9} className="px-4 py-12 text-center text-[#374151]">
+                  <td colSpan={8} className="px-4 py-12 text-center text-[#374151]">
                     {t.common.noResults}
                   </td>
                 </tr>
@@ -267,8 +267,8 @@ export function SubscriptionsView() {
                   const pst = paymentStatusTone(sub.paymentStatus);
 
                   return (
-                    <tr key={sub.id} className="ibonda-table-row">
-                      <td className="px-4 py-3.5">
+                    <tr key={sub.id} className="bg-white transition-colors hover:bg-emerald-50/40">
+                      <td className="border-b border-r border-slate-100 px-4 py-4">
                         <button
                           type="button"
                           onClick={() => {
@@ -285,7 +285,7 @@ export function SubscriptionsView() {
                           <p className="text-[11px] font-bold text-[#16966A]">{t.subscriptions.trialBadge}</p>
                         )}
                       </td>
-                      <td className="px-4 py-3.5 whitespace-nowrap">
+                      <td className="border-b border-r border-slate-100 px-4 py-4 whitespace-nowrap">
                         <span className="inline-flex items-center rounded-md border border-[#E3EAE5] bg-[#F5F7F5] px-2.5 py-0.5 text-[11px] font-bold text-[#12352B]">
                           {plan ? getLocalized(plan.name, lang) : '—'}
                         </span>
@@ -293,26 +293,7 @@ export function SubscriptionsView() {
                       <td className="px-4 py-3.5 font-mono text-[11px] font-semibold text-[#1F2937] tabular-nums whitespace-nowrap">
                         {sub.startDate}
                       </td>
-                      <td className="px-4 py-3.5 font-mono text-[11px] font-semibold text-[#1F2937] tabular-nums whitespace-nowrap">
-                        Day {Number(sub.startDate.slice(8,10)) || '—'}
-                      </td>
-                      <td className="px-4 py-3.5 tabular-nums whitespace-nowrap">
-                        {daysLeft >= 0 ? (
-                          <span
-                            className={`font-bold ${
-                              sub.isTrial && daysLeft <= settings.trialWarningDays
-                                ? 'text-[#B45309]'
-                                : 'text-[#1F2937]'
-                            }`}
-                          >
-                            {daysLeft} {t.common.days} {t.common.daysLeft}
-                          </span>
-                        ) : (
-                          <span className="font-bold text-[#991B1B]">
-                            {t.common.expiredDaysAgo} {Math.abs(daysLeft)} {t.common.days}
-                          </span>
-                        )}
-                      </td>
+                      <td className="px-4 py-3.5 whitespace-nowrap"><span className="inline-flex items-center rounded-lg border border-indigo-100 bg-indigo-50 px-3 py-1.5 text-sm font-black text-indigo-800">يوم {Number(sub.startDate.slice(8,10)) || '—'} من كل شهر</span></td>
                       <td className="px-4 py-3.5 text-end font-extrabold text-[#1F2937] tabular-nums whitespace-nowrap">
                         {formatCurrency(sub.price, settings.currency, lang)}
                       </td>
@@ -431,7 +412,7 @@ export function SubscriptionsView() {
       </div>
 
       </>)}
-      {viewMode === 'kanban' && <div className="grid grid-cols-1 gap-3 lg:grid-cols-3 xl:grid-cols-6">{tabItems.slice(1).map(item=>{const rows=filtered.filter(sub=>sub.status===item.key);return <section key={item.key} className="rounded-xl border border-slate-200 bg-slate-50 p-3"><header className="mb-3 flex items-center justify-between"><h3 className="text-sm font-black">{item.label}</h3><span className="rounded-full bg-white px-2 py-1 text-xs font-black">{rows.length}</span></header><div className="space-y-2">{rows.map(sub=>{const ag=agencies.find(a=>a.id===sub.agencyId);const plan=plans.find(p=>p.id===sub.planId);return <article key={sub.id} className="rounded-lg border border-slate-200 bg-white p-3 shadow-sm"><div className="font-extrabold">{ag?getLocalized(ag.name,lang):'—'}</div><div className="mt-1 flex justify-between gap-2"><span className="text-xs font-semibold">{plan?getLocalized(plan.name,lang):'—'}</span><span className="text-sm font-black text-orange-600">{formatCurrency(sub.price,settings.currency,lang)}</span></div><div className="mt-2 text-xs font-bold">{sub.startDate} · Payment day: {Number(sub.startDate.slice(8,10))||'—'}</div></article>})}</div></section>})}</div>}
+      {viewMode === 'kanban' && <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">{tabItems.slice(1).map(item=>{const rows=filtered.filter(sub=>sub.status===item.key);return <section key={item.key} className="rounded-2xl border border-slate-200 bg-gradient-to-b from-slate-50 to-white p-3.5 shadow-sm"><header className="mb-3 flex items-center justify-between border-b border-slate-200 pb-3"><h3 className="text-sm font-black">{item.label}</h3><span className="rounded-full bg-white px-2 py-1 text-xs font-black">{rows.length}</span></header><div className="space-y-2">{rows.map(sub=>{const ag=agencies.find(a=>a.id===sub.agencyId);const plan=plans.find(p=>p.id===sub.planId);return <article key={sub.id} className="rounded-xl border border-slate-200 bg-white p-3.5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md"><div className="font-extrabold">{ag?getLocalized(ag.name,lang):'—'}</div><div className="mt-1 flex justify-between gap-2"><span className="text-xs font-semibold">{plan?getLocalized(plan.name,lang):'—'}</span><span className="text-sm font-black text-orange-600">{formatCurrency(sub.price,settings.currency,lang)}</span></div><div className="mt-2 text-xs font-bold">{sub.startDate} · يوم الأداء: {Number(sub.startDate.slice(8,10))||'—'} من كل شهر</div></article>})}</div></section>})}</div>}
       {/* Create Subscription Modal */}
       <Modal
         open={showCreateModal}
