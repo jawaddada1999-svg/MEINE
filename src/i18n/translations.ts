@@ -292,6 +292,18 @@ export interface TranslationDictionary {
     descFr: string;
     descEn: string;
     price: string;
+    setupPrice: string;
+    monthlyMaintenance: string;
+    quarterlyMaintenance: string;
+    semiannualMaintenance: string;
+    oneTime: string;
+    threeMonths: string;
+    sixMonths: string;
+    pricingSectionTitle: string;
+    pricingSectionHint: string;
+    setupSectionTitle: string;
+    maintenanceSectionTitle: string;
+    oneTimeHint: string;
     billingCycle: string;
     durationDays: string;
     maxUsers: string;
@@ -630,7 +642,8 @@ export const translations: Record<Language, TranslationDictionary> = {
     },
     billingCycle: {
       monthly: 'شهري',
-      quarterly: 'ربع سنوي',
+      quarterly: 'كل 3 أشهر',
+      semiannual: 'كل 6 أشهر',
       annual: 'سنوي',
     },
     userRole: {
@@ -883,8 +896,20 @@ export const translations: Record<Language, TranslationDictionary> = {
       descAr: 'الوصف (بالعربية)',
       descFr: 'الوصف (بالفرنسية)',
       descEn: 'الوصف (بالإنجليزية)',
-      price: 'السعر',
-      billingCycle: 'دورة الفوترة',
+      price: 'ثمن الصيانة الشهري',
+      setupPrice: 'ثمن الإعداد الأولي (Setup)',
+      monthlyMaintenance: 'الصيانة الشهرية',
+      quarterlyMaintenance: 'الصيانة لثلاثة أشهر',
+      semiannualMaintenance: 'الصيانة لستة أشهر',
+      oneTime: 'يُدفع مرة واحدة',
+      threeMonths: 'باك 3 أشهر',
+      sixMonths: 'باك 6 أشهر',
+      pricingSectionTitle: 'تفاصيل الأسعار',
+      pricingSectionHint: 'فرّق بين مصاريف الإعداد الأولي ومصاريف الصيانة الدورية.',
+      setupSectionTitle: '1. الإعداد الأولي',
+      maintenanceSectionTitle: '2. عروض الصيانة',
+      oneTimeHint: 'هذا المبلغ يؤديه العميل عند بداية التعاقد فقط.',
+      billingCycle: 'دورة الصيانة الافتراضية',
       durationDays: 'مدة الباقة (أيام)',
       maxUsers: 'الحد الأقصى للمستخدمين',
       maxProperties: 'الحد الأقصى للعقارات',
@@ -1230,7 +1255,8 @@ export const translations: Record<Language, TranslationDictionary> = {
     },
     billingCycle: {
       monthly: 'Mensuel',
-      quarterly: 'Trimestriel',
+      quarterly: 'Tous les 3 mois',
+      semiannual: 'Tous les 6 mois',
       annual: 'Annuel',
     },
     userRole: {
@@ -1481,8 +1507,20 @@ export const translations: Record<Language, TranslationDictionary> = {
       descAr: 'Description (Arabe)',
       descFr: 'Description (Français)',
       descEn: 'Description (Anglais)',
-      price: 'Prix',
-      billingCycle: 'Cycle de facturation',
+      price: 'Prix mensuel de maintenance',
+      setupPrice: 'Frais de mise en place (Setup)',
+      monthlyMaintenance: 'Maintenance mensuelle',
+      quarterlyMaintenance: 'Maintenance 3 mois',
+      semiannualMaintenance: 'Maintenance 6 mois',
+      oneTime: 'Paiement unique',
+      threeMonths: 'Pack 3 mois',
+      sixMonths: 'Pack 6 mois',
+      pricingSectionTitle: 'Détail des tarifs',
+      pricingSectionHint: 'Séparez les frais initiaux des frais de maintenance récurrents.',
+      setupSectionTitle: '1. Mise en place initiale',
+      maintenanceSectionTitle: '2. Offres de maintenance',
+      oneTimeHint: 'Montant payé une seule fois au démarrage du contrat.',
+      billingCycle: 'Cycle de maintenance par défaut',
       durationDays: 'Durée (jours)',
       maxUsers: 'Utilisateurs max',
       maxProperties: 'Biens max',
@@ -1823,7 +1861,8 @@ export const translations: Record<Language, TranslationDictionary> = {
     },
     billingCycle: {
       monthly: 'Monthly',
-      quarterly: 'Quarterly',
+      quarterly: 'Every 3 months',
+      semiannual: 'Every 6 months',
       annual: 'Annual',
     },
     userRole: {
@@ -2075,8 +2114,20 @@ export const translations: Record<Language, TranslationDictionary> = {
       descAr: 'Description (Arabic)',
       descFr: 'Description (French)',
       descEn: 'Description (English)',
-      price: 'Price',
-      billingCycle: 'Billing Cycle',
+      price: 'Monthly maintenance price',
+      setupPrice: 'Initial setup fee',
+      monthlyMaintenance: 'Monthly maintenance',
+      quarterlyMaintenance: '3-month maintenance',
+      semiannualMaintenance: '6-month maintenance',
+      oneTime: 'One-time payment',
+      threeMonths: '3-month package',
+      sixMonths: '6-month package',
+      pricingSectionTitle: 'Pricing details',
+      pricingSectionHint: 'Keep the initial setup fee separate from recurring maintenance.',
+      setupSectionTitle: '1. Initial setup',
+      maintenanceSectionTitle: '2. Maintenance packages',
+      oneTimeHint: 'Paid once when the client starts the service.',
+      billingCycle: 'Default maintenance cycle',
       durationDays: 'Duration (days)',
       maxUsers: 'Max Users',
       maxProperties: 'Max Properties',
