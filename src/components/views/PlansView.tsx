@@ -41,7 +41,10 @@ export function PlansView({ openAddOnMount, onConsumeOpenAdd }: PlansViewProps) 
     descAr: '',
     descFr: '',
     descEn: '',
+    setupPrice: 0,
     price: 490,
+    quarterlyPrice: 1470,
+    semiannualPrice: 2940,
     billingCycle: 'monthly' as BillingCycle,
     durationDays: 30,
     maxUsers: 5,
@@ -78,7 +81,10 @@ export function PlansView({ openAddOnMount, onConsumeOpenAdd }: PlansViewProps) 
       descAr: '',
       descFr: '',
       descEn: '',
+      setupPrice: 0,
       price: 590,
+      quarterlyPrice: 1770,
+      semiannualPrice: 3540,
       billingCycle: 'monthly',
       durationDays: 30,
       maxUsers: 8,
@@ -98,7 +104,10 @@ export function PlansView({ openAddOnMount, onConsumeOpenAdd }: PlansViewProps) 
       descAr: plan.description.ar,
       descFr: plan.description.fr,
       descEn: plan.description.en,
+      setupPrice: plan.setupPrice ?? 0,
       price: plan.price,
+      quarterlyPrice: plan.quarterlyPrice ?? plan.price * 3,
+      semiannualPrice: plan.semiannualPrice ?? plan.price * 6,
       billingCycle: plan.billingCycle,
       durationDays: plan.durationDays,
       maxUsers: plan.maxUsers,
@@ -127,7 +136,10 @@ export function PlansView({ openAddOnMount, onConsumeOpenAdd }: PlansViewProps) 
         fr: planForm.descFr.trim() || fallbackDesc,
         en: planForm.descEn.trim() || fallbackDesc,
       },
+      setupPrice: Number(planForm.setupPrice) || 0,
       price: Number(planForm.price) || 0,
+      quarterlyPrice: Number(planForm.quarterlyPrice) || 0,
+      semiannualPrice: Number(planForm.semiannualPrice) || 0,
       billingCycle: planForm.billingCycle,
       durationDays: Math.max(1, Number(planForm.durationDays) || 30),
       maxUsers: Math.max(1, Number(planForm.maxUsers) || 1),
@@ -259,11 +271,13 @@ export function PlansView({ openAddOnMount, onConsumeOpenAdd }: PlansViewProps) 
               </div>
 
               <div className={`mt-4 rounded-xl border p-3.5 ${theme.priceBox}`}>
-                <div className="flex items-baseline gap-1.5">
-                  <span className="text-2xl font-black text-[#1F2937] tabular-nums">
-                    {formatCurrency(plan.price, settings.currency, lang)}
-                  </span>
-                  <span className="text-xs font-bold text-[#1F2937]">/ {t.billingCycle[plan.billingCycle]}</span>
+                <div className="grid grid-cols-2 gap-2">
+                  <div className="rounded-lg border border-amber-200 bg-amber-50 p-2.5"><p className="text-[10px] font-extrabold text-amber-900">{t.plans.setupPrice}</p><p className="mt-1 text-base font-black text-amber-950 tabular-nums">{formatCurrency(plan.setupPrice ?? 0, settings.currency, lang)}</p><p className="text-[9px] font-bold text-amber-800">{t.plans.oneTime}</p></div>
+                  <div className="rounded-lg border border-emerald-200 bg-emerald-50 p-2.5"><p className="text-[10px] font-extrabold text-emerald-900">{t.plans.monthlyMaintenance}</p><p className="mt-1 text-base font-black text-emerald-950 tabular-nums">{formatCurrency(plan.price, settings.currency, lang)}</p><p className="text-[9px] font-bold text-emerald-800">{t.billingCycle.monthly}</p></div>
+                </div>
+                <div className="mt-2 grid grid-cols-2 gap-2">
+                  <div className="rounded-lg border border-sky-200 bg-sky-50 p-2.5"><p className="text-[10px] font-extrabold text-sky-900">{t.plans.quarterlyMaintenance}</p><p className="mt-1 text-sm font-black text-sky-950 tabular-nums">{formatCurrency(plan.quarterlyPrice ?? plan.price * 3, settings.currency, lang)}</p><p className="text-[9px] font-bold text-sky-800">{t.plans.threeMonths}</p></div>
+                  <div className="rounded-lg border border-violet-200 bg-violet-50 p-2.5"><p className="text-[10px] font-extrabold text-violet-900">{t.plans.semiannualMaintenance}</p><p className="mt-1 text-sm font-black text-violet-950 tabular-nums">{formatCurrency(plan.semiannualPrice ?? plan.price * 6, settings.currency, lang)}</p><p className="text-[9px] font-bold text-violet-800">{t.plans.sixMonths}</p></div>
                 </div>
                 <div className="mt-2.5 flex flex-wrap items-center gap-1.5 text-[11px] font-bold tabular-nums">
                   <span className={`rounded-md px-2 py-0.5 ${theme.pill}`}>
@@ -439,48 +453,19 @@ export function PlansView({ openAddOnMount, onConsumeOpenAdd }: PlansViewProps) 
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
-            <div>
-              <label className="mb-1 block text-xs font-semibold text-[#1F2937]">{t.plans.price}</label>
-              <input
-                type="number"
-                min={0}
-                value={planForm.price}
-                onChange={(e) => setPlanForm({ ...planForm, price: Number(e.target.value) || 0 })}
-                className={`${inputClass} font-mono`}
-              />
-            </div>
-            <div>
-              <label className="mb-1 block text-xs font-semibold text-[#1F2937]">{t.plans.billingCycle}</label>
-              <select
-                value={planForm.billingCycle}
-                onChange={(e) => {
-                  const cycle = e.target.value as BillingCycle;
-                  setPlanForm({
-                    ...planForm,
-                    billingCycle: cycle,
-                    durationDays: cycle === 'annual' ? 365 : cycle === 'quarterly' ? 90 : 30,
-                  });
-                }}
-                className={inputClass}
-              >
-                <option value="monthly">{t.billingCycle.monthly}</option>
-                <option value="quarterly">{t.billingCycle.quarterly}</option>
-                <option value="annual">{t.billingCycle.annual}</option>
-              </select>
-            </div>
-            <div>
-              <label className="mb-1 block text-xs font-semibold text-[#1F2937]">{t.plans.durationDays}</label>
-              <input
-                type="number"
-                min={1}
-                value={planForm.durationDays}
-                onChange={(e) => setPlanForm({ ...planForm, durationDays: Number(e.target.value) || 30 })}
-                className={`${inputClass} font-mono`}
-              />
-            </div>
-            <div>
-              <label className="mb-1 block text-xs font-semibold text-[#1F2937]">{t.plans.maxUsers}</label>
+          <section className="rounded-2xl border border-[#D9E8DF] bg-gradient-to-br from-[#F3F8F5] to-[#E8F2EC] p-4">
+            <div className="mb-3 border-b border-[#C8DCCF] pb-2"><h3 className="text-sm font-black text-[#163D2D]">{t.plans.pricingSectionTitle}</h3><p className="mt-1 text-[11px] font-semibold text-[#557064]">{t.plans.pricingSectionHint}</p></div>
+            <div className="mb-3 rounded-xl border border-amber-200 bg-amber-50 p-3"><h4 className="mb-2 text-xs font-black text-amber-950">{t.plans.setupSectionTitle}</h4><div className="max-w-xs"><label className="mb-1 block text-xs font-bold text-amber-950">{t.plans.setupPrice}</label><input type="number" min={0} value={planForm.setupPrice} onChange={(e) => setPlanForm({ ...planForm, setupPrice: Number(e.target.value) || 0 })} className={`${inputClass} border-amber-200 bg-white font-mono`} /><p className="mt-1 text-[10px] font-semibold text-amber-800">{t.plans.oneTimeHint}</p></div></div>
+            <div className="rounded-xl border border-emerald-200 bg-white p-3"><h4 className="mb-3 text-xs font-black text-emerald-950">{t.plans.maintenanceSectionTitle}</h4><div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+              <div><label className="mb-1 block text-xs font-bold text-emerald-950">{t.plans.monthlyMaintenance}</label><input type="number" min={0} value={planForm.price} onChange={(e) => setPlanForm({ ...planForm, price: Number(e.target.value) || 0 })} className={`${inputClass} border-emerald-200 font-mono`} /><p className="mt-1 text-[10px] font-semibold text-slate-500">{t.billingCycle.monthly}</p></div>
+              <div><label className="mb-1 block text-xs font-bold text-sky-950">{t.plans.quarterlyMaintenance}</label><input type="number" min={0} value={planForm.quarterlyPrice} onChange={(e) => setPlanForm({ ...planForm, quarterlyPrice: Number(e.target.value) || 0 })} className={`${inputClass} border-sky-200 font-mono`} /><p className="mt-1 text-[10px] font-semibold text-slate-500">{t.plans.threeMonths}</p></div>
+              <div><label className="mb-1 block text-xs font-bold text-violet-950">{t.plans.semiannualMaintenance}</label><input type="number" min={0} value={planForm.semiannualPrice} onChange={(e) => setPlanForm({ ...planForm, semiannualPrice: Number(e.target.value) || 0 })} className={`${inputClass} border-violet-200 font-mono`} /><p className="mt-1 text-[10px] font-semibold text-slate-500">{t.plans.sixMonths}</p></div>
+            </div></div>
+          </section>
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+            <div><label className="mb-1 block text-xs font-semibold text-[#1F2937]">{t.plans.billingCycle}</label><select value={planForm.billingCycle} onChange={(e) => { const cycle = e.target.value as BillingCycle; setPlanForm({ ...planForm, billingCycle: cycle, durationDays: cycle === 'annual' ? 365 : cycle === 'semiannual' ? 180 : cycle === 'quarterly' ? 90 : 30 }); }} className={inputClass}><option value="monthly">{t.billingCycle.monthly}</option><option value="quarterly">{t.billingCycle.quarterly}</option><option value="semiannual">{t.billingCycle.semiannual}</option><option value="annual">{t.billingCycle.annual}</option></select></div>
+            <div><label className="mb-1 block text-xs font-semibold text-[#1F2937]">{t.plans.durationDays}</label><input type="number" min={1} value={planForm.durationDays} onChange={(e) => setPlanForm({ ...planForm, durationDays: Number(e.target.value) || 30 })} className={`${inputClass} font-mono`} /></div>
+            <div><label className="mb-1 block text-xs font-semibold text-[#1F2937]">{t.plans.maxUsers}</label>
               <input
                 type="number"
                 min={1}
