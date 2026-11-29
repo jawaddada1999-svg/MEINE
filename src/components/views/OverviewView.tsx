@@ -83,7 +83,7 @@ export function OverviewView({
   const months = useMemo(() => Array.from({ length: 12 }, (_, index) =>
     `${year}-${String(index + 1).padStart(2, '0')}`
   ), [year]);
-  const visibleMonths = useMemo(() => periodMonths === 12 ? months : months.slice(0, currentMonth).slice(-periodMonths), [months, periodMonths, currentMonth]);
+  const visibleMonths = useMemo(() => months.slice(0, currentMonth).slice(-periodMonths), [months, periodMonths, currentMonth]);
 
   const agencyGrowthData = useMemo(
     () =>
