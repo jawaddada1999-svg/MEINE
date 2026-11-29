@@ -22,37 +22,25 @@ export function SimpleBarChart({
 }: ChartProps) {
   const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
   const maxVal = Math.max(1, ...data.map((d) => d.value));
-
   return (
-    <div className="relative flex h-56 flex-col justify-end pt-6">
-      <div className="flex h-44 items-end gap-2 sm:gap-3">
+    <div className="relative w-full" dir="ltr">
+      <div className="absolute inset-x-0 top-2 bottom-8 flex flex-col justify-between pointer-events-none">
+        {[100, 75, 50, 25, 0].map((tick) => <div key={tick} className="border-t border-dashed border-[#E4ECE7] w-full" />)}
+      </div>
+      <div className="relative flex h-56 items-end gap-1.5 sm:gap-2.5 px-1">
         {data.map((point, idx) => {
-          const pct = Math.max(4, Math.round((point.value / maxVal) * 100));
+          const pct = Math.max(3, (point.value / maxVal) * 100);
           const isHovered = hoveredIdx === idx;
           return (
-            <div
-              key={point.label}
-              className="relative flex h-full flex-1 flex-col items-center justify-end"
-              onMouseEnter={() => setHoveredIdx(idx)}
-              onMouseLeave={() => setHoveredIdx(null)}
-            >
-              {isHovered && (
-                <div className="absolute -top-6 z-10 rounded border border-[#0A4E4C] bg-[#053332] px-2 py-0.5 text-[11px] font-semibold text-white shadow-sm whitespace-nowrap tabular-nums">
-                  {valueFormatter(point.value)}
-                </div>
-              )}
-              <div className="flex w-full max-w-[38px] flex-1 items-end">
-                <div
-                  className="w-full rounded-t-md transition-all duration-150"
-                  style={{
-                    height: `${pct}%`,
-                    backgroundColor: isHovered ? '#DF4416' : primaryColor,
-                  }}
-                />
+            <div key={point.label} className="relative flex h-full min-w-0 flex-1 flex-col items-center justify-end"
+              onMouseEnter={() => setHoveredIdx(idx)} onMouseLeave={() => setHoveredIdx(null)}>
+              <span className="mb-1 text-[9px] sm:text-[10px] font-extrabold text-[#31483D] tabular-nums">{point.value}</span>
+              <div className="flex h-[78%] w-full items-end justify-center">
+                <div className="w-full max-w-[34px] rounded-t-lg transition-all duration-300"
+                  style={{height: `${pct}%`, background: isHovered ? 'linear-gradient(180deg,#FB923C,#EA580C)' : `linear-gradient(180deg,${primaryColor}B8,${primaryColor})`, boxShadow:isHovered?'0 5px 14px rgba(234,88,12,.2)':'0 3px 10px rgba(13,122,114,.10)'}} />
               </div>
-              <span className="mt-2 text-[11px] font-bold text-[#000000] tabular-nums truncate max-w-full">
-                {point.label}
-              </span>
+              {isHovered && <div className="absolute top-1 z-10 rounded-lg bg-[#17372C] px-2 py-1 text-[10px] font-bold text-white shadow-lg whitespace-nowrap">{valueFormatter(point.value)}</div>}
+              <span className="mt-2 h-5 text-[9px] sm:text-[10px] font-bold text-[#596C61] whitespace-nowrap">{point.label}</span>
             </div>
           );
         })}
@@ -178,40 +166,34 @@ export function GroupedComparisonChart({
   secondaryLabel = 'B',
 }: ChartProps) {
   const maxVal = Math.max(1, ...data.flatMap((d) => [d.value, d.secondaryValue || 0]));
-
+  const totalPrimary = data.reduce((sum, d) => sum + d.value, 0);
+  const totalSecondary = data.reduce((sum, d) => sum + (d.secondaryValue || 0), 0);
   return (
-    <div className="flex flex-col gap-3">
-      <div className="flex items-center gap-5 text-xs font-extrabold text-[#000000]">
-        <span className="inline-flex items-center gap-1.5">
-          <span className="h-2.5 w-2.5 rounded-sm" style={{ backgroundColor: primaryColor }} />
-          {primaryLabel}
-        </span>
-        <span className="inline-flex items-center gap-1.5">
-          <span className="h-2.5 w-2.5 rounded-sm" style={{ backgroundColor: secondaryColor }} />
-          {secondaryLabel}
-        </span>
+    <div className="flex flex-col gap-3" dir="ltr">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap gap-4 text-xs font-extrabold text-[#34483F]">
+          <span className="inline-flex items-center gap-2"><span className="h-2.5 w-2.5 rounded-sm" style={{backgroundColor:primaryColor}}/>{primaryLabel}</span>
+          <span className="inline-flex items-center gap-2"><span className="h-2.5 w-2.5 rounded-sm" style={{backgroundColor:secondaryColor}}/>{secondaryLabel}</span>
+        </div>
+        <div className="flex gap-3 text-[10px] font-bold tabular-nums">
+          <span style={{color:primaryColor}}>{totalPrimary}</span>
+          <span style={{color:secondaryColor}}>{totalSecondary}</span>
+        </div>
       </div>
-      <div className="flex h-44 items-end gap-3 pt-4">
+      <div className="relative flex h-48 items-end gap-1 sm:gap-2 rounded-xl bg-[#F8FAF9] px-2 pt-4 pb-1">
+        <div className="pointer-events-none absolute inset-x-2 top-4 bottom-7 flex flex-col justify-between">
+          {[100,66,33,0].map(v=><div key={v} className="border-t border-dashed border-[#DFE8E3]"/>)}
+        </div>
         {data.map((d) => {
-          const h1 = Math.max(4, Math.round((d.value / maxVal) * 100));
-          const h2 = Math.max(4, Math.round(((d.secondaryValue || 0) / maxVal) * 100));
+          const h1 = Math.max(2, (d.value / maxVal) * 100);
+          const h2 = Math.max(2, ((d.secondaryValue || 0) / maxVal) * 100);
           return (
-            <div key={d.label} className="flex h-full flex-1 flex-col items-center justify-end">
-              <div className="flex h-full w-full items-end justify-center gap-1.5">
-                <div
-                  className="w-3.5 rounded-t transition-all"
-                  style={{ height: `${h1}%`, backgroundColor: primaryColor }}
-                  title={`${primaryLabel}: ${d.value}`}
-                />
-                <div
-                  className="w-3.5 rounded-t transition-all"
-                  style={{ height: `${h2}%`, backgroundColor: secondaryColor }}
-                  title={`${secondaryLabel}: ${d.secondaryValue || 0}`}
-                />
+            <div key={d.label} className="relative z-[1] flex h-full min-w-0 flex-1 flex-col items-center justify-end">
+              <div className="flex h-full w-full items-end justify-center gap-[2px] sm:gap-1">
+                <div className="w-full max-w-[16px] rounded-t-[4px]" style={{height:`${h1}%`,backgroundColor:primaryColor}} title={`${primaryLabel}: ${d.value}`}/>
+                <div className="w-full max-w-[16px] rounded-t-[4px]" style={{height:`${h2}%`,backgroundColor:secondaryColor}} title={`${secondaryLabel}: ${d.secondaryValue||0}`}/>
               </div>
-              <span className="mt-2 text-[11px] font-bold text-[#000000] tabular-nums">
-                {d.label}
-              </span>
+              <span className="mt-2 text-[9px] sm:text-[10px] font-extrabold text-[#4D6256] whitespace-nowrap">{d.label}</span>
             </div>
           );
         })}
