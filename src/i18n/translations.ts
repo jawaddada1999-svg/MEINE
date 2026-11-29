@@ -240,6 +240,16 @@ export interface TranslationDictionary {
     tabExpired: string;
     tabSuspended: string;
     tabCancelled: string;
+    periodLabel: string;
+    periodThisMonth: string;
+    periodLastMonth: string;
+    periodThisWeek: string;
+    periodLast3Months: string;
+    periodAllTime: string;
+    colBillingDay: string;
+    viewTable: string;
+    viewKanban: string;
+    boardEmpty: string;
     colAgency: string;
     colPlan: string;
     colStart: string;
@@ -830,6 +840,7 @@ export const translations: Record<Language, TranslationDictionary> = {
       tabExpired: 'المنتهية',
       tabSuspended: 'الموقوفة',
       tabCancelled: 'الملغاة',
+      periodLabel: 'الفترة الزمنية', periodThisMonth: 'هذا الشهر', periodLastMonth: 'الشهر الماضي', periodThisWeek: 'هذا الأسبوع', periodLast3Months: 'آخر 3 أشهر', periodAllTime: 'كل الفترات', colBillingDay: 'يوم الأداء الشهري', viewTable: 'جدول', viewKanban: 'Kanban', boardEmpty: 'لا توجد اشتراكات في هذه الحالة',
       colAgency: 'الوكالة',
       colPlan: 'الباقة',
       colStart: 'البداية',
@@ -1428,6 +1439,7 @@ export const translations: Record<Language, TranslationDictionary> = {
       tabExpired: 'Expirés',
       tabSuspended: 'Suspendus',
       tabCancelled: 'Annulés',
+      periodLabel: 'Période', periodThisMonth: 'Ce mois-ci', periodLastMonth: 'Le mois dernier', periodThisWeek: 'Cette semaine', periodLast3Months: '3 derniers mois', periodAllTime: 'Toute la période', colBillingDay: 'Jour de paiement mensuel', viewTable: 'Tableau', viewKanban: 'Kanban', boardEmpty: 'Aucun abonnement dans ce statut',
       colAgency: 'Agence',
       colPlan: 'Offre',
       colStart: 'Début',
@@ -2020,6 +2032,7 @@ export const translations: Record<Language, TranslationDictionary> = {
       tabExpired: 'Expired',
       tabSuspended: 'Suspended',
       tabCancelled: 'Cancelled',
+      periodLabel: 'Time period', periodThisMonth: 'This month', periodLastMonth: 'Last month', periodThisWeek: 'This week', periodLast3Months: 'Last 3 months', periodAllTime: 'All time', colBillingDay: 'Monthly payment day', viewTable: 'Table', viewKanban: 'Kanban', boardEmpty: 'No subscriptions in this status',
       colAgency: 'Agency',
       colPlan: 'Plan',
       colStart: 'Start Date',
