@@ -7,6 +7,10 @@ import {
   Shield,
   UserCheck,
   UserX,
+  Users,
+  UserRoundCheck,
+  Clock3,
+  UserRoundX,
 } from 'lucide-react';
 import { useIbonda } from '../../store/IbondaStore';
 import { AgencyUser, UserRole, UserStatus } from '../../types/ibonda';
@@ -70,6 +74,13 @@ export function UsersView() {
       return matchesQ && matchesRole && matchesStatus && matchesAgency;
     });
   }, [users, agencies, lang, search, roleFilter, statusFilter, agencyFilter]);
+
+  const userStats = useMemo(() => ({
+    total: users.length,
+    active: users.filter((u) => u.status === 'active').length,
+    invited: users.filter((u) => u.status === 'invited').length,
+    disabled: users.filter((u) => u.status === 'disabled').length,
+  }), [users]);
 
   const paginated = useMemo(() => {
     const start = (page - 1) * PAGE_SIZE;
@@ -138,6 +149,38 @@ export function UsersView() {
           </button>
         }
       />
+
+      {/* User Overview Cards */}
+      <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+        <div className="rounded-xl border border-[#DCE6E0] bg-white p-4 shadow-sm">
+          <div className="flex items-center justify-between gap-2">
+            <p className="text-xs font-bold text-[#53635A]">{t.users.totalUsers}</p>
+            <span className="rounded-lg bg-[#E8F0EC] p-2 text-[#12352B]"><Users className="h-4 w-4" /></span>
+          </div>
+          <p className="mt-3 text-2xl font-black tabular-nums text-[#1F2937]">{userStats.total}</p>
+        </div>
+        <div className="rounded-xl border border-[#DCE6E0] bg-white p-4 shadow-sm">
+          <div className="flex items-center justify-between gap-2">
+            <p className="text-xs font-bold text-[#53635A]">{t.users.activeUsers}</p>
+            <span className="rounded-lg bg-[#DCFCE7] p-2 text-[#166534]"><UserRoundCheck className="h-4 w-4" /></span>
+          </div>
+          <p className="mt-3 text-2xl font-black tabular-nums text-[#1F2937]">{userStats.active}</p>
+        </div>
+        <div className="rounded-xl border border-[#DCE6E0] bg-white p-4 shadow-sm">
+          <div className="flex items-center justify-between gap-2">
+            <p className="text-xs font-bold text-[#53635A]">{t.users.pendingInvites}</p>
+            <span className="rounded-lg bg-[#FEF3C7] p-2 text-[#92400E]"><Clock3 className="h-4 w-4" /></span>
+          </div>
+          <p className="mt-3 text-2xl font-black tabular-nums text-[#1F2937]">{userStats.invited}</p>
+        </div>
+        <div className="rounded-xl border border-[#DCE6E0] bg-white p-4 shadow-sm">
+          <div className="flex items-center justify-between gap-2">
+            <p className="text-xs font-bold text-[#53635A]">{t.users.disabledUsers}</p>
+            <span className="rounded-lg bg-[#FEE2E2] p-2 text-[#991B1B]"><UserRoundX className="h-4 w-4" /></span>
+          </div>
+          <p className="mt-3 text-2xl font-black tabular-nums text-[#1F2937]">{userStats.disabled}</p>
+        </div>
+      </div>
 
       {/* Security Rule Notice */}
       <div className="flex items-start gap-2.5 rounded-xl border border-[#E3EAE5] bg-[#F5F7F5] px-4 py-3 text-xs font-bold text-[#1F2937]">
@@ -218,6 +261,7 @@ export function UsersView() {
                 <th className="px-4 py-3 text-start font-semibold">{t.users.colAgency}</th>
                 <th className="px-4 py-3 text-start font-semibold">{t.users.colRole}</th>
                 <th className="px-4 py-3 text-start font-semibold">{t.users.colStatus}</th>
+                <th className="px-4 py-3 text-start font-semibold">{t.users.colInvitedAt}</th>
                 <th className="px-4 py-3 text-start font-semibold">{t.users.colLastLogin}</th>
                 <th className="px-4 py-3 text-end font-semibold">{t.common.actions}</th>
               </tr>
@@ -225,7 +269,7 @@ export function UsersView() {
             <tbody className="divide-y divide-[#E3EAE5]">
               {paginated.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="px-4 py-12 text-center text-[#374151]">
+                  <td colSpan={8} className="px-4 py-12 text-center text-[#374151]">
                     {t.common.noResults}
                   </td>
                 </tr>
@@ -257,6 +301,9 @@ export function UsersView() {
                           icon={usr.status === 'active' ? 'check' : usr.status === 'invited' ? 'clock' : 'x'}
                           label={t.userStatus[usr.status]}
                         />
+                      </td>
+                      <td className="px-4 py-3.5 font-mono text-[11px] font-semibold text-[#374151] tabular-nums whitespace-nowrap">
+                        {usr.invitedAt || '—'}
                       </td>
                       <td className="px-4 py-3.5 font-mono text-[11px] font-semibold text-[#374151] tabular-nums whitespace-nowrap">
                         {usr.lastLogin || t.users.neverLoggedIn}
@@ -439,6 +486,10 @@ export function UsersView() {
                 <p className="mt-0.5 font-mono font-bold text-[#1F2937]">
                   {selectedUser.lastLogin || t.users.neverLoggedIn}
                 </p>
+              </div>
+              <div>
+                <p className="text-[#1F2937] font-semibold">{t.users.colInvitedAt}</p>
+                <p className="mt-0.5 font-mono font-bold text-[#1F2937]">{selectedUser.invitedAt || '—'}</p>
               </div>
             </div>
 
