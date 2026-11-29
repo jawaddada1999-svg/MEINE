@@ -255,28 +255,33 @@ export function MonthlyRevenueChart({
 }: ChartProps) {
   const [hovered, setHovered] = useState<number | null>(null);
   const maxVal = Math.max(1, ...data.map((d) => d.value));
+  const palette = ['#10B981','#06B6D4','#6366F1','#8B5CF6','#D946EF','#F43F5E','#F97316','#EAB308','#14B8A6','#0EA5E9','#4F46E5','#22C55E'];
   return (
     <div className="w-full" dir="ltr">
-      <div className="flex h-52 items-end gap-1.5 sm:gap-2.5 rounded-xl bg-gradient-to-b from-[#F7FAF8] to-white px-2 pt-5 pb-1">
+      <div className="relative flex h-56 items-end gap-1 sm:gap-2 rounded-2xl border border-[#E7EFEB] bg-gradient-to-b from-[#F7FAF9] to-white px-2 pt-6 pb-2">
+        <div className="pointer-events-none absolute inset-x-2 top-6 bottom-9 flex flex-col justify-between">
+          {[100,75,50,25,0].map(t=><div key={t} className="border-t border-dashed border-[#E1EAE5]"/>)}
+        </div>
         {data.map((d, idx) => {
           const heightPct = Math.max(3, (d.value / maxVal) * 100);
           const isActive = hovered === idx;
+          const barColor = palette[idx % palette.length];
           return (
-            <div key={d.label} className="relative flex h-full min-w-0 flex-1 flex-col items-center justify-end"
+            <div key={d.label} className="relative z-[1] flex h-full min-w-0 flex-1 flex-col items-center justify-end"
               onMouseEnter={() => setHovered(idx)} onMouseLeave={() => setHovered(null)}>
-              {isActive && <div className="absolute z-10 -top-7 rounded-lg bg-[#142F26] px-2 py-1 text-[10px] font-bold text-white shadow-lg whitespace-nowrap">{valueFormatter(d.value)}</div>}
+              {isActive && <div className="absolute top-0 z-10 rounded-lg bg-[#18372C] px-2 py-1 text-[10px] font-extrabold text-white shadow-lg whitespace-nowrap">{valueFormatter(d.value)}</div>}
               <div className="flex h-full w-full items-end justify-center">
-                <div className={`w-full max-w-[30px] rounded-t-lg transition-all duration-300 ${isActive ? 'brightness-110' : ''}`}
-                  style={{height:`${heightPct}%`, background: isActive ? 'linear-gradient(180deg,#F97316,#EA580C)' : 'linear-gradient(180deg,#34D399,#059669)', boxShadow: isActive ? '0 4px 12px rgba(234,88,12,.25)' : '0 3px 9px rgba(5,150,105,.12)'}} />
+                <div className="w-full max-w-[28px] rounded-t-lg transition-all duration-300"
+                  style={{height:`${heightPct}%`,background:isActive?barColor:`linear-gradient(180deg,${barColor}CC,${barColor})`,opacity:isActive?1:.82,boxShadow:isActive?`0 5px 14px ${barColor}40`:'none'}}/>
               </div>
-              <span className="mt-2 text-[9px] sm:text-[10px] font-bold text-[#50645A] whitespace-nowrap">{d.label}</span>
+              <span className="mt-2 text-[9px] sm:text-[10px] font-extrabold text-[#4F6358] whitespace-nowrap">{d.label}</span>
             </div>
           );
         })}
       </div>
-      <div className="mt-3 flex items-center justify-between gap-2 text-xs text-[#50645A]">
-        <span className="inline-flex items-center gap-1.5 font-semibold"><span className="h-2 w-2 rounded-full bg-[#10B981]"/> {data.length ? 'Monthly revenue' : ''}</span>
-        <span className="font-black text-[#12352B]">{valueFormatter(data.reduce((sum, d) => sum + d.value, 0))}</span>
+      <div className="mt-3 flex items-center justify-between gap-2 rounded-xl bg-[#F4F8F6] px-3 py-2 text-xs">
+        <span className="font-bold text-[#5A6E62]">Monthly revenue · total</span>
+        <span className="font-black text-[#12352B] tabular-nums">{valueFormatter(data.reduce((sum, d) => sum + d.value, 0))}</span>
       </div>
     </div>
   );
