@@ -65,11 +65,16 @@ export function PaymentsView({ initialStatusFilter, onConsumeInitialFilter }: Pa
     markPaymentOverdue,
     refundPayment,
     updatePaymentStatus,
+    updatePayment,
   } = useIbonda();
 
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState<string>(initialStatusFilter || 'all');
   const [methodFilter, setMethodFilter] = useState<string>('all');
+  const [categoryFilter, setCategoryFilter] = useState<string>('all');
+  const [dateRange, setDateRange] = useState<string>('all');
+  const [editPayment, setEditPayment] = useState<Payment | null>(null);
+  const [editDraft, setEditDraft] = useState<Partial<Payment>>({});
   const [page, setPage] = useState(1);
 
   const [showRecordModal, setShowRecordModal] = useState(false);
@@ -130,9 +135,23 @@ export function PaymentsView({ initialStatusFilter, onConsumeInitialFilter }: Pa
         (ag ? getLocalized(ag.name, lang) : '').toLowerCase().includes(q);
       const matchesStatus = statusFilter === 'all' || p.status === statusFilter;
       const matchesMethod = methodFilter === 'all' || p.method === methodFilter;
-      return matchesQ && matchesStatus && matchesMethod;
+      const matchesCategory = categoryFilter === 'all' || (p.category || 'monthly_maintenance') === categoryFilter;
+      const payDate = p.paymentDate || p.dueDate || p.createdAt;
+      const now = new Date(REFERENCE_TODAY + 'T12:00:00');
+      const weekStart = new Date(now); weekStart.setDate(now.getDate() - ((now.getDay() + 6) % 7));
+      const weekEnd = new Date(weekStart); weekEnd.setDate(weekStart.getDate() + 7;
+      const lastWeekStart = new Date(weekStart); lastWeekStart.setDate(lastWeekStart.getDate() - 7;
+      const lastWeekEnd = new Date(weekStart);
+      const thisMonth = REFERENCE_TODAY.slice(0,7);
+      const lastMonthDate = new Date(now.getFullYear(), now.getMonth()-1, 1);
+      const lastMonth = lastMonthDate.toISOString().slice(0,7);
+      const matchesDate = dateRange === 'all' || (dateRange === 'today' && payDate === REFERENCE_TODAY) ||
+        (dateRange === 'thisWeek' && new Date(payDate + 'T12:00:00') >= weekStart && new Date(payDate + 'T12:00:00') < weekEnd) ||
+        (dateRange === 'lastWeek' && new Date(payDate + 'T12:00:00') >= lastWeekStart && new Date(payDate + 'T12:00:00') < lastWeekEnd) ||
+        (dateRange === 'thisMonth' && payDate.startsWith(thisMonth)) || (dateRange === 'lastMonth' && payDate.startsWith(lastMonth));
+      return matchesQ && matchesStatus && matchesMethod && matchesCategory && matchesDate;
     });
-  }, [payments, agencies, lang, search, statusFilter, methodFilter]);
+  }, [payments, agencies, lang, search, statusFilter, methodFilter, categoryFilter, dateRange]);
 
   const paginated = useMemo(() => {
     const start = (page - 1) * PAGE_SIZE;
@@ -235,38 +254,15 @@ export function PaymentsView({ initialStatusFilter, onConsumeInitialFilter }: Pa
         }
       />
 
-      {/* 5 Full-Color Stat Cards */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
-        <StatCard
-          label={t.payments.totalRevenue}
-          value={formatCurrency(stats.totalRevenue, settings.currency, lang)}
-          icon={Wallet}
-          tone="success"
-        />
-        <StatCard
-          label={t.payments.monthRevenue}
-          value={formatCurrency(stats.monthRevenue, settings.currency, lang)}
-          icon={TrendingUp}
-          tone="success"
-        />
-        <StatCard
-          label={t.payments.duePayments}
-          value={formatCurrency(stats.dueAmount, settings.currency, lang)}
-          icon={Clock}
-          tone="warning"
-        />
-        <StatCard
-          label={t.payments.overduePayments}
-          value={formatCurrency(stats.overdueAmount, settings.currency, lang)}
-          icon={AlertTriangle}
-          tone="danger"
-        />
-        <StatCard
-          label={t.payments.completedCount}
-          value={formatNumber(stats.completedCount, lang)}
-          icon={CreditCard}
-          tone="orange"
-        />
+      {/* Revenue categories and payment status summary */}
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
+        {[
+          { label: lang === 'ar' ? 'إجمالي مداخيل التركيب' : lang === 'fr' ? 'Revenu total d’installation' : 'Total Setup Income', value: payments.filter(p => p.status === 'paid' && (p.category === 'setup')).reduce((sum,p)=>sum+p.amount,0), icon: Wallet, tone: 'success' as const },
+          { label: lang === 'ar' ? 'إجمالي مداخيل الصيانة' : lang === 'fr' ? 'Revenu maintenance mensuelle' : 'Monthly Maintenance Revenue', value: payments.filter(p => p.status === 'paid' && (p.category === 'monthly_maintenance' || !p.category)).reduce((sum,p)=>sum+p.amount,0), icon: TrendingUp, tone: 'success' as const },
+          { label: lang === 'ar' ? 'إجمالي مداخيل التجربة' : lang === 'fr' ? 'Revenu essais' : 'Trial Income', value: payments.filter(p => p.status === 'paid' && p.category === 'trial').reduce((sum,p)=>sum+p.amount,0), icon: CreditCard, tone: 'orange' as const },
+          { label: t.payments.overduePayments, value: stats.overdueAmount, icon: AlertTriangle, tone: 'danger' as const },
+          { label: t.payments.completedCount, value: stats.completedCount, icon: CheckCircle2, tone: 'success' as const },
+        ].map((card,idx) => <StatCard key={idx} label={card.label} value={idx < 3 ? formatCurrency(card.value,settings.currency,lang) : idx===4 ? formatNumber(card.value,lang) : formatCurrency(card.value,settings.currency,lang)} icon={card.icon} tone={card.tone} />)}
       </div>
 
       <div className="flex items-start gap-2.5 rounded-xl border border-[#E3EAE5] bg-[#F5F7F5] px-4 py-3 text-xs font-bold text-[#1F2937]">
@@ -304,6 +300,20 @@ export function PaymentsView({ initialStatusFilter, onConsumeInitialFilter }: Pa
             </option>
           ))}
         </select>
+        <select value={dateRange} onChange={(e)=>{setDateRange(e.target.value);setPage(1);}} className="ibonda-select bg-white">
+          <option value="all">{lang==='ar'?'الفترة: الكل':lang==='fr'?'Période : tout':'Date range: All'}</option>
+          <option value="today">{lang==='ar'?'اليوم':lang==='fr'?'Aujourd’hui':'Today'}</option>
+          <option value="thisWeek">{lang==='ar'?'هاد الأسبوع':lang==='fr'?'Cette semaine':'This week'}</option>
+          <option value="lastWeek">{lang==='ar'?'الأسبوع الماضي':lang==='fr'?'Semaine dernière':'Last week'}</option>
+          <option value="thisMonth">{lang==='ar'?'هاد الشهر':lang==='fr'?'Ce mois':'This month'}</option>
+          <option value="lastMonth">{lang==='ar'?'الشهر الماضي':lang==='fr'?'Mois dernier':'Last month'}</option>
+        </select>
+        <select value={categoryFilter} onChange={(e)=>{setCategoryFilter(e.target.value);setPage(1);}} className="ibonda-select bg-white">
+          <option value="all">{lang==='ar'?'نوع الأداء: الكل':lang==='fr'?'Type : tout':'Payment type: All'}</option>
+          <option value="setup">{lang==='ar'?'رسوم التركيب':lang==='fr'?'Frais d’installation':'Setup fee'}</option>
+          <option value="monthly_maintenance">{lang==='ar'?'الصيانة الشهرية':lang==='fr'?'Maintenance mensuelle':'Monthly maintenance'}</option>
+          <option value="trial">{lang==='ar'?'التجربة':lang==='fr'?'Essai':'Trial'}</option>
+        </select>
         <select
           value={methodFilter}
           onChange={(e) => {
@@ -333,7 +343,7 @@ export function PaymentsView({ initialStatusFilter, onConsumeInitialFilter }: Pa
                 <th className="px-3.5 py-3 text-end font-semibold whitespace-nowrap">{t.payments.colAmount}</th>
                 <th className="px-3.5 py-3 text-start font-semibold whitespace-nowrap">{t.payments.colPaymentDate}</th>
                 <th className="px-3.5 py-3 text-start font-semibold whitespace-nowrap">{t.payments.colDueDate}</th>
-                <th className="px-3.5 py-3 text-start font-semibold whitespace-nowrap">{t.payments.colTiming}</th>
+                <th className="px-3.5 py-3 text-start font-semibold whitespace-nowrap">{lang==='ar'?'يوم الأداء الشهري':lang==='fr'?'Jour de paiement mensuel':'Monthly payment day'}</th>
                 <th className="px-3.5 py-3 text-start font-semibold whitespace-nowrap">{t.payments.colMethod}</th>
                 <th className="px-3.5 py-3 text-start font-semibold whitespace-nowrap">{t.payments.colStatus}</th>
                 <th className="px-3.5 py-3 text-start font-semibold whitespace-nowrap">{t.payments.colContact}</th>
@@ -375,7 +385,7 @@ export function PaymentsView({ initialStatusFilter, onConsumeInitialFilter }: Pa
                       <td className="px-3.5 py-3.5 font-mono text-[11px] font-semibold text-[#1F2937] tabular-nums whitespace-nowrap">
                         {pay.dueDate}
                       </td>
-                      <td className="px-3.5 py-3.5 whitespace-nowrap">{renderTimingBadge(pay)}</td>
+                      <td className="px-3.5 py-3.5 whitespace-nowrap">{pay.monthlyPaymentDay ? (lang==='ar' ? `يوم ${pay.monthlyPaymentDay}` : lang==='fr' ? `Le ${pay.monthlyPaymentDay}` : `Day ${pay.monthlyPaymentDay}`) : (pay.dueDate ? new Date(pay.dueDate+'T12:00:00').getDate() : '—')}</td>
                       <td className="px-3.5 py-3.5 whitespace-nowrap">
                         <span className="inline-flex items-center rounded-md border border-[#C2410C] bg-[#FED7AA] px-2 py-0.5 text-[11px] font-bold text-[#1F2937]">
                           {t.paymentMethod[pay.method]}
@@ -406,47 +416,11 @@ export function PaymentsView({ initialStatusFilter, onConsumeInitialFilter }: Pa
                         />
                       </td>
                       <td className="px-3.5 py-3.5">
-                        <div className="flex items-center justify-end gap-1.5">
-                          {(pay.status === 'pending' || pay.status === 'overdue') && (
-                            <button
-                              type="button"
-                              onClick={() => setConfirmAction({ type: 'confirm', payment: pay })}
-                              className="inline-flex items-center gap-1 rounded-md bg-[#12352B] px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-[#1B4335] whitespace-nowrap"
-                            >
-                              <CheckCircle2 className="h-3 w-3 text-[#EA580C]" />
-                              {t.payments.confirmPaymentAction}
-                            </button>
-                          )}
-                          {pay.status === 'pending' && (
-                            <button
-                              type="button"
-                              onClick={() => markPaymentOverdue(pay.id)}
-                              className="rounded-md border border-amber-300 bg-[#FEF2D6] p-1.5 text-[#92400E] hover:bg-amber-200"
-                              title={t.payments.markOverdueAction}
-                            >
-                              <Clock className="h-3.5 w-3.5" />
-                            </button>
-                          )}
-                          {pay.status === 'paid' && (
-                            <button
-                              type="button"
-                              onClick={() => setConfirmAction({ type: 'refund', payment: pay })}
-                              className="rounded-md border border-[#E3EAE5] bg-white p-1.5 text-[#1F2937] hover:bg-[#EAF0EC]"
-                              title={t.payments.refundAction}
-                            >
-                              <RotateCcw className="h-3.5 w-3.5" />
-                            </button>
-                          )}
-                          <button
-                            type="button"
-                            onClick={() => setInvoicePayment(pay)}
-                            className="inline-flex items-center gap-1 rounded-md border border-[#E3EAE5] bg-[#F5F7F5] px-2.5 py-1 text-[11px] font-bold text-[#1F2937] hover:border-[#EA580C] hover:bg-[#FFEDD5] whitespace-nowrap"
-                          >
-                            <FileText className="h-3 w-3 text-[#EA580C]" />
-                            {t.payments.viewInvoice}
+                        <div className="flex items-center justify-end">
+                          <button type="button" onClick={() => { setEditPayment(pay); setEditDraft({...pay}); }} className="inline-flex items-center gap-1 rounded-md border border-[#E3EAE5] bg-white px-2.5 py-1.5 text-xs font-semibold text-[#1F2937] hover:bg-[#FFEDD5]">
+                            {lang==='ar'?'تعديل':lang==='fr'?'Modifier':'Edit'}
                           </button>
-                        </div>
-                      </td>
+                                              </td>
                     </tr>
                   );
                 })
@@ -580,6 +554,27 @@ export function PaymentsView({ initialStatusFilter, onConsumeInitialFilter }: Pa
             </button>
           </div>
         </form>
+      </Modal>
+
+      <Modal open={Boolean(editPayment)} onClose={()=>setEditPayment(null)} title={lang==='ar'?'تعديل تفاصيل الأداء والفاتورة':lang==='fr'?'Modifier paiement et facture':'Edit payment & invoice'} maxWidthClass="max-w-xl">
+        {editPayment && <form onSubmit={(e)=>{e.preventDefault();updatePayment(editPayment.id,editDraft);setEditPayment(null);}} className="space-y-3">
+          <div className="grid grid-cols-2 gap-3">
+            <div><label className="mb-1 block text-xs font-semibold">{t.payments.transactionRef}</label><input className={inputClass} value={editDraft.transactionRef||''} onChange={e=>setEditDraft({...editDraft,transactionRef:e.target.value})} /></div>
+            <div><label className="mb-1 block text-xs font-semibold">{t.payments.colAmount}</label><input type="number" min="0" className={inputClass} value={editDraft.amount||0} onChange={e=>setEditDraft({...editDraft,amount:Number(e.target.value)})}/></div>
+          </div>
+          <div className="grid grid-cols-2 gap-3">
+            <div><label className="mb-1 block text-xs font-semibold">{lang==='ar'?'نوع الأداء':lang==='fr'?'Type de paiement':'Payment category'}</label><select className={inputClass} value={editDraft.category||'monthly_maintenance'} onChange={e=>setEditDraft({...editDraft,category:e.target.value as Payment['category']})}><option value="setup">{lang==='ar'?'رسوم التركيب':lang==='fr'?'Installation':'Setup'}</option><option value="monthly_maintenance">{lang==='ar'?'الصيانة الشهرية':lang==='fr'?'Maintenance':'Monthly maintenance'}</option><option value="trial">{lang==='ar'?'التجربة':lang==='fr'?'Essai':'Trial'}</option></select></div>
+            <div><label className="mb-1 block text-xs font-semibold">{lang==='ar'?'يوم الأداء الشهري':lang==='fr'?'Jour mensuel':'Monthly payment day'}</label><input type="number" min="1" max="31" className={inputClass} value={editDraft.monthlyPaymentDay||''} onChange={e=>setEditDraft({...editDraft,monthlyPaymentDay:Number(e.target.value)})}/></div>
+          </div>
+          <div className="grid grid-cols-2 gap-3">
+            <div><label className="mb-1 block text-xs font-semibold">{t.payments.paymentDate}</label><input type="date" className={inputClass} value={editDraft.paymentDate||''} onChange={e=>setEditDraft({...editDraft,paymentDate:e.target.value})}/></div>
+            <div><label className="mb-1 block text-xs font-semibold">{t.payments.dueDate}</label><input type="date" className={inputClass} value={editDraft.dueDate||''} onChange={e=>setEditDraft({...editDraft,dueDate:e.target.value})}/></div>
+          </div>
+          <div><label className="mb-1 block text-xs font-semibold">{t.payments.method}</label><select className={inputClass} value={editDraft.method||'bank_transfer'} onChange={e=>setEditDraft({...editDraft,method:e.target.value as PaymentMethod})}>{(['bank_transfer','card','cash','check'] as PaymentMethod[]).map(m=><option key={m} value={m}>{t.paymentMethod[m]}</option>)}</select></div>
+          <div><label className="mb-1 block text-xs font-semibold">{t.payments.colStatus}</label><select className={inputClass} value={editDraft.status||'pending'} onChange={e=>setEditDraft({...editDraft,status:e.target.value as PaymentStatus})}>{(['paid','pending','overdue','refunded'] as PaymentStatus[]).map(s=><option key={s} value={s}>{t.paymentStatus[s]}</option>)}</select></div>
+          <div><label className="mb-1 block text-xs font-semibold">{t.common.notes}</label><textarea rows={2} className={inputClass} value={typeof editDraft.notes==='string'?editDraft.notes:getLocalized(editDraft.notes,lang)} onChange={e=>setEditDraft({...editDraft,notes:e.target.value})}/></div>
+          <div className="flex justify-end gap-2 border-t pt-3"><button type="button" className="ibonda-btn-secondary" onClick={()=>setEditPayment(null)}>{t.common.cancel}</button><button type="submit" className="ibonda-btn-primary">{t.common.save}</button></div>
+        </form>}
       </Modal>
 
       {/* Printable Invoice Modal */}
