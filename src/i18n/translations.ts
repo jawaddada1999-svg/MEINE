@@ -375,6 +375,11 @@ export interface TranslationDictionary {
     colRole: string;
     colStatus: string;
     colLastLogin: string;
+    colInvitedAt: string;
+    totalUsers: string;
+    activeUsers: string;
+    pendingInvites: string;
+    disabledUsers: string;
     neverLoggedIn: string;
     fullName: string;
     email: string;
