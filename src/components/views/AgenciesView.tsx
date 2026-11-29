@@ -54,27 +54,27 @@ const PACK_ACCENTS: Record<
   }
 > = {
   plan_starter: {
-    cardSurface: 'from-[#86EFAC] via-[#4ADE80] to-[#22C55E] border-2 border-[#15803D]',
-    badgeBg: 'bg-[#DCFCE7]',
-    badgeText: 'text-[#0F5132]',
-    badgeBorder: 'border-[#15803D]',
-    dot: 'bg-[#0F5132]',
-    priceText: 'text-[#1F2937]',
+    cardSurface: 'from-[#E8F6EE] via-[#D5F0E1] to-[#C1E7D2] border-2 border-[#2F855A]',
+    badgeBg: 'bg-[#D1FAE5]',
+    badgeText: 'text-[#14532D]',
+    badgeBorder: 'border-[#2F855A]',
+    dot: 'bg-[#14532D]',
+    priceText: 'text-[#14532D]',
   },
   plan_pro: {
-    cardSurface: 'from-[#FDBA74] via-[#FB923C] to-[#F97316] border-2 border-[#B8320D]',
-    badgeBg: 'bg-[#FFEDD5]',
-    badgeText: 'text-[#9A2D0C]',
-    badgeBorder: 'border-[#B8320D]',
-    dot: 'bg-[#9A2D0C]',
+    cardSurface: 'from-[#FFF0E2] via-[#FFE1C6] to-[#FFD1AA] border-2 border-[#C65D21]',
+    badgeBg: 'bg-[#FFE4C7]',
+    badgeText: 'text-[#8A3B12]',
+    badgeBorder: 'border-[#C65D21]',
+    dot: 'bg-[#8A3B12]',
     priceText: 'text-[#1F2937]',
   },
   plan_enterprise: {
-    cardSurface: 'from-[#B7DEC9] via-[#8AC9AA] to-[#5FB38C] border-2 border-[#12352B]',
-    badgeBg: 'bg-[#E6F2EC]',
-    badgeText: 'text-[#12352B]',
-    badgeBorder: 'border-[#12352B]',
-    dot: 'bg-[#12352B]',
+    cardSurface: 'from-[#E4EAFB] via-[#D4DDF6] to-[#C1D0ED] border-2 border-[#465B91]',
+    badgeBg: 'bg-[#DFE7F8]',
+    badgeText: 'text-[#30436D]',
+    badgeBorder: 'border-[#465B91]',
+    dot: 'bg-[#30436D]',
     priceText: 'text-[#1F2937]',
   },
 };
@@ -1680,7 +1680,7 @@ export function AgenciesView({ openAddOnMount, onConsumeOpenAdd }: AgenciesViewP
                       return (
                         <div
                           key={agency.id}
-                          className={`flex flex-col justify-between rounded-xl bg-gradient-to-br ${accent.cardSurface} p-4 transition-all hover:shadow-lg`}
+                          className={`flex flex-col justify-between rounded-xl border ${accent.badgeBorder} bg-gradient-to-br ${accent.cardSurface} p-4 shadow-sm transition-all hover:shadow-lg`}
                         >
                           <div className="space-y-3">
                             <div className="flex items-start justify-between gap-2">
@@ -1754,7 +1754,7 @@ export function AgenciesView({ openAddOnMount, onConsumeOpenAdd }: AgenciesViewP
                                 </span>
                               </div>
                               <div className="flex items-center justify-between gap-2 pt-1 border-t border-[#E3EAE5]">
-                                <span className="text-[11px] font-medium text-[#374151]">{t.agencies.colPeriod}</span>
+                                <span className="text-[11px] font-medium text-[#374151]">{t.agencies.startDate}</span>
                                 <span className="font-mono text-[11px] font-semibold text-[#1F2937] tabular-nums">
                                   {agency.subscriptionStart} → {agency.subscriptionEnd}
                                 </span>
@@ -1820,24 +1820,24 @@ export function AgenciesView({ openAddOnMount, onConsumeOpenAdd }: AgenciesViewP
           ) : (
             <>
               <div className="overflow-x-auto">
-                <table className="w-full border-collapse text-start text-xs">
+                <table className="w-full border-separate border-spacing-0 text-start text-xs">
                   <thead>
-                    <tr className="ibonda-table-head">
-                      <th className="px-4 py-3 text-start font-bold whitespace-nowrap">{t.agencies.colAgency}</th>
-                      <th className="px-4 py-3 text-start font-bold whitespace-nowrap">{t.agencies.colManager}</th>
-                      <th className="px-4 py-3 text-start font-bold whitespace-nowrap">{t.agencies.colContact}</th>
-                      <th className="px-4 py-3 text-start font-bold whitespace-nowrap">{t.agencies.colPlan}</th>
-                      <th className="px-4 py-3 text-start font-bold whitespace-nowrap">{t.agencies.colPeriod}</th>
-                      <th className="px-4 py-3 text-start font-bold whitespace-nowrap">{t.agencies.colStatus}</th>
+                    <tr className="ibonda-table-head border-b-2 border-[#CBD5E1]">
+                      <th className="px-4 py-3 text-start font-bold whitespace-nowrap border-r border-[#CBD5E1]">{t.agencies.colAgency}</th>
+                      <th className="px-4 py-3 text-start font-bold whitespace-nowrap border-r border-[#CBD5E1]">{t.agencies.colManager}</th>
+                      <th className="px-4 py-3 text-start font-bold whitespace-nowrap border-r border-[#CBD5E1]">{t.agencies.colContact}</th>
+                      <th className="px-4 py-3 text-start font-bold whitespace-nowrap border-r border-[#CBD5E1]">{t.agencies.colPlan}</th>
+                      <th className="px-4 py-3 text-start font-bold whitespace-nowrap">{t.agencies.startDate}</th>
+                      <th className="px-4 py-3 text-start font-bold whitespace-nowrap border-r border-[#CBD5E1]">{t.agencies.colStatus}</th>
                       <th className="px-4 py-3 text-end font-bold whitespace-nowrap">{t.common.actions}</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#E3EAE5]">
+                  <tbody className="divide-y divide-[#CBD5E1]">
                     {paginatedAgencies.map((agency) => {
                       const plan = plans.find((p) => p.id === agency.currentPlanId);
                       const accent = getPackAccent(agency.currentPlanId);
                       return (
-                        <tr key={agency.id} className="ibonda-table-row">
+                        <tr key={agency.id} className={`ibonda-table-row border-b border-[#CBD5E1] ${accent.badgeBg}`} style={{ borderLeft: `4px solid ${agency.logoColor || "#CBD5E1"}` }}>
                           <td className="px-4 py-3.5">
                             <button
                               type="button"
@@ -1858,7 +1858,7 @@ export function AgenciesView({ openAddOnMount, onConsumeOpenAdd }: AgenciesViewP
                               </div>
                             </button>
                           </td>
-                          <td className="px-4 py-3.5 font-bold text-[#1F2937] whitespace-nowrap">
+                          <td className={`px-4 py-3.5 font-bold text-[#1F2937] whitespace-nowrap border-r border-[#CBD5E1] ${accent.badgeBg}`}>
                             {getLocalized(agency.managerName, lang)}
                           </td>
                           <td className="px-4 py-3.5">
