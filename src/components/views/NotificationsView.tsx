@@ -2,15 +2,15 @@ import React, { useMemo, useState } from 'react';
 import {
   Bell, Search, Send, Megaphone, Plus, X, CalendarClock, Archive,
   ArchiveRestore, FileText, AlertTriangle, ShieldAlert, CalendarCheck,
-  CheckCircle2, Clock3, Users, ChevronDown, ExternalLink, Info, Filter,
-  Layers3, Mail, Smartphone, Eye, BellRing
+  Users, ExternalLink, Info, Layers3, Mail, Smartphone, Eye, BellRing,
+  MessageCircle, CheckCheck, Inbox, ArrowUpRight
 } from 'lucide-react';
 import { useIbonda } from '../../store/IbondaStore';
 import { NotificationType, NotificationPriority } from '../../types/ibonda';
 import { getLocalized } from '../../utils/formatters';
 import { REFERENCE_TODAY } from '../../data/seedData';
 
-type ViewTab = 'all' | 'drafts' | 'scheduled' | 'archive';
+type ViewTab = 'outgoing' | 'incoming' | 'drafts' | 'scheduled' | 'archive';
 type BroadcastForm = {
   title: string;
   content: string;
@@ -28,10 +28,12 @@ export function NotificationsView({ openCreateOnMount, onConsumeOpenCreate }: {
   openCreateOnMount?: boolean;
   onConsumeOpenCreate?: () => void;
 }) {
-  const { agencies, notifications, lang, t, saveNotification, archiveNotification } = useIbonda();
+  const { agencies, notifications, conversationMessages, lang, t, saveNotification, archiveNotification, sendConversationMessage, markConversationRead } = useIbonda();
   const ar = lang === 'ar';
   const fr = lang === 'fr';
-  const [tab, setTab] = useState<ViewTab>('all');
+  const [tab, setTab] = useState<ViewTab>('outgoing');
+  const [selectedConversationAgencyId, setSelectedConversationAgencyId] = useState<string | null>(null);
+  const [replyDraft, setReplyDraft] = useState('');
   const [search, setSearch] = useState('');
   const [typeFilter, setTypeFilter] = useState('all');
   const [priorityFilter, setPriorityFilter] = useState('all');
@@ -46,7 +48,20 @@ export function NotificationsView({ openCreateOnMount, onConsumeOpenCreate }: {
   const labels = {
     subtitle: ar ? 'إدارة الإعلانات والتنبيهات الموجهة إلى وكالات IBONDA.' : fr ? 'Gérez les annonces et alertes destinées aux agences IBONDA.' : 'Manage announcements and alerts sent to IBONDA agencies.',
     create: ar ? 'إنشاء إشعار' : fr ? 'Créer une notification' : 'Create notification',
-    all: ar ? 'كل الإشعارات' : fr ? 'Toutes' : 'All notifications',
+    all: ar ? 'الصادرة' : fr ? 'Envoyées' : 'Outgoing',
+    incoming: ar ? 'الواردة' : fr ? 'Reçues' : 'Incoming',
+    outgoingHeading: ar ? 'الإشعارات الصادرة من IBONDA' : fr ? 'Notifications envoyées par IBONDA' : 'Notifications sent by IBONDA',
+    incomingHeading: ar ? 'رسائل الوكالات الواردة' : fr ? 'Messages reçus des agences' : 'Messages received from agencies',
+    outgoingHint: ar ? 'الإعلانات والتنبيهات التي ترسلها الإدارة إلى الوكالات.' : fr ? 'Annonces et alertes envoyées par l’administration aux agences.' : 'Announcements and alerts sent by the admin team to agencies.',
+    incomingHint: ar ? 'رسائل الوكالات وردودها الإدارية. طلبات الدعم التقني تبقى في قسم الدعم الفني.' : fr ? 'Messages administratifs des agences. Les demandes techniques restent dans le Support.' : 'Administrative messages and replies from agencies. Technical help requests stay in Support.',
+    noIncoming: ar ? 'لا توجد رسائل واردة حالياً' : fr ? 'Aucun message reçu pour le moment' : 'No incoming messages yet',
+    noIncomingHint: ar ? 'ستظهر هنا الرسائل التي ترسلها الوكالات إلى إدارة IBONDA.' : fr ? 'Les messages envoyés par les agences apparaîtront ici.' : 'Messages sent by agencies will appear here.',
+    reply: ar ? 'إرسال الرد' : fr ? 'Envoyer la réponse' : 'Send reply',
+    replyPlaceholder: ar ? 'اكتب ردك للوكالة...' : fr ? 'Écrivez votre réponse à l’agence...' : 'Write a reply to the agency...',
+    unread: ar ? 'غير مقروءة' : fr ? 'Non lus' : 'Unread',
+    agency: ar ? 'الوكالة' : fr ? 'Agence' : 'Agency',
+    you: ar ? 'أنت' : fr ? 'Vous' : 'You',
+    incomingDemoNote: ar ? 'تنبيه: هذا الصندوق حالياً تجريبي ومحفوظ محلياً في لوحة الإدارة. الرسائل الحقيقية من حسابات الوكالات والردود المشتركة تحتاج ربطاً بقاعدة بيانات Supabase ولوحة الوكالة.' : fr ? 'Info : cette boîte est actuellement une démonstration locale. Les messages réels entre agences et administration nécessitent Supabase et l’intégration du tableau de bord agence.' : 'Note: this inbox is currently a local demo. Real messages between agency accounts and admin require Supabase and agency-dashboard integration.'
     drafts: ar ? 'المسودات' : fr ? 'Brouillons' : 'Drafts',
     scheduled: ar ? 'مجدولة' : fr ? 'Programmées' : 'Scheduled',
     archive: ar ? 'الأرشيف' : fr ? 'Archives' : 'Archive',
@@ -54,7 +69,8 @@ export function NotificationsView({ openCreateOnMount, onConsumeOpenCreate }: {
     allTypes: ar ? 'جميع الأنواع' : fr ? 'Tous les types' : 'All types',
     allPriorities: ar ? 'كل مستويات الأهمية' : fr ? 'Toutes les priorités' : 'All priorities',
     total: ar ? 'إجمالي الإشعارات' : fr ? 'Total notifications' : 'Total notifications',
-    sent: ar ? 'تمت إضافتها للإرسال' : fr ? 'Enregistrées pour envoi' : 'Queued for dispatch',
+    sent: ar ? 'إشعارات صادرة' : fr ? 'Notifications envoyées' : 'Outgoing notifications',
+    unreadIncoming: ar ? 'رسائل واردة غير مقروءة' : fr ? 'Messages reçus non lus' : 'Unread incoming messages',
     scheduledCount: ar ? 'الإشعارات المجدولة' : fr ? 'Notifications programmées' : 'Scheduled',
     draftCount: ar ? 'المسودات' : fr ? 'Brouillons' : 'Drafts',
     empty: ar ? 'لا توجد إشعارات في هذا القسم' : fr ? 'Aucune notification dans cette section' : 'No notifications in this section',
@@ -131,6 +147,12 @@ export function NotificationsView({ openCreateOnMount, onConsumeOpenCreate }: {
   }).sort((a,b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()), [notifications, tab, typeFilter, priorityFilter, search, lang]);
 
   const queuedCount = notifications.filter(n => n.status === 'queued_demo' && !n.archivedAt).length;
+  const incomingMessages = conversationMessages.filter(message => message.sender === 'agency').sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+  const unreadIncomingCount = incomingMessages.filter(message => !message.read).length;
+  const conversationAgencies = agencies.map(agency => ({ agency, messages: conversationMessages.filter(message => message.agencyId === agency.id).sort((a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime()) })).filter(item => item.messages.length > 0).sort((a, b) => new Date(b.messages[b.messages.length - 1].createdAt).getTime() - new Date(a.messages[a.messages.length - 1].createdAt).getTime());
+  const activeConversation = conversationAgencies.find(item => item.agency.id === selectedConversationAgencyId) || conversationAgencies[0];
+  const activeConversationMessages = activeConversation?.messages || [];
+  const selectConversation = (agencyId: string) => { setSelectedConversationAgencyId(agencyId); markConversationRead(agencyId); };
   const scheduledCount = notifications.filter(n => n.status === 'scheduled_demo' && !n.archivedAt).length;
   const draftCount = notifications.filter(n => n.status === 'draft' && !n.archivedAt).length;
 
@@ -180,8 +202,9 @@ export function NotificationsView({ openCreateOnMount, onConsumeOpenCreate }: {
     </section>
 
     <div className="rounded-2xl border border-[#E3ECE7] bg-white/90 p-3 shadow-[0_8px_24px_rgba(20,55,39,0.04)] sm:p-4">
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-2 px-1"><div><h2 className="text-base font-extrabold text-slate-900">{tab === 'incoming' ? labels.incomingHeading : labels.outgoingHeading}</h2><p className="mt-1 text-xs leading-5 text-slate-500">{tab === 'incoming' ? labels.incomingHint : labels.outgoingHint}</p></div><span className="rounded-lg bg-slate-100 px-3 py-1.5 text-xs font-bold text-slate-700">{tab === 'incoming' ? `${incomingMessages.length} ${ar ? 'رسالة' : fr ? 'messages' : 'messages'}` : `${notifications.filter(n => !n.archivedAt).length} ${ar ? 'إشعار' : fr ? 'notifications' : 'notifications'}`}</span></div>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-1 rounded-xl bg-slate-50 p-1">{tabButton('all', labels.all)}{tabButton('drafts', labels.drafts, draftCount)}{tabButton('scheduled', labels.scheduled, scheduledCount)}{tabButton('archive', labels.archive)}</div>
+        <div className="flex flex-wrap items-center gap-1 rounded-xl bg-slate-50 p-1">{tabButton('outgoing', labels.all, queuedCount)}{tabButton('incoming', labels.incoming, unreadIncomingCount)}{tabButton('drafts', labels.drafts, draftCount)}{tabButton('scheduled', labels.scheduled, scheduledCount)}{tabButton('archive', labels.archive)}</div>
         <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row">
           <div className="relative min-w-0 sm:w-56"><Search className="absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"/><input value={search} onChange={e => setSearch(e.target.value)} placeholder={labels.search} className="h-10 w-full rounded-xl border border-slate-200 bg-white ps-9 pe-3 text-xs outline-none transition focus:border-[#76A88D] focus:ring-2 focus:ring-[#76A88D]/15"/></div>
           <select value={typeFilter} onChange={e => setTypeFilter(e.target.value)} className="h-10 rounded-xl border border-slate-200 bg-white px-3 text-xs text-slate-600 outline-none"><option value="all">{labels.allTypes}</option>{(['general','agency_specific','subscription','payment','maintenance','update','admin'] as NotificationType[]).map(type => <option key={type} value={type}>{typeLabel(type)}</option>)}</select>
@@ -190,7 +213,15 @@ export function NotificationsView({ openCreateOnMount, onConsumeOpenCreate }: {
       </div>
     </div>
 
-    <div className="space-y-3">
+    {tab === 'incoming' ? <section className="grid min-h-[430px] overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm md:grid-cols-[minmax(220px,0.85fr)_minmax(0,1.6fr)]">
+      <div className="border-b border-slate-100 md:border-b-0 md:border-e"><div className="border-b border-slate-100 bg-slate-50/80 px-4 py-3"><h3 className="text-sm font-extrabold text-slate-900">{ar ? 'قائمة الوكالات' : fr ? 'Liste des agences' : 'Agency inbox'}</h3><p className="mt-1 text-[11px] font-medium text-slate-500">{ar ? 'اختر وكالة لعرض المحادثة' : fr ? 'Choisissez une agence' : 'Select an agency to view messages'}</p></div>
+        {conversationAgencies.length === 0 ? <div className="px-4 py-12 text-center"><Inbox className="mx-auto h-8 w-8 text-slate-300"/><p className="mt-3 text-sm font-bold text-slate-700">{labels.noIncoming}</p><p className="mt-1 text-xs leading-5 text-slate-500">{labels.noIncomingHint}</p></div> : <div className="max-h-[480px] divide-y divide-slate-100 overflow-y-auto">{conversationAgencies.map(({agency,messages}) => { const last = messages[messages.length - 1]; const unread = messages.filter(message => message.sender === 'agency' && !message.read).length; return <button key={agency.id} onClick={() => selectConversation(agency.id)} className={`w-full px-4 py-3 text-start transition hover:bg-emerald-50/60 ${activeConversation?.agency.id === agency.id ? 'bg-emerald-50 ring-inset ring-2 ring-emerald-100' : 'bg-white'}`}><div className="flex items-start justify-between gap-2"><span className="truncate text-sm font-extrabold text-slate-900">{getLocalized(agency.name,lang)}</span>{unread > 0 && <span className="rounded-full bg-emerald-600 px-2 py-0.5 text-[10px] font-bold text-white">{unread}</span>}</div><p className="mt-1 truncate text-xs text-slate-600">{last.sender === 'admin' ? `${labels.you}: ` : ''}{last.content}</p><p className="mt-1 text-[10px] font-medium text-slate-400">{formatDate(last.createdAt)}</p></button>;})}</div>}
+      </div>
+      <div className="flex min-h-[430px] min-w-0 flex-col"><div className="flex items-center justify-between gap-3 border-b border-slate-100 px-4 py-3"><div className="flex min-w-0 items-center gap-3"><div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-100 text-emerald-700"><MessageCircle className="h-5 w-5"/></div><div className="min-w-0"><h3 className="truncate text-sm font-extrabold text-slate-900">{activeConversation ? getLocalized(activeConversation.agency.name,lang) : labels.incomingHeading}</h3><p className="mt-0.5 text-[11px] font-medium text-slate-500">{activeConversation ? labels.agency : labels.noIncoming}</p></div></div>{activeConversation && <span className="rounded-lg bg-emerald-50 px-2.5 py-1.5 text-[10px] font-bold text-emerald-700">{activeConversationMessages.length} {ar ? 'رسائل' : fr ? 'messages' : 'messages'}</span>}</div>
+        <div className="flex-1 space-y-3 overflow-y-auto bg-[#F7FAF8] p-4">{activeConversationMessages.length === 0 ? <div className="flex h-full min-h-48 flex-col items-center justify-center text-center"><MessageCircle className="h-8 w-8 text-slate-300"/><p className="mt-3 text-sm font-bold text-slate-700">{labels.noIncoming}</p></div> : activeConversationMessages.map(message => <div key={message.id} className={`flex ${message.sender === 'admin' ? 'justify-end' : 'justify-start'}`}><div className={`max-w-[88%] rounded-2xl px-3.5 py-2.5 shadow-sm ${message.sender === 'admin' ? 'rounded-ee-md bg-[#DDF5E5] text-slate-800' : 'rounded-es-md border border-slate-200 bg-white text-slate-800'}`}><p className="mb-1 text-[10px] font-extrabold text-slate-500">{message.sender === 'admin' ? labels.you : getLocalized(activeConversation?.agency.name || {ar:'',fr:'',en:''},lang)}</p><p className="whitespace-pre-wrap text-sm leading-6">{message.content}</p><p className="mt-1 text-end text-[10px] text-slate-400">{formatDate(message.createdAt)}</p></div></div>)}</div>
+        <form onSubmit={event => { event.preventDefault(); if (activeConversation && replyDraft.trim()) { sendConversationMessage(activeConversation.agency.id, replyDraft); setReplyDraft(''); } }} className="flex items-center gap-2 border-t border-slate-100 bg-white p-3"><input value={replyDraft} onChange={event => setReplyDraft(event.target.value)} disabled={!activeConversation} placeholder={labels.replyPlaceholder} className="h-11 min-w-0 flex-1 rounded-xl border border-slate-200 px-3 text-sm outline-none focus:border-emerald-400 disabled:bg-slate-50"/><button type="submit" disabled={!activeConversation || !replyDraft.trim()} className="inline-flex h-11 shrink-0 items-center gap-2 rounded-xl bg-[#173B30] px-4 text-xs font-bold text-white transition hover:bg-[#245642] disabled:cursor-not-allowed disabled:opacity-40"><Send className="h-4 w-4"/><span className="hidden sm:inline">{labels.reply}</span></button></form>
+      </div>
+    </section> : <div className="space-y-3">
       {visibleNotifications.length === 0 ? <div className="rounded-2xl border border-dashed border-[#C9DDD0] bg-gradient-to-br from-[#F5FAF6] to-white px-5 py-16 text-center"><div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-slate-100 text-slate-400"><Bell className="h-5 w-5"/></div><p className="mt-3 text-sm font-bold text-slate-700">{labels.empty}</p><p className="mt-1 text-xs text-slate-500">{labels.emptyHint}</p></div> : visibleNotifications.map(item => {
         const agency = agencies.find(a => a.id === item.agencyId);
         const isArchived = Boolean(item.archivedAt);
@@ -214,9 +245,9 @@ export function NotificationsView({ openCreateOnMount, onConsumeOpenCreate }: {
           <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3"><span className="inline-flex items-center gap-1.5 text-[10px] text-slate-400"><Eye className="h-3.5 w-3.5"/>{labels.noReadTracking}</span><span className="inline-flex items-center gap-1.5 text-[10px] text-slate-400"><CalendarCheck className="h-3.5 w-3.5"/>{labels.created}: {formatDate(item.createdAt)}</span></div>
         </article>;
       })}
-    </div>
+    </div>}
 
-    <div className="flex items-start gap-2 rounded-xl border border-blue-100 bg-blue-50/70 px-4 py-3 text-xs leading-5 text-blue-800"><Info className="mt-0.5 h-4 w-4 shrink-0"/><p>{labels.demoNote}</p></div>
+    <div className="flex items-start gap-2 rounded-xl border border-blue-100 bg-blue-50/70 px-4 py-3 text-xs leading-5 text-blue-800"><Info className="mt-0.5 h-4 w-4 shrink-0"/><p>{tab === 'incoming' ? labels.incomingDemoNote : labels.demoNote}</p></div>
 
     {showComposer && <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-slate-950/45 p-3 backdrop-blur-[2px] sm:p-6">
       <div className="my-auto w-full max-w-2xl overflow-hidden rounded-2xl bg-white shadow-2xl">
