@@ -10,7 +10,7 @@ import { NotificationType, NotificationPriority } from '../../types/ibonda';
 import { getLocalized } from '../../utils/formatters';
 import { REFERENCE_TODAY } from '../../data/seedData';
 
-type ViewTab = 'outgoing' | 'incoming' | 'drafts' | 'scheduled' | 'archive';
+type ViewTab = 'all' | 'incoming' | 'outgoing' | 'system' | 'drafts' | 'scheduled' | 'archive';
 type BroadcastForm = {
   title: string;
   content: string;
@@ -30,10 +30,10 @@ export function NotificationsView({ openCreateOnMount, onConsumeOpenCreate }: {
   openCreateOnMount?: boolean;
   onConsumeOpenCreate?: () => void;
 }) {
-  const { agencies, plans, notifications, conversationMessages, lang, t, saveNotification, archiveNotification, sendConversationMessage, markConversationRead } = useIbonda();
+  const { agencies, plans, payments, notifications, conversationMessages, lang, t, saveNotification, archiveNotification, sendConversationMessage, markConversationRead } = useIbonda();
   const ar = lang === 'ar';
   const fr = lang === 'fr';
-  const [tab, setTab] = useState<ViewTab>('outgoing');
+  const [tab, setTab] = useState<ViewTab>('all');
   const [selectedConversationAgencyId, setSelectedConversationAgencyId] = useState<string | null>(null);
   const [replyDraft, setReplyDraft] = useState('');
   const [search, setSearch] = useState('');
@@ -50,7 +50,12 @@ export function NotificationsView({ openCreateOnMount, onConsumeOpenCreate }: {
   const labels = {
     subtitle: ar ? 'إدارة الإعلانات والتنبيهات الموجهة إلى وكالات IBONDA.' : fr ? 'Gérez les annonces et alertes destinées aux agences IBONDA.' : 'Manage announcements and alerts sent to IBONDA agencies.',
     create: ar ? 'إنشاء إشعار' : fr ? 'Créer une notification' : 'Create notification',
-    all: ar ? 'الصادرة' : fr ? 'Envoyées' : 'Outgoing',
+    all: ar ? 'الكل' : fr ? 'Toutes' : 'All',
+    outgoing: ar ? 'الصادرة' : fr ? 'Envoyées' : 'Outgoing',
+    system: ar ? 'تنبيهات النظام' : fr ? 'Alertes système' : 'System alerts',
+    systemHeading: ar ? 'تنبيهات النظام والأداء' : fr ? 'Alertes système et paiements' : 'System & payment alerts',
+    systemHint: ar ? 'تنبيهات تلقائية مرتبطة بمواعيد الأداء والاشتراكات وحالاتها.' : fr ? 'Alertes générées à partir des échéances et statuts de paiement.' : 'Automatic alerts based on payment due dates and subscription status.',
+    allHeading: ar ? 'جميع الإشعارات والرسائل' : fr ? 'Toutes les notifications et messages' : 'All notifications and messages',
     incoming: ar ? 'الواردة' : fr ? 'Reçues' : 'Incoming',
     outgoingHeading: ar ? 'الإشعارات الصادرة من IBONDA' : fr ? 'Notifications envoyées par IBONDA' : 'Notifications sent by IBONDA',
     incomingHeading: ar ? 'رسائل الوكالات الواردة' : fr ? 'Messages reçus des agences' : 'Messages received from agencies',
@@ -148,6 +153,7 @@ export function NotificationsView({ openCreateOnMount, onConsumeOpenCreate }: {
 
   const visibleNotifications = useMemo(() => notifications.filter(item => {
     const archived = Boolean(item.archivedAt);
+    if (tab === 'system' || tab === 'incoming' || tab === 'all') return false;
     if (tab === 'archive' && !archived) return false;
     if (tab !== 'archive' && archived) return false;
     if (tab === 'drafts' && item.status !== 'draft') return false;
@@ -159,6 +165,9 @@ export function NotificationsView({ openCreateOnMount, onConsumeOpenCreate }: {
   }).sort((a,b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()), [notifications, tab, typeFilter, priorityFilter, search, lang]);
 
   const queuedCount = notifications.filter(n => n.status === 'queued_demo' && !n.archivedAt).length;
+  const now = new Date();
+  const systemEvents = payments.filter(payment => payment.status === 'pending' || payment.status === 'overdue' || (payment.status !== 'paid' && payment.dueDate && new Date(`${payment.dueDate}T23:59:59`) <= new Date(now.getTime() + 7 * 86400000))).map(payment => ({ payment, agency: agencies.find(a => a.id === payment.agencyId), daysLeft: Math.ceil((new Date(`${payment.dueDate}T23:59:59`).getTime() - now.getTime()) / 86400000) })).sort((a,b) => a.daysLeft - b.daysLeft);
+  const systemCount = systemEvents.length;
   const incomingMessages = conversationMessages.filter(message => message.sender === 'agency').sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
   const unreadIncomingCount = incomingMessages.filter(message => !message.read).length;
   const conversationAgencies = agencies.map(agency => ({ agency, messages: conversationMessages.filter(message => message.agencyId === agency.id).sort((a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime()) })).filter(item => item.messages.length > 0).sort((a, b) => new Date(b.messages[b.messages.length - 1].createdAt).getTime() - new Date(a.messages[a.messages.length - 1].createdAt).getTime());
@@ -222,10 +231,10 @@ export function NotificationsView({ openCreateOnMount, onConsumeOpenCreate }: {
     </section>
 
     <div className="rounded-2xl border border-[#E3ECE7] bg-white/90 p-3 shadow-[0_8px_24px_rgba(20,55,39,0.04)] sm:p-4">
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-2 px-1"><div><h2 className="text-base font-extrabold text-slate-900">{tab === 'incoming' ? labels.incomingHeading : labels.outgoingHeading}</h2><p className="mt-1 text-xs leading-5 text-slate-500">{tab === 'incoming' ? labels.incomingHint : labels.outgoingHint}</p></div><span className="rounded-lg bg-slate-100 px-3 py-1.5 text-xs font-bold text-slate-700">{tab === 'incoming' ? `${incomingMessages.length} ${ar ? 'رسالة' : fr ? 'messages' : 'messages'}` : `${notifications.filter(n => !n.archivedAt).length} ${ar ? 'إشعار' : fr ? 'notifications' : 'notifications'}`}</span></div>
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-2 px-1"><div><h2 className="text-base font-extrabold text-slate-900">{tab === 'incoming' ? labels.incomingHeading : tab === 'system' ? labels.systemHeading : tab === 'all' ? labels.allHeading : labels.outgoingHeading}</h2><p className="mt-1 text-xs leading-5 text-slate-500">{tab === 'incoming' ? labels.incomingHint : tab === 'system' ? labels.systemHint : tab === 'all' ? labels.subtitle : labels.outgoingHint}</p></div><span className="rounded-lg bg-slate-100 px-3 py-1.5 text-xs font-bold text-slate-700">{tab === 'incoming' ? `${incomingMessages.length} ${ar ? 'رسالة' : fr ? 'messages' : 'messages'}` : tab === 'system' ? `${systemCount} ${ar ? 'تنبيه' : fr ? 'alertes' : 'alerts'}` : `${notifications.filter(n => !n.archivedAt).length} ${ar ? 'إشعار' : fr ? 'notifications' : 'notifications'}`}</span></div>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="w-full"><p className="mb-2 px-1 text-[11px] font-extrabold text-slate-700">{labels.tabsTitle}</p><div className="flex flex-wrap items-center gap-1 rounded-xl bg-slate-50 p-1">{tabButton('outgoing', labels.all, queuedCount)}{tabButton('incoming', labels.incoming, unreadIncomingCount)}{tabButton('drafts', labels.drafts, draftCount)}{tabButton('scheduled', labels.scheduled, scheduledCount)}{tabButton('archive', labels.archive)}</div></div>
-        {tab !== 'incoming' && <div className="w-full sm:w-auto"><p className="mb-2 px-1 text-[11px] font-extrabold text-slate-700">{labels.filtersTitle}</p><div className="flex w-full flex-col gap-2 sm:flex-row">
+        <div className="w-full"><p className="mb-2 px-1 text-[11px] font-extrabold text-slate-700">{labels.tabsTitle}</p><div className="flex flex-wrap items-center gap-1 rounded-xl bg-slate-50 p-1">{tabButton('all', labels.all, notifications.filter(n => !n.archivedAt).length + incomingMessages.length + systemCount)}{tabButton('incoming', labels.incoming, unreadIncomingCount)}{tabButton('outgoing', labels.outgoing, queuedCount)}{tabButton('system', labels.system, systemCount)}{tabButton('drafts', labels.drafts, draftCount)}{tabButton('scheduled', labels.scheduled, scheduledCount)}{tabButton('archive', labels.archive)}</div></div>
+        {tab !== 'incoming' && tab !== 'system' && tab !== 'all' && <div className="w-full sm:w-auto"><p className="mb-2 px-1 text-[11px] font-extrabold text-slate-700">{labels.filtersTitle}</p><div className="flex w-full flex-col gap-2 sm:flex-row">
           <div className="relative min-w-0 sm:w-56"><Search className="absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"/><input value={search} onChange={e => setSearch(e.target.value)} placeholder={labels.search} className="h-10 w-full rounded-xl border border-slate-200 bg-white ps-9 pe-3 text-xs outline-none transition focus:border-[#76A88D] focus:ring-2 focus:ring-[#76A88D]/15"/></div>
           <select value={typeFilter} onChange={e => setTypeFilter(e.target.value)} className="h-10 rounded-xl border border-slate-200 bg-white px-3 text-xs text-slate-600 outline-none"><option value="all">{labels.allTypes}</option>{(['general','agency_specific','subscription','payment','maintenance','update','admin'] as NotificationType[]).map(type => <option key={type} value={type}>{typeLabel(type)}</option>)}</select>
           <select value={priorityFilter} onChange={e => setPriorityFilter(e.target.value)} className="h-10 rounded-xl border border-slate-200 bg-white px-3 text-xs text-slate-600 outline-none"><option value="all">{labels.allPriorities}</option><option value="normal">{labels.normal}</option><option value="important">{labels.important}</option><option value="urgent">{labels.urgent}</option></select>
@@ -233,7 +242,7 @@ export function NotificationsView({ openCreateOnMount, onConsumeOpenCreate }: {
       </div>
     </div>
 
-    {tab === 'incoming' ? <section className="grid min-h-[430px] overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm md:grid-cols-[minmax(220px,0.85fr)_minmax(0,1.6fr)]">
+    {tab === 'system' ? <div className="space-y-3">{systemEvents.length === 0 ? <div className="rounded-2xl border border-dashed border-[#C9DDD0] bg-white px-5 py-14 text-center"><Bell className="mx-auto h-8 w-8 text-slate-300"/><p className="mt-3 text-sm font-bold text-slate-700">{labels.empty}</p><p className="mt-1 text-xs text-slate-500">{labels.systemHint}</p></div> : systemEvents.map(({payment,agency,daysLeft}) => <article key={payment.id} className={`rounded-2xl border border-slate-200 border-s-4 p-4 shadow-sm ${payment.status === 'overdue' || daysLeft < 0 ? 'border-s-rose-400 bg-rose-50/50' : 'border-s-amber-400 bg-amber-50/50'}`}><div className="flex flex-wrap items-start justify-between gap-3"><div className="flex items-start gap-3"><span className={`flex h-10 w-10 items-center justify-center rounded-xl ${payment.status === 'overdue' || daysLeft < 0 ? 'bg-rose-100 text-rose-700' : 'bg-amber-100 text-amber-700'}`}><AlertTriangle className="h-5 w-5"/></span><div><div className="flex flex-wrap items-center gap-2"><h3 className="text-sm font-extrabold text-slate-900">{payment.status === 'overdue' || daysLeft < 0 ? (ar ? 'أداء متأخر' : fr ? 'Paiement en retard' : 'Overdue payment') : (ar ? 'موعد أداء قريب' : fr ? 'Échéance proche' : 'Payment due soon')}</h3><span className={`rounded-full px-2 py-1 text-[10px] font-bold ${payment.status === 'overdue' || daysLeft < 0 ? 'bg-rose-100 text-rose-700' : 'bg-amber-100 text-amber-800'}`}>{payment.status === 'overdue' || daysLeft < 0 ? (ar ? 'متأخر' : fr ? 'En retard' : 'Overdue') : (ar ? 'قريب' : fr ? 'Bientôt' : 'Upcoming')}</span></div><p className="mt-1 text-xs text-slate-600">{agency ? getLocalized(agency.name,lang) : '—'} · {payment.transactionRef}</p><p className="mt-1 text-xs text-slate-500">{ar ? 'تاريخ الاستحقاق:' : fr ? 'Échéance :' : 'Due date:'} {formatDate(payment.dueDate)}</p></div></div><div className="text-end"><p className="text-lg font-extrabold tabular-nums text-slate-900">{payment.amount.toLocaleString(ar ? 'ar-MA' : 'fr-FR')} {lang === 'ar' || lang === 'fr' ? 'د.م.' : 'MAD'}</p><p className="text-[10px] font-semibold text-slate-500">{daysLeft < 0 ? `${Math.abs(daysLeft)} ${ar ? 'يوم تأخير' : fr ? 'jours de retard' : 'days overdue'}` : `${daysLeft} ${ar ? 'أيام متبقية' : fr ? 'jours restants' : 'days left'}`}</p></div></div></article>)}</div> : tab === 'incoming' ? <section className="grid min-h-[430px] overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm md:grid-cols-[minmax(220px,0.85fr)_minmax(0,1.6fr)]">
       <div className="border-b border-slate-100 md:border-b-0 md:border-e"><div className="border-b border-slate-100 bg-slate-50/80 px-4 py-3"><h3 className="text-sm font-extrabold text-slate-900">{ar ? 'قائمة الوكالات' : fr ? 'Liste des agences' : 'Agency inbox'}</h3><p className="mt-1 text-[11px] font-medium text-slate-500">{ar ? 'اختر وكالة لعرض المحادثة' : fr ? 'Choisissez une agence' : 'Select an agency to view messages'}</p></div>
         {conversationAgencies.length === 0 ? <div className="px-4 py-12 text-center"><Inbox className="mx-auto h-8 w-8 text-slate-300"/><p className="mt-3 text-sm font-bold text-slate-700">{labels.noIncoming}</p><p className="mt-1 text-xs leading-5 text-slate-500">{labels.noIncomingHint}</p></div> : <div className="max-h-[480px] divide-y divide-slate-100 overflow-y-auto">{conversationAgencies.map(({agency,messages}) => { const last = messages[messages.length - 1]; const unread = messages.filter(message => message.sender === 'agency' && !message.read).length; return <button key={agency.id} onClick={() => selectConversation(agency.id)} className={`w-full px-4 py-3 text-start transition hover:bg-emerald-50/60 ${activeConversation?.agency.id === agency.id ? 'bg-emerald-50 ring-inset ring-2 ring-emerald-100' : 'bg-white'}`}><div className="flex items-start justify-between gap-2"><span className="truncate text-sm font-extrabold text-slate-900">{getLocalized(agency.name,lang)}</span>{unread > 0 && <span className="rounded-full bg-emerald-600 px-2 py-0.5 text-[10px] font-bold text-white">{unread}</span>}</div><p className="mt-1 truncate text-xs text-slate-600">{last.sender === 'admin' ? `${labels.you}: ` : ''}{last.content}</p><p className="mt-1 text-[10px] font-medium text-slate-400">{formatDate(last.createdAt)}</p></button>;})}</div>}
       </div>
