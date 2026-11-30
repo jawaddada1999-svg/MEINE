@@ -236,6 +236,12 @@ export interface SupportTicket {
   createdAt: string;
   updatedAt: string;
   assignee?: string;
+  dashboardSection?: string;
+  problemCategory?: string;
+  stepsToReproduce?: string;
+  expectedBehavior?: string;
+  actualBehavior?: string;
+  resolutionNotes?: string;
 }
 
 export interface NotificationItem {
