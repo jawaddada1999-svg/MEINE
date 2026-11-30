@@ -22,13 +22,15 @@ type BroadcastForm = {
   actionLabel: string;
   actionUrl: string;
   expiresAt: string;
+  targetPlanId: string;
+  reminderDaysBefore: number;
 };
 
 export function NotificationsView({ openCreateOnMount, onConsumeOpenCreate }: {
   openCreateOnMount?: boolean;
   onConsumeOpenCreate?: () => void;
 }) {
-  const { agencies, notifications, conversationMessages, lang, t, saveNotification, archiveNotification, sendConversationMessage, markConversationRead } = useIbonda();
+  const { agencies, plans, notifications, conversationMessages, lang, t, saveNotification, archiveNotification, sendConversationMessage, markConversationRead } = useIbonda();
   const ar = lang === 'ar';
   const fr = lang === 'fr';
   const [tab, setTab] = useState<ViewTab>('outgoing');
@@ -38,11 +40,11 @@ export function NotificationsView({ openCreateOnMount, onConsumeOpenCreate }: {
   const [typeFilter, setTypeFilter] = useState('all');
   const [priorityFilter, setPriorityFilter] = useState('all');
   const [showComposer, setShowComposer] = useState(Boolean(openCreateOnMount));
-  const [scheduleMode, setScheduleMode] = useState(false);
+  const [scheduleMode, setScheduleMode] = useState<'fixed' | 'subscription_due'>('fixed');
   const [form, setForm] = useState<BroadcastForm>({
     title: '', content: '', type: 'general', recipientScope: 'all',
     agencyId: agencies[0]?.id || '', priority: 'normal',
-    scheduledDate: '', actionLabel: '', actionUrl: '', expiresAt: ''
+    scheduledDate: '', actionLabel: '', actionUrl: '', expiresAt: '', targetPlanId: agencies[0]?.currentPlanId || plans[0]?.id || '', reminderDaysBefore: 3
   });
 
   const labels = {
@@ -86,7 +88,17 @@ export function NotificationsView({ openCreateOnMount, onConsumeOpenCreate }: {
     normal: ar ? 'عادي' : fr ? 'Normale' : 'Normal',
     important: ar ? 'مهم' : fr ? 'Important' : 'Important',
     urgent: ar ? 'عاجل' : fr ? 'Urgent' : 'Urgent',
-    schedule: ar ? 'تاريخ ووقت الإرسال' : fr ? 'Date et heure d’envoi' : 'Schedule date & time',
+    schedule: ar ? 'موعد الإرسال' : fr ? 'Date et heure d’envoi' : 'Send schedule',
+    scheduleFixed: ar ? 'تاريخ محدد' : fr ? 'Date précise' : 'Specific date',
+    scheduleDue: ar ? 'حسب موعد انتهاء الاشتراك' : fr ? 'Selon la date de fin d’abonnement' : 'Based on subscription end date',
+    plan: ar ? 'الباقة المرتبطة' : fr ? 'Forfait concerné' : 'Subscription plan',
+    daysBefore: ar ? 'الإرسال قبل موعد الأداء' : fr ? 'Envoyer avant l’échéance' : 'Send before due date',
+    days: ar ? 'أيام' : fr ? 'jours' : 'days',
+    dueDate: ar ? 'تاريخ انتهاء الاشتراك' : fr ? 'Fin de l’abonnement' : 'Subscription end date',
+    calculatedSend: ar ? 'موعد الإرسال المحسوب' : fr ? 'Date d’envoi calculée' : 'Calculated send date',
+    scheduleRule: ar ? 'سيتم ربط الإشعار بالوكالة والباقة وتاريخ انتهاء الاشتراك.' : fr ? 'La notification sera liée à l’agence, au forfait et à la date de fin.' : 'This reminder is linked to the agency, plan and subscription end date.',
+    filtersTitle: ar ? 'البحث والتصفية' : fr ? 'Recherche et filtres' : 'Search & filters',
+    tabsTitle: ar ? 'أقسام مركز الإشعارات' : fr ? 'Sections du centre' : 'Notification sections',
     actionLabel: ar ? 'نص زر الإجراء (اختياري)' : fr ? 'Libellé du bouton (facultatif)' : 'Action button label (optional)',
     actionUrl: ar ? 'رابط الإجراء (اختياري)' : fr ? 'Lien de l’action (facultatif)' : 'Action URL (optional)',
     expires: ar ? 'تاريخ انتهاء ظهور الإشعار (اختياري)' : fr ? 'Date d’expiration (facultatif)' : 'Expiry date (optional)',
@@ -157,21 +169,28 @@ export function NotificationsView({ openCreateOnMount, onConsumeOpenCreate }: {
   const draftCount = notifications.filter(n => n.status === 'draft' && !n.archivedAt).length;
 
   const resetForm = () => {
-    setForm({ title: '', content: '', type: 'general', recipientScope: 'all', agencyId: agencies[0]?.id || '', priority: 'normal', scheduledDate: '', actionLabel: '', actionUrl: '', expiresAt: '' });
-    setScheduleMode(false);
+    setForm({ title: '', content: '', type: 'general', recipientScope: 'all', agencyId: agencies[0]?.id || '', priority: 'normal', scheduledDate: '', actionLabel: '', actionUrl: '', expiresAt: '', targetPlanId: agencies[0]?.currentPlanId || plans[0]?.id || '', reminderDaysBefore: 3 });
+    setScheduleMode('fixed');
   };
   const closeComposer = () => { setShowComposer(false); resetForm(); };
   const save = (mode: 'draft' | 'queue' | 'schedule') => {
     if (!form.title.trim() || !form.content.trim()) return;
     if (form.recipientScope === 'specific' && !form.agencyId) return;
-    if (mode === 'schedule' && !form.scheduledDate) return;
-    const sendAt = mode === 'schedule' ? new Date(form.scheduledDate).toISOString() : mode === 'queue' ? new Date().toISOString() : form.scheduledDate ? new Date(form.scheduledDate).toISOString() : REFERENCE_TODAY;
+    const selectedAgency = agencies.find(agency => agency.id === form.agencyId);
+    if (mode === 'schedule' && scheduleMode === 'subscription_due' && (!selectedAgency || !form.targetPlanId)) return;
+    if (mode === 'schedule' && scheduleMode === 'fixed' && !form.scheduledDate) return;
+    const calculatedDueDate = selectedAgency?.subscriptionEnd ? new Date(`${selectedAgency.subscriptionEnd}T12:00:00`) : null;
+    if (calculatedDueDate && scheduleMode === 'subscription_due') calculatedDueDate.setDate(calculatedDueDate.getDate() - form.reminderDaysBefore);
+    const sendAt = mode === 'schedule' ? (scheduleMode === 'subscription_due' && calculatedDueDate ? calculatedDueDate.toISOString() : new Date(form.scheduledDate).toISOString()) : mode === 'queue' ? new Date().toISOString() : form.scheduledDate ? new Date(form.scheduledDate).toISOString() : REFERENCE_TODAY;
     saveNotification({
       title: form.title.trim(), content: form.content.trim(), type: form.type,
       recipientScope: form.recipientScope, agencyId: form.recipientScope === 'specific' ? form.agencyId : undefined,
       scheduledDate: sendAt, priority: form.priority, channel: 'in_app',
       actionLabel: form.actionLabel.trim() || undefined, actionUrl: form.actionUrl.trim() || undefined,
-      expiresAt: form.expiresAt ? new Date(form.expiresAt).toISOString() : undefined
+      expiresAt: form.expiresAt ? new Date(form.expiresAt).toISOString() : undefined,
+      scheduleTrigger: mode === 'schedule' ? (scheduleMode === 'subscription_due' ? 'subscription_due' : 'fixed_date') : undefined,
+      targetPlanId: mode === 'schedule' && scheduleMode === 'subscription_due' ? form.targetPlanId : undefined,
+      reminderDaysBefore: mode === 'schedule' && scheduleMode === 'subscription_due' ? form.reminderDaysBefore : undefined
     }, mode === 'queue', mode === 'schedule');
     closeComposer();
   };
@@ -205,7 +224,7 @@ export function NotificationsView({ openCreateOnMount, onConsumeOpenCreate }: {
     <div className="rounded-2xl border border-[#E3ECE7] bg-white/90 p-3 shadow-[0_8px_24px_rgba(20,55,39,0.04)] sm:p-4">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2 px-1"><div><h2 className="text-base font-extrabold text-slate-900">{tab === 'incoming' ? labels.incomingHeading : labels.outgoingHeading}</h2><p className="mt-1 text-xs leading-5 text-slate-500">{tab === 'incoming' ? labels.incomingHint : labels.outgoingHint}</p></div><span className="rounded-lg bg-slate-100 px-3 py-1.5 text-xs font-bold text-slate-700">{tab === 'incoming' ? `${incomingMessages.length} ${ar ? 'رسالة' : fr ? 'messages' : 'messages'}` : `${notifications.filter(n => !n.archivedAt).length} ${ar ? 'إشعار' : fr ? 'notifications' : 'notifications'}`}</span></div>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-1 rounded-xl bg-slate-50 p-1">{tabButton('outgoing', labels.all, queuedCount)}{tabButton('incoming', labels.incoming, unreadIncomingCount)}{tabButton('drafts', labels.drafts, draftCount)}{tabButton('scheduled', labels.scheduled, scheduledCount)}{tabButton('archive', labels.archive)}</div>
+        <div className="w-full"><p className="mb-2 px-1 text-[11px] font-extrabold text-slate-700">{labels.tabsTitle}</p><div className="flex flex-wrap items-center gap-1 rounded-xl bg-slate-50 p-1">{tabButton('outgoing', labels.all, queuedCount)}{tabButton('incoming', labels.incoming, unreadIncomingCount)}{tabButton('drafts', labels.drafts, draftCount)}{tabButton('scheduled', labels.scheduled, scheduledCount)}{tabButton('archive', labels.archive)}</div></div>
         {tab !== 'incoming' && <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row">
           <div className="relative min-w-0 sm:w-56"><Search className="absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"/><input value={search} onChange={e => setSearch(e.target.value)} placeholder={labels.search} className="h-10 w-full rounded-xl border border-slate-200 bg-white ps-9 pe-3 text-xs outline-none transition focus:border-[#76A88D] focus:ring-2 focus:ring-[#76A88D]/15"/></div>
           <select value={typeFilter} onChange={e => setTypeFilter(e.target.value)} className="h-10 rounded-xl border border-slate-200 bg-white px-3 text-xs text-slate-600 outline-none"><option value="all">{labels.allTypes}</option>{(['general','agency_specific','subscription','payment','maintenance','update','admin'] as NotificationType[]).map(type => <option key={type} value={type}>{typeLabel(type)}</option>)}</select>
@@ -264,7 +283,9 @@ export function NotificationsView({ openCreateOnMount, onConsumeOpenCreate }: {
           {form.recipientScope === 'specific' && <div><label className="mb-1.5 block text-xs font-bold text-slate-700">{labels.oneAgency}</label><select value={form.agencyId} onChange={e => setForm({...form,agencyId:e.target.value})} className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm outline-none">{agencies.map(agency => <option key={agency.id} value={agency.id}>{getLocalized(agency.name,lang)}</option>)}</select></div>}
           <div><label className="mb-1.5 block text-xs font-bold text-slate-700">{labels.channel}</label><div className="flex flex-wrap gap-2"><span className="inline-flex h-9 items-center gap-2 rounded-lg border border-[#B8D7C3] bg-[#F0F7F2] px-3 text-xs font-bold text-[#286347]"><Bell className="h-3.5 w-3.5"/>{labels.inApp}</span><span className="inline-flex h-9 items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 text-xs font-medium text-slate-400"><Mail className="h-3.5 w-3.5"/>{labels.emailSoon}</span><span className="inline-flex h-9 items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 text-xs font-medium text-slate-400"><Smartphone className="h-3.5 w-3.5"/>{labels.pushSoon}</span></div></div>
           <div className="rounded-xl border border-slate-200 p-4"><div className="mb-3 flex items-center justify-between gap-3"><p className="text-xs font-bold text-slate-800">{labels.action}</p><button type="button" onClick={() => setForm({...form,actionLabel:'',actionUrl:''})} className="text-[10px] font-semibold text-slate-400 hover:text-slate-700">{ar ? 'مسح' : fr ? 'Effacer' : 'Clear'}</button></div><div className="grid gap-3 sm:grid-cols-2"><input value={form.actionLabel} onChange={e => setForm({...form,actionLabel:e.target.value})} placeholder={labels.actionLabel} className="h-10 rounded-lg border border-slate-200 px-3 text-xs outline-none focus:border-[#76A88D]"/><input value={form.actionUrl} onChange={e => setForm({...form,actionUrl:e.target.value})} placeholder={labels.actionUrl} className="h-10 rounded-lg border border-slate-200 px-3 text-xs outline-none focus:border-[#76A88D]"/></div></div>
-          <div className="grid gap-3 sm:grid-cols-2"><div><label className="mb-1.5 block text-xs font-bold text-slate-700">{labels.schedule}</label><input type="datetime-local" value={form.scheduledDate} onChange={e => setForm({...form,scheduledDate:e.target.value})} className="h-11 w-full rounded-xl border border-slate-200 px-3 text-xs outline-none focus:border-[#76A88D]"/></div><div><label className="mb-1.5 block text-xs font-bold text-slate-700">{labels.expires}</label><input type="datetime-local" value={form.expiresAt} onChange={e => setForm({...form,expiresAt:e.target.value})} className="h-11 w-full rounded-xl border border-slate-200 px-3 text-xs outline-none focus:border-[#76A88D]"/></div></div>
+          <section className="rounded-2xl border border-[#DCEBE2] bg-gradient-to-br from-[#F1F8F3] to-white p-4"><div className="mb-3 flex items-center gap-2"><CalendarClock className="h-4 w-4 text-[#26734F]"/><div><h3 className="text-sm font-extrabold text-slate-900">{labels.schedule}</h3><p className="mt-0.5 text-[11px] text-slate-500">{ar ? 'اختر كيفاش وفاش بغيتي الإشعار يتبرمج.' : fr ? 'Choisissez comment programmer cette notification.' : 'Choose when and how this notification should be scheduled.'}</p></div></div><div className="grid gap-2 sm:grid-cols-2"><button type="button" onClick={() => setScheduleMode('fixed')} className={`rounded-xl border px-3 py-3 text-start text-xs font-bold transition ${scheduleMode === 'fixed' ? 'border-[#4D9270] bg-white text-[#245C42] shadow-sm' : 'border-slate-200 bg-white/70 text-slate-600'}`}>{labels.scheduleFixed}<span className="mt-1 block text-[10px] font-medium opacity-70">{ar ? 'إرسال مرة واحدة في وقت تختاره' : fr ? 'Envoi unique à la date choisie' : 'One-time delivery at a chosen time'}</span></button><button type="button" onClick={() => { setScheduleMode('subscription_due'); setForm(prev => ({...prev,recipientScope:'specific',type:'subscription'})); }} className={`rounded-xl border px-3 py-3 text-start text-xs font-bold transition ${scheduleMode === 'subscription_due' ? 'border-[#4D9270] bg-white text-[#245C42] shadow-sm' : 'border-slate-200 bg-white/70 text-slate-600'}`}>{labels.scheduleDue}<span className="mt-1 block text-[10px] font-medium opacity-70">{labels.scheduleRule}</span></button></div>
+            {scheduleMode === 'subscription_due' ? <div className="mt-4 space-y-3"><div className="grid gap-3 sm:grid-cols-2"><div><label className="mb-1.5 block text-xs font-bold text-slate-700">{labels.oneAgency} *</label><select value={form.agencyId} onChange={e => { const agency = agencies.find(a => a.id === e.target.value); setForm({...form,agencyId:e.target.value,targetPlanId:agency?.currentPlanId || form.targetPlanId}); }} className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm outline-none">{agencies.map(agency => <option key={agency.id} value={agency.id}>{getLocalized(agency.name,lang)}</option>)}</select></div><div><label className="mb-1.5 block text-xs font-bold text-slate-700">{labels.plan} *</label><select value={form.targetPlanId} onChange={e => setForm({...form,targetPlanId:e.target.value})} className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm outline-none">{plans.map(plan => <option key={plan.id} value={plan.id}>{getLocalized(plan.name,lang)}</option>)}</select></div></div><div className="grid gap-3 sm:grid-cols-2"><div><label className="mb-1.5 block text-xs font-bold text-slate-700">{labels.daysBefore}</label><select value={form.reminderDaysBefore} onChange={e => setForm({...form,reminderDaysBefore:Number(e.target.value)})} className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm outline-none">{[0,1,3,5,7,14].map(days => <option key={days} value={days}>{days} {labels.days}</option>)}</select></div><div className="rounded-xl border border-[#DCEBE2] bg-white px-3 py-2"><p className="text-[10px] font-bold text-slate-500">{labels.dueDate}</p><p className="mt-1 text-sm font-extrabold text-slate-900">{formatDate(agencies.find(a => a.id === form.agencyId)?.subscriptionEnd)}</p><p className="mt-2 text-[10px] font-bold text-[#28734E]">{labels.calculatedSend}: {(() => { const a = agencies.find(x => x.id === form.agencyId); if (!a?.subscriptionEnd) return '—'; const d = new Date(`${a.subscriptionEnd}T12:00:00`); d.setDate(d.getDate()-form.reminderDaysBefore); return formatDate(d.toISOString()); })()}</p></div></div></div> : <div className="mt-4 grid gap-3 sm:grid-cols-2"><div><label className="mb-1.5 block text-xs font-bold text-slate-700">{labels.schedule}</label><input type="datetime-local" value={form.scheduledDate} onChange={e => setForm({...form,scheduledDate:e.target.value})} className="h-11 w-full rounded-xl border border-slate-200 px-3 text-xs outline-none focus:border-[#76A88D]"/></div><div><label className="mb-1.5 block text-xs font-bold text-slate-700">{labels.expires}</label><input type="datetime-local" value={form.expiresAt} onChange={e => setForm({...form,expiresAt:e.target.value})} className="h-11 w-full rounded-xl border border-slate-200 px-3 text-xs outline-none focus:border-[#76A88D]"/></div></div>}
+          </section>
           <p className="text-[10px] leading-5 text-slate-400">{labels.demoNote}</p>
         </div>
         <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 bg-slate-50/80 px-5 py-4 sm:px-6"><button onClick={closeComposer} className="rounded-xl px-4 py-2.5 text-xs font-bold text-slate-500 hover:bg-slate-100">{labels.cancel}</button><div className="flex flex-wrap justify-end gap-2"><button onClick={() => save('draft')} disabled={!form.title.trim() || !form.content.trim()} className="rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs font-bold text-slate-700 hover:bg-slate-50 disabled:opacity-40">{labels.saveDraft}</button><button onClick={() => save('schedule')} disabled={!form.title.trim() || !form.content.trim() || !form.scheduledDate} className="inline-flex items-center gap-1.5 rounded-xl border border-[#B9D4C3] bg-[#EFF7F1] px-3.5 py-2.5 text-xs font-bold text-[#245E43] hover:bg-[#E5F1E8] disabled:opacity-40"><CalendarClock className="h-3.5 w-3.5"/>{labels.scheduleSend}</button><button onClick={() => save('queue')} disabled={!form.title.trim() || !form.content.trim()} className="inline-flex items-center gap-1.5 rounded-xl bg-[#173B30] px-3.5 py-2.5 text-xs font-bold text-white hover:bg-[#245642] disabled:opacity-40"><Send className="h-3.5 w-3.5"/>{labels.sendNow}</button></div></div>
