@@ -186,7 +186,7 @@ export function GroupedComparisonChart({
       </div>
       <div className="relative flex h-52 items-end gap-1 rounded-2xl border border-[#E8EFEB] bg-gradient-to-b from-[#F7FAF8] to-white px-2 pt-5 pb-2 sm:gap-2">
         <div className="pointer-events-none absolute inset-x-2 top-5 bottom-8 flex flex-col justify-between">
-          {[100, 75, 50, 25, 0].map((v) => <div key={v} className="border-t border-dashed border-[#E2EAE5]" />)}
+          {[100, 75, 50, 25, 0].map((v) => <div key={v} className="border-t border-dashed border-[#E2EAE5]]" />)}
         </div>
         {data.map((d) => {
           const first = (d.value / maxVal) * 100;
