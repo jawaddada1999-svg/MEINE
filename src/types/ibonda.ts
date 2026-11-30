@@ -272,6 +272,9 @@ export interface NotificationItem {
   actionUrl?: string;
   expiresAt?: string;
   archivedAt?: string;
+  scheduleTrigger?: 'fixed_date' | 'subscription_due';
+  targetPlanId?: string;
+  reminderDaysBefore?: number;
 }
 
 export interface ActivityLogItem {
