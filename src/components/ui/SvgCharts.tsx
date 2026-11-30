@@ -169,31 +169,40 @@ export function GroupedComparisonChart({
   const totalPrimary = data.reduce((sum, d) => sum + d.value, 0);
   const totalSecondary = data.reduce((sum, d) => sum + (d.secondaryValue || 0), 0);
   return (
-    <div className="flex flex-col gap-3" dir="ltr">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap gap-4 text-xs font-extrabold text-[#34483F]">
-          <span className="inline-flex items-center gap-2"><span className="h-2.5 w-2.5 rounded-sm" style={{backgroundColor:primaryColor}}/>{primaryLabel}</span>
-          <span className="inline-flex items-center gap-2"><span className="h-2.5 w-2.5 rounded-sm" style={{backgroundColor:secondaryColor}}/>{secondaryLabel}</span>
+    <div className="flex flex-col gap-4" dir="ltr">
+      <div className="grid grid-cols-2 gap-3">
+        <div className="rounded-xl px-3 py-2.5" style={{ backgroundColor: primaryColor + '12' }}>
+          <div className="mb-1 flex items-center gap-2 text-[10px] font-bold text-[#607168]">
+            <span className="h-2 w-2 rounded-full" style={{ backgroundColor: primaryColor }} />{primaryLabel}
+          </div>
+          <div className="text-xl font-black tabular-nums" style={{ color: primaryColor }}>{totalPrimary.toLocaleString()}</div>
         </div>
-        <div className="flex gap-3 text-[10px] font-bold tabular-nums">
-          <span style={{color:primaryColor}}>{totalPrimary}</span>
-          <span style={{color:secondaryColor}}>{totalSecondary}</span>
+        <div className="rounded-xl px-3 py-2.5" style={{ backgroundColor: secondaryColor + '12' }}>
+          <div className="mb-1 flex items-center gap-2 text-[10px] font-bold text-[#607168]">
+            <span className="h-2 w-2 rounded-full" style={{ backgroundColor: secondaryColor }} />{secondaryLabel}
+          </div>
+          <div className="text-xl font-black tabular-nums" style={{ color: secondaryColor }}>{totalSecondary.toLocaleString()}</div>
         </div>
       </div>
-      <div className="relative flex h-48 items-end gap-1 sm:gap-2 rounded-xl bg-[#F8FAF9] px-2 pt-4 pb-1">
-        <div className="pointer-events-none absolute inset-x-2 top-4 bottom-7 flex flex-col justify-between">
-          {[100,66,33,0].map(v=><div key={v} className="border-t border-dashed border-[#DFE8E3]"/>)}
+      <div className="relative flex h-52 items-end gap-1 rounded-2xl border border-[#E8EFEB] bg-gradient-to-b from-[#F7FAF8] to-white px-2 pt-5 pb-2 sm:gap-2">
+        <div className="pointer-events-none absolute inset-x-2 top-5 bottom-8 flex flex-col justify-between">
+          {[100, 75, 50, 25, 0].map((v) => <div key={v} className="border-t border-dashed border-[#E2EAE5]" />)}
         </div>
         {data.map((d) => {
-          const h1 = Math.max(2, (d.value / maxVal) * 100);
-          const h2 = Math.max(2, ((d.secondaryValue || 0) / maxVal) * 100);
+          const first = (d.value / maxVal) * 100;
+          const second = ((d.secondaryValue || 0) / maxVal) * 100;
           return (
             <div key={d.label} className="relative z-[1] flex h-full min-w-0 flex-1 flex-col items-center justify-end">
-              <div className="flex h-full w-full items-end justify-center gap-[2px] sm:gap-1">
-                <div className="w-full max-w-[16px] rounded-t-[4px]" style={{height:`${h1}%`,backgroundColor:primaryColor}} title={`${primaryLabel}: ${d.value}`}/>
-                <div className="w-full max-w-[16px] rounded-t-[4px]" style={{height:`${h2}%`,backgroundColor:secondaryColor}} title={`${secondaryLabel}: ${d.secondaryValue||0}`}/>
+              <div className="mb-1 flex h-4 w-full items-center justify-center gap-1 overflow-visible">
+                <span className="text-[8px] font-extrabold tabular-nums sm:text-[10px]" style={{ color: primaryColor }}>{d.value}</span>
+                <span className="text-[8px] text-[#A0ACA5]">/</span>
+                <span className="text-[8px] font-extrabold tabular-nums sm:text-[10px]" style={{ color: secondaryColor }}>{d.secondaryValue || 0}</span>
               </div>
-              <span className="mt-2 text-[9px] sm:text-[10px] font-extrabold text-[#4D6256] whitespace-nowrap">{d.label}</span>
+              <div className="flex h-[76%] w-full items-end justify-center gap-1">
+                <div className="w-full max-w-[20px] rounded-t-md transition-all duration-300" style={{ height: `${Math.max(d.value > 0 ? 3 : 0, first)}%`, background: `linear-gradient(180deg,${primaryColor}B8,${primaryColor})`, boxShadow: `0 3px 8px ${primaryColor}20` }} title={`${primaryLabel}: ${d.value}`} />
+                <div className="w-full max-w-[20px] rounded-t-md transition-all duration-300" style={{ height: `${Math.max((d.secondaryValue || 0) > 0 ? 3 : 0, second)}%`, background: `linear-gradient(180deg,${secondaryColor}B8,${secondaryColor})`, boxShadow: `0 3px 8px ${secondaryColor}20` }} title={`${secondaryLabel}: ${d.secondaryValue || 0}`} />
+              </div>
+              <span className="mt-2 whitespace-nowrap text-[9px] font-extrabold text-[#53675C] sm:text-[10px]">{d.label}</span>
             </div>
           );
         })}
