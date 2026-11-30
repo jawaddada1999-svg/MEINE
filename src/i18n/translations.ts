@@ -412,6 +412,8 @@ export interface TranslationDictionary {
     openTickets: string;
     urgentTickets: string;
     resolvedTickets: string;
+    assignedTo: string;
+    assigneePlaceholder: string;
     ticketDetails: string;
     description: string;
     attachments: string;
@@ -1029,6 +1031,8 @@ export const translations: Record<Language, TranslationDictionary> = {
       openTickets: 'الطلبات المفتوحة',
       urgentTickets: 'الطلبات العاجلة',
       resolvedTickets: 'الطلبات المحلولة',
+      assignedTo: 'المسؤول عن الطلب',
+      assigneePlaceholder: 'اكتب اسم المسؤول من فريق IBONDA',
       ticketDetails: 'تفاصيل الطلب',
       description: 'وصف المشكلة',
       attachments: 'المرفقات',
@@ -1646,6 +1650,8 @@ export const translations: Record<Language, TranslationDictionary> = {
       openTickets: 'Tickets ouverts',
       urgentTickets: 'Tickets urgents',
       resolvedTickets: 'Tickets résolus',
+      assignedTo: 'Responsable du ticket',
+      assigneePlaceholder: 'Nom du responsable IBONDA',
       ticketDetails: 'Détails du ticket',
       description: 'Description',
       attachments: 'Pièces jointes',
@@ -2263,6 +2269,8 @@ export const translations: Record<Language, TranslationDictionary> = {
       openTickets: 'Open Tickets',
       urgentTickets: 'Urgent Tickets',
       resolvedTickets: 'Resolved Tickets',
+      assignedTo: 'Assigned to',
+      assigneePlaceholder: 'Enter an IBONDA team member name',
       ticketDetails: 'Ticket Details',
       description: 'Issue Description',
       attachments: 'Attachments',
