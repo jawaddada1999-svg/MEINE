@@ -252,6 +252,9 @@ export function SupportView() {
                           <p className="text-[11px] font-medium text-[#374151]">
                             {t.ticketType[tkt.type]} · {tkt.createdAt}
                           </p>
+                          <p className="text-[10px] font-semibold text-[#64748B]">
+                            {t.support.lastUpdated}: {tkt.updatedAt}
+                          </p>
                         </td>
                         <td className="px-4 py-3.5">
                           <StatusLabel tone={priorityTone(tkt.priority)} label={t.ticketPriority[tkt.priority]} />
@@ -294,6 +297,9 @@ export function SupportView() {
                   <h2 className="mt-1.5 text-sm font-extrabold text-[#1F2937]">{getLocalized(selectedTicket.subject, lang)}</h2>
                   <p className="mt-0.5 text-[11px] font-bold text-[#12352B]">
                     {selectedAgency ? getLocalized(selectedAgency.name, lang) : '—'} · {t.ticketType[selectedTicket.type]} · {selectedTicket.createdAt}
+                  </p>
+                  <p className="mt-1 text-[11px] font-semibold text-[#374151]">
+                    {t.support.lastUpdated}: {selectedTicket.updatedAt}
                   </p>
                 </div>
               </div>
