@@ -239,7 +239,7 @@ export function ExpiredSubscriptionsChart({
       </div>
       <div className="relative flex h-56 items-end gap-1 rounded-2xl border border-[#E7EFEB] bg-gradient-to-b from-[#F7FAF9] to-white px-1.5 pt-6 pb-2 sm:gap-2 sm:px-2">
         <div className="pointer-events-none absolute inset-x-2 top-6 bottom-8 flex flex-col justify-between">
-          {[100,75,50,25,0].map(t=><div key={t} className="border-t border-dashed border-[#DFE9E4"/>)}
+          {[100,75,50,25,0].map(t=><div key={t} className="border-t border-dashed border-[#DFE9E4]"/>)}
         </div>
         {data.map((d) => {
           const a=(d.value/maxVal)*100;
