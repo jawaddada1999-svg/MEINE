@@ -408,6 +408,10 @@ export interface TranslationDictionary {
     colDate: string;
     colPriority: string;
     colStatus: string;
+    totalTickets: string;
+    openTickets: string;
+    urgentTickets: string;
+    resolvedTickets: string;
     ticketDetails: string;
     description: string;
     attachments: string;
@@ -1021,6 +1025,10 @@ export const translations: Record<Language, TranslationDictionary> = {
       colDate: 'تاريخ الإرسال',
       colPriority: 'الأولوية',
       colStatus: 'الحالة',
+      totalTickets: 'إجمالي الطلبات',
+      openTickets: 'الطلبات المفتوحة',
+      urgentTickets: 'الطلبات العاجلة',
+      resolvedTickets: 'الطلبات المحلولة',
       ticketDetails: 'تفاصيل الطلب',
       description: 'وصف المشكلة',
       attachments: 'المرفقات',
@@ -1634,6 +1642,10 @@ export const translations: Record<Language, TranslationDictionary> = {
       colDate: 'Créé le',
       colPriority: 'Priorité',
       colStatus: 'Statut',
+      totalTickets: 'Total des tickets',
+      openTickets: 'Tickets ouverts',
+      urgentTickets: 'Tickets urgents',
+      resolvedTickets: 'Tickets résolus',
       ticketDetails: 'Détails du ticket',
       description: 'Description',
       attachments: 'Pièces jointes',
@@ -2247,6 +2259,10 @@ export const translations: Record<Language, TranslationDictionary> = {
       colDate: 'Created',
       colPriority: 'Priority',
       colStatus: 'Status',
+      totalTickets: 'Total Tickets',
+      openTickets: 'Open Tickets',
+      urgentTickets: 'Urgent Tickets',
+      resolvedTickets: 'Resolved Tickets',
       ticketDetails: 'Ticket Details',
       description: 'Issue Description',
       attachments: 'Attachments',
