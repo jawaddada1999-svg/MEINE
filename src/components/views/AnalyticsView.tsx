@@ -22,8 +22,8 @@ import {
 } from '../../utils/formatters';
 import {
   GroupedComparisonChart,
-  HorizontalDistributionList,
-  SimpleBarChart,
+  DonutDistributionChart,
+  MonthlyRevenueChart,
   SmoothAreaChart,
 } from '../ui/SvgCharts';
 import { PageHeader } from '../ui/PageHeader';
@@ -288,17 +288,17 @@ export function AnalyticsView() {
 
       {/* 5 Charts */}
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
-        <div className="rounded-xl border-2 border-[#12352B] bg-[#EDF7F2] overflow-hidden shadow-[0_3px_12px_rgba(0,0,0,0.08)]">
-          <div className="border-b border-[#12352B]/25 bg-gradient-to-r from-[#B7DEC9] to-[#6AB894] px-5 py-3">
+        <div className="overflow-hidden rounded-2xl border border-[#E4ECE7] bg-white shadow-[0_8px_24px_rgba(18,53,43,0.06)]">
+          <div className="border-b border-[#E7EEE9] border-l-4 border-l-[#12352B] bg-[#F4F8F5] px-5 py-3.5">
             <h2 className="text-sm font-black text-[#1F2937]">{t.analytics.chartMonthlyGrowth}</h2>
           </div>
           <div className="p-5 bg-white">
-            <SimpleBarChart data={growthSeries} primaryColor="#12352B" />
+            <MonthlyRevenueChart data={growthSeries} valueFormatter={(v) => formatNumber(v, lang)} />
           </div>
         </div>
 
-        <div className="rounded-xl border-2 border-[#15803D] bg-[#EAFDF1] overflow-hidden shadow-[0_3px_12px_rgba(0,0,0,0.08)]">
-          <div className="border-b border-[#15803D]/25 bg-gradient-to-r from-[#86EFAC] to-[#22C55E] px-5 py-3">
+        <div className="overflow-hidden rounded-2xl border border-[#E4ECE7] bg-white shadow-[0_8px_24px_rgba(18,53,43,0.06)]">
+          <div className="border-b border-[#E7EEE9] border-l-4 border-l-[#16A36A] bg-[#F1FAF5] px-5 py-3.5">
             <h2 className="text-sm font-black text-[#1F2937]">{t.analytics.chartRevenueTrend}</h2>
           </div>
           <div className="p-5 bg-white">
@@ -310,17 +310,17 @@ export function AnalyticsView() {
           </div>
         </div>
 
-        <div className="rounded-xl border-2 border-[#B8320D] bg-[#FFF4EB] overflow-hidden shadow-[0_3px_12px_rgba(0,0,0,0.08)]">
-          <div className="border-b border-[#B8320D]/25 bg-gradient-to-r from-[#FDBA74] to-[#F97316] px-5 py-3">
+        <div className="overflow-hidden rounded-2xl border border-[#E4ECE7] bg-white shadow-[0_8px_24px_rgba(18,53,43,0.06)]">
+          <div className="border-b border-[#E7EEE9] border-l-4 border-l-[#EA580C] bg-[#FFF6EF] px-5 py-3.5">
             <h2 className="text-sm font-black text-[#1F2937]">{t.analytics.chartSubsByPlan}</h2>
           </div>
           <div className="p-5 bg-white">
-            <HorizontalDistributionList items={subsByPlan} />
+            <DonutDistributionChart items={subsByPlan} />
           </div>
         </div>
 
-        <div className="rounded-xl border-2 border-[#B45309] bg-[#FFFBEB] overflow-hidden shadow-[0_3px_12px_rgba(0,0,0,0.08)]">
-          <div className="border-b border-[#B45309]/25 bg-gradient-to-r from-[#FDE047] to-[#F59E0B] px-5 py-3">
+        <div className="overflow-hidden rounded-2xl border border-[#E4ECE7] bg-white shadow-[0_8px_24px_rgba(18,53,43,0.06)]">
+          <div className="border-b border-[#E7EEE9] border-l-4 border-l-[#D69A18] bg-[#FFFAEB] px-5 py-3.5">
             <h2 className="text-sm font-black text-[#1F2937]">{t.analytics.chartTrialsVsSubs}</h2>
           </div>
           <div className="p-5 bg-white">
@@ -334,8 +334,8 @@ export function AnalyticsView() {
           </div>
         </div>
 
-        <div className="rounded-xl border-2 border-[#B91C1C] bg-[#FEF2F2] overflow-hidden shadow-[0_3px_12px_rgba(0,0,0,0.08)] lg:col-span-2">
-          <div className="border-b border-[#B91C1C]/25 bg-gradient-to-r from-[#FCA5A5] via-[#FBBF24] to-[#4ADE80] px-5 py-3">
+        <div className="overflow-hidden rounded-2xl border border-[#E4ECE7] bg-white shadow-[0_8px_24px_rgba(18,53,43,0.06)] lg:col-span-2">
+          <div className="border-b border-[#E7EEE9] border-l-4 border-l-[#D65B5B] bg-[#FFF5F3] px-5 py-3.5">
             <h2 className="text-sm font-black text-[#1F2937]">{t.analytics.chartExpiredVsRenewed}</h2>
           </div>
           <div className="p-5 bg-white">
