@@ -117,7 +117,7 @@ export function AnalyticsView() {
   const revenueSeries = useMemo(
     () =>
       months.map((ym) => ({
-        label: ym.slice(5),
+        label: monthNames[Number(ym.slice(5, 7)) - 1],
         value: payments
           .filter((p) => p.status === 'paid' && (p.paymentDate || p.createdAt).slice(0, 7) === ym)
           .reduce((sum, p) => sum + p.amount, 0),
@@ -155,7 +155,7 @@ export function AnalyticsView() {
           (s) => s.status === 'active' && s.startDate.slice(0, 7) <= ym && (s.history?.length || 0) > 0
         ).length,
       })),
-    [subscriptions, months]
+    [subscriptions, months, monthNames]
   );
 
   const handleExportCsv = () => {
