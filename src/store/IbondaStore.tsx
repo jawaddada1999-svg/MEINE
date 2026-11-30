@@ -23,6 +23,7 @@ import {
   LocalizedField,
   NavSection,
   NotificationItem,
+  ConversationMessage,
   Payment,
   PaymentMethod,
   PaymentStatus,
@@ -49,6 +50,12 @@ import {
 const STORAGE_KEY = 'ibonda_admin_state_v4';
 const LANG_KEY = 'ibonda_lang_v1';
 
+const initialConversationMessages: ConversationMessage[] = [
+  { id: 'msg_demo_1', agencyId: 'ag_03', sender: 'agency', content: 'السلام عليكم، عندنا مشكل فإضافة مواعيد الزيارات. واش ممكن تعاونونا؟', createdAt: '2026-11-29T10:15:00.000Z', read: false },
+  { id: 'msg_demo_2', agencyId: 'ag_03', sender: 'admin', content: 'وعليكم السلام، مرحبا. توصلنا بالرسالة وغادي نراجعو المشكل معاكم.', createdAt: '2026-11-29T10:22:00.000Z', read: true },
+  { id: 'msg_demo_3', agencyId: 'ag_04', sender: 'agency', content: 'شكراً على التحديث الأخير، كلشي خدام مزيان دابا.', createdAt: '2026-11-28T15:40:00.000Z', read: true },
+];
+
 interface PersistedState {
   agencies: Agency[];
   subscriptions: Subscription[];
@@ -58,6 +65,7 @@ interface PersistedState {
   users: AgencyUser[];
   tickets: SupportTicket[];
   notifications: NotificationItem[];
+  conversationMessages: ConversationMessage[];
   activities: ActivityLogItem[];
   settings: PlatformSettings;
 }
@@ -70,6 +78,7 @@ function loadInitialState(): PersistedState {
       if (parsed && Array.isArray(parsed.agencies) && Array.isArray(parsed.plans)) {
         return {
           ...parsed,
+          conversationMessages: Array.isArray(parsed.conversationMessages) ? parsed.conversationMessages : initialConversationMessages,
           plans: parsed.plans.map((plan) => ({ ...plan, setupPrice: plan.setupPrice ?? 0, price: plan.price ?? 0, quarterlyPrice: plan.quarterlyPrice ?? (plan.price ?? 0) * 3, semiannualPrice: plan.semiannualPrice ?? (plan.price ?? 0) * 6 })),
         };
       }
@@ -86,6 +95,7 @@ function loadInitialState(): PersistedState {
     users: initialUsers,
     tickets: initialTickets,
     notifications: initialNotifications,
+    conversationMessages: initialConversationMessages,
     activities: initialActivityLogs,
     settings: initialSettings,
   };
@@ -230,6 +240,8 @@ interface IbondaContextValue extends PersistedState {
     dispatchNow: boolean
   ) => void;
   dispatchExistingNotification: (id: string) => void;
+  sendConversationMessage: (agencyId: string, content: string) => void;
+  markConversationRead: (agencyId: string) => void;
 
   // Settings & System operations
   updateSettings: (patch: Partial<PlatformSettings>) => void;
@@ -1655,6 +1667,17 @@ export function IbondaProvider({ children }: { children: React.ReactNode }) {
     notifyToast('success', t.toasts.ticketUpdated);
   };
 
+  const sendConversationMessage = (agencyId: string, content: string) => {
+    const clean = content.trim();
+    if (!clean || !state.agencies.some((agency) => agency.id === agencyId)) return;
+    const message: ConversationMessage = { id: `chat_${Date.now()}`, agencyId, sender: 'admin', content: clean, createdAt: nowTimestamp(), read: true };
+    setState((prev) => ({ ...prev, conversationMessages: [...prev.conversationMessages, message] }));
+  };
+
+  const markConversationRead = (agencyId: string) => {
+    setState((prev) => ({ ...prev, conversationMessages: prev.conversationMessages.map((message) => message.agencyId === agencyId && message.sender === 'agency' ? { ...message, read: true } : message) }));
+  };
+
   const saveNotification = (
     input: Omit<NotificationItem, 'id' | 'createdAt' | 'status'> & { id?: string },
     dispatchNow: boolean
@@ -1785,6 +1808,8 @@ export function IbondaProvider({ children }: { children: React.ReactNode }) {
         updateTicketAssignee,
         saveNotification,
         dispatchExistingNotification,
+        sendConversationMessage,
+        markConversationRead,
         updateSettings,
         exportBackup,
         resetDemoData,
