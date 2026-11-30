@@ -161,25 +161,25 @@ export function NotificationsView({ openCreateOnMount, onConsumeOpenCreate }: {
   );
 
   return <div className="space-y-5 pb-8">
-    <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+    <section className="rounded-[26px] border border-[#DCEBE2] bg-gradient-to-br from-[#EFF8F2] via-white to-[#F2F6FF] p-5 shadow-[0_12px_35px_rgba(25,70,49,0.06)] sm:p-6">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="flex items-start gap-3">
-          <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#EAF3EE] text-[#1D684D]"><BellRing className="h-5 w-5"/></div>
+          <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-white text-[#1D684D] shadow-sm ring-1 ring-[#D8E9DE]"><BellRing className="h-5 w-5"/></div>
           <div><p className="text-xs font-bold uppercase tracking-wider text-[#2B7657]">{labels.platform}</p><h1 className="mt-1 text-2xl font-extrabold tracking-tight text-slate-900">{t.notifications.title}</h1><p className="mt-1 max-w-2xl text-sm leading-6 text-slate-500">{labels.subtitle}</p></div>
         </div>
-        <button onClick={() => setShowComposer(true)} className="inline-flex h-11 items-center gap-2 rounded-xl bg-[#173B30] px-4 text-sm font-bold text-white shadow-sm transition hover:bg-[#245642]"><Plus className="h-4 w-4"/>{labels.create}</button>
+        <button onClick={() => setShowComposer(true)} className="inline-flex h-11 items-center gap-2 rounded-xl bg-gradient-to-r from-[#174B38] to-[#237451] px-4 text-sm font-bold text-white shadow-md shadow-[#174B38]/15 transition hover:-translate-y-0.5 hover:shadow-lg"><Plus className="h-4 w-4"/>{labels.create}</button>
       </div>
       <div className="mt-5 grid grid-cols-2 gap-3 xl:grid-cols-4">
         {[
-          { label: labels.total, value: notifications.filter(n => !n.archivedAt).length, icon: Layers3, tint: 'bg-slate-100 text-slate-600' },
-          { label: labels.sent, value: queuedCount, icon: Send, tint: 'bg-emerald-50 text-emerald-700' },
-          { label: labels.scheduledCount, value: scheduledCount, icon: CalendarClock, tint: 'bg-blue-50 text-blue-700' },
-          { label: labels.draftCount, value: draftCount, icon: FileText, tint: 'bg-amber-50 text-amber-700' }
-        ].map((stat) => <div key={stat.label} className="rounded-xl border border-slate-100 bg-slate-50/70 p-3.5"><div className="flex items-center justify-between gap-2"><p className="text-[11px] font-semibold text-slate-500">{stat.label}</p><span className={`flex h-8 w-8 items-center justify-center rounded-lg ${stat.tint}`}><stat.icon className="h-4 w-4"/></span></div><p className="mt-2 text-2xl font-extrabold tabular-nums text-slate-900">{stat.value}</p></div>)}
+          { label: labels.total, value: notifications.filter(n => !n.archivedAt).length, icon: Layers3, tint: 'bg-[#E8E2FF] text-[#7056C8]', surface: 'border-[#E5DDFD] bg-gradient-to-br from-[#F7F4FF] to-[#EEE9FF]' },
+          { label: labels.sent, value: queuedCount, icon: Send, tint: 'bg-[#D9F3E5] text-[#168253]', surface: 'border-[#D3EBDD] bg-gradient-to-br from-[#F0FBF4] to-[#E2F6E9]' },
+          { label: labels.scheduledCount, value: scheduledCount, icon: CalendarClock, tint: 'bg-[#DCEBFF] text-[#3476C5]', surface: 'border-[#D9E8FC] bg-gradient-to-br from-[#F1F7FF] to-[#E5F0FF]' },
+          { label: labels.draftCount, value: draftCount, icon: FileText, tint: 'bg-[#FFE8D5] text-[#C36B2C]', surface: 'border-[#F8E2CF] bg-gradient-to-br from-[#FFF8F1] to-[#FCEBDD]' }
+        ].map((stat) => <div key={stat.label} className={`rounded-2xl border p-4 shadow-sm transition duration-200 hover:-translate-y-0.5 hover:shadow-md ${stat.surface}`}><div className="flex items-center justify-between gap-2"><p className="text-[11px] font-semibold text-slate-500">{stat.label}</p><span className={`flex h-8 w-8 items-center justify-center rounded-lg ${stat.tint}`}><stat.icon className="h-4 w-4"/></span></div><p className="mt-2 text-2xl font-extrabold tabular-nums text-slate-900">{stat.value}</p></div>)}
       </div>
     </section>
 
-    <div className="rounded-2xl border border-slate-200 bg-white p-3 shadow-sm sm:p-4">
+    <div className="rounded-2xl border border-[#E3ECE7] bg-white/90 p-3 shadow-[0_8px_24px_rgba(20,55,39,0.04)] sm:p-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-1 rounded-xl bg-slate-50 p-1">{tabButton('all', labels.all)}{tabButton('drafts', labels.drafts, draftCount)}{tabButton('scheduled', labels.scheduled, scheduledCount)}{tabButton('archive', labels.archive)}</div>
         <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row">
@@ -191,12 +191,13 @@ export function NotificationsView({ openCreateOnMount, onConsumeOpenCreate }: {
     </div>
 
     <div className="space-y-3">
-      {visibleNotifications.length === 0 ? <div className="rounded-2xl border border-dashed border-slate-300 bg-white px-5 py-16 text-center"><div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-slate-100 text-slate-400"><Bell className="h-5 w-5"/></div><p className="mt-3 text-sm font-bold text-slate-700">{labels.empty}</p><p className="mt-1 text-xs text-slate-500">{labels.emptyHint}</p></div> : visibleNotifications.map(item => {
+      {visibleNotifications.length === 0 ? <div className="rounded-2xl border border-dashed border-[#C9DDD0] bg-gradient-to-br from-[#F5FAF6] to-white px-5 py-16 text-center"><div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-slate-100 text-slate-400"><Bell className="h-5 w-5"/></div><p className="mt-3 text-sm font-bold text-slate-700">{labels.empty}</p><p className="mt-1 text-xs text-slate-500">{labels.emptyHint}</p></div> : visibleNotifications.map(item => {
         const agency = agencies.find(a => a.id === item.agencyId);
         const isArchived = Boolean(item.archivedAt);
         const status = item.status === 'draft' ? labels.draft : item.status === 'scheduled_demo' ? labels.scheduledStatus : labels.queued;
         const priority = item.priority || 'normal';
-        return <article key={item.id} className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition hover:border-slate-300 hover:shadow-md sm:p-5">
+        const accent = item.type === 'maintenance' ? 'border-s-rose-400 from-[#FFF8F8] to-white' : item.type === 'payment' || item.type === 'subscription' ? 'border-s-amber-400 from-[#FFFBF4] to-white' : item.type === 'update' ? 'border-sky-400 from-[#F5FAFF] to-white' : 'border-emerald-400 from-[#F4FBF6] to-white';
+        return <article key={item.id} className={`rounded-2xl border border-slate-200 border-s-4 bg-gradient-to-r p-4 shadow-[0_6px_22px_rgba(24,55,39,0.045)] transition duration-200 hover:-translate-y-0.5 hover:shadow-lg sm:p-5 ${accent}`}>
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div className="flex min-w-0 items-start gap-3">
               <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${item.type === 'maintenance' ? 'bg-rose-50 text-rose-600' : item.type === 'payment' || item.type === 'subscription' ? 'bg-amber-50 text-amber-700' : item.type === 'update' ? 'bg-blue-50 text-blue-700' : 'bg-emerald-50 text-emerald-700'}`}>
