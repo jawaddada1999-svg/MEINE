@@ -20,6 +20,7 @@ export function SupportView() {
     addTicketMessage,
     updateTicketStatus,
     updateTicketPriority,
+    updateTicketAssignee,
   } = useIbonda();
 
   const [search, setSearch] = useState('');
@@ -298,6 +299,24 @@ export function SupportView() {
               </div>
 
               <div className="space-y-4 p-5">
+                <div className="mb-3">
+                  <label className="mb-1 block text-[11px] font-bold text-[#1F2937]">
+                    {t.support.assignedTo}
+                  </label>
+                  <input
+                    key={selectedTicket.id}
+                    type="text"
+                    defaultValue={selectedTicket.assignee || ''}
+                    onBlur={(e) => {
+                      const nextAssignee = e.target.value.trim();
+                      if (nextAssignee !== (selectedTicket.assignee || '')) {
+                        updateTicketAssignee(selectedTicket.id, nextAssignee);
+                      }
+                    }}
+                    placeholder={t.support.assigneePlaceholder}
+                    className={`${inputClass} bg-white`}
+                  />
+                </div>
                 <div className="grid grid-cols-2 gap-3">
                   <div>
                     <label className="mb-1 block text-[11px] font-bold text-[#1F2937]">
