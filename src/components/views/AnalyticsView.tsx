@@ -22,6 +22,7 @@ import {
 } from '../../utils/formatters';
 import {
   GroupedComparisonChart,
+  ExpiredSubscriptionsChart,
   DonutDistributionChart,
   MonthlyRevenueChart,
   SmoothAreaChart,
@@ -92,15 +93,25 @@ export function AnalyticsView() {
     };
   }, [agencies, subscriptions, payments, dateBounds]);
 
-  const months = useMemo(() => ['2026-06', '2026-07', '2026-08', '2026-09', '2026-10', '2026-11'], []);
+  const reportYear = Number(REFERENCE_TODAY.slice(0, 4));
+  const monthNames = useMemo(() => {
+    const locale = lang === 'ar' ? 'ar-MA' : lang === 'fr' ? 'fr-FR' : 'en-US';
+    return Array.from({ length: 12 }, (_, index) =>
+      new Intl.DateTimeFormat(locale, { month: 'short' }).format(new Date(reportYear, index, 1))
+    );
+  }, [lang, reportYear]);
+  const months = useMemo(
+    () => Array.from({ length: 12 }, (_, index) => `${reportYear}-${String(index + 1).padStart(2, '0')}`),
+    [reportYear]
+  );
 
   const growthSeries = useMemo(
     () =>
       months.map((ym) => ({
-        label: ym.slice(5),
+        label: monthNames[Number(ym.slice(5, 7)) - 1],
         value: agencies.filter((a) => a.createdAt.slice(0, 7) <= ym).length,
       })),
-    [agencies, months]
+    [agencies, months, monthNames]
   );
 
   const revenueSeries = useMemo(
@@ -111,7 +122,7 @@ export function AnalyticsView() {
           .filter((p) => p.status === 'paid' && (p.paymentDate || p.createdAt).slice(0, 7) === ym)
           .reduce((sum, p) => sum + p.amount, 0),
       })),
-    [payments, months]
+    [payments, months, monthNames]
   );
 
   const subsByPlan = useMemo(() => {
@@ -132,7 +143,7 @@ export function AnalyticsView() {
           (s) => s.createdAt.slice(0, 7) <= ym && !s.isTrial && s.status === 'active'
         ).length,
       })),
-    [subscriptions, months]
+    [subscriptions, months, monthNames]
   );
 
   const expiredVsRenewedSeries = useMemo(
@@ -339,12 +350,10 @@ export function AnalyticsView() {
             <h2 className="text-sm font-black text-[#1F2937]">{t.analytics.chartExpiredVsRenewed}</h2>
           </div>
           <div className="p-5 bg-white">
-            <GroupedComparisonChart
+            <ExpiredSubscriptionsChart
               data={expiredVsRenewedSeries}
-              primaryColor="#B91C1C"
-              secondaryColor="#15803D"
-              primaryLabel={t.subscriptions.tabExpired}
-              secondaryLabel={t.subscriptions.renewAction}
+              expiredLabel={t.subscriptions.tabExpired}
+              renewedLabel={t.subscriptions.renewAction}
             />
           </div>
         </div>
