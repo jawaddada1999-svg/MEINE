@@ -217,6 +217,7 @@ interface IbondaContextValue extends PersistedState {
   addTicketMessage: (ticketId: string, body: string, isInternalNote: boolean) => void;
   updateTicketStatus: (ticketId: string, status: TicketStatus) => void;
   updateTicketPriority: (ticketId: string, priority: TicketPriority) => void;
+  updateTicketAssignee: (ticketId: string, assignee: string) => void;
 
   // Notifications operations
   saveNotification: (
@@ -1632,6 +1633,18 @@ export function IbondaProvider({ children }: { children: React.ReactNode }) {
     notifyToast('success', t.toasts.ticketUpdated);
   };
 
+  const updateTicketAssignee = (ticketId: string, assignee: string) => {
+    setState((prev) => ({
+      ...prev,
+      tickets: prev.tickets.map((tkt) =>
+        tkt.id === ticketId
+          ? { ...tkt, assignee: assignee.trim(), updatedAt: REFERENCE_TODAY }
+          : tkt
+      ),
+    }));
+    notifyToast('success', t.toasts.ticketUpdated);
+  };
+
   const saveNotification = (
     input: Omit<NotificationItem, 'id' | 'createdAt' | 'status'> & { id?: string },
     dispatchNow: boolean
@@ -1759,6 +1772,7 @@ export function IbondaProvider({ children }: { children: React.ReactNode }) {
         addTicketMessage,
         updateTicketStatus,
         updateTicketPriority,
+        updateTicketAssignee,
         saveNotification,
         dispatchExistingNotification,
         updateSettings,
