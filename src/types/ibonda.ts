@@ -57,7 +57,9 @@ export type NotificationType =
   | 'update'
   | 'admin';
 
-export type NotificationStatus = 'draft' | 'queued_demo';
+export type NotificationStatus = 'draft' | 'queued_demo' | 'scheduled_demo';
+export type NotificationPriority = 'normal' | 'important' | 'urgent';
+export type NotificationChannel = 'in_app' | 'email' | 'push';
 
 export type IntegrationProvider =
   | 'meta_ads'
@@ -264,6 +266,12 @@ export interface NotificationItem {
   status: NotificationStatus;
   createdAt: string;
   dispatchedAt?: string;
+  priority?: NotificationPriority;
+  channel?: NotificationChannel;
+  actionLabel?: string;
+  actionUrl?: string;
+  expiresAt?: string;
+  archivedAt?: string;
 }
 
 export interface ActivityLogItem {
