@@ -61,7 +61,7 @@ export function NotificationsView({ openCreateOnMount, onConsumeOpenCreate }: {
     unread: ar ? 'غير مقروءة' : fr ? 'Non lus' : 'Unread',
     agency: ar ? 'الوكالة' : fr ? 'Agence' : 'Agency',
     you: ar ? 'أنت' : fr ? 'Vous' : 'You',
-    incomingDemoNote: ar ? 'تنبيه: هذا الصندوق حالياً تجريبي ومحفوظ محلياً في لوحة الإدارة. الرسائل الحقيقية من حسابات الوكالات والردود المشتركة تحتاج ربطاً بقاعدة بيانات Supabase ولوحة الوكالة.' : fr ? 'Info : cette boîte est actuellement une démonstration locale. Les messages réels entre agences et administration nécessitent Supabase et l’intégration du tableau de bord agence.' : 'Note: this inbox is currently a local demo. Real messages between agency accounts and admin require Supabase and agency-dashboard integration.'
+    incomingDemoNote: ar ? 'تنبيه: هذا الصندوق حالياً تجريبي ومحفوظ محلياً في لوحة الإدارة. الرسائل الحقيقية من حسابات الوكالات والردود المشتركة تحتاج ربطاً بقاعدة بيانات Supabase ولوحة الوكالة.' : fr ? 'Info : cette boîte est actuellement une démonstration locale. Les messages réels entre agences et administration nécessitent Supabase et l’intégration du tableau de bord agence.' : 'Note: this inbox is currently a local demo. Real messages between agency accounts and admin require Supabase and agency-dashboard integration.',
     drafts: ar ? 'المسودات' : fr ? 'Brouillons' : 'Drafts',
     scheduled: ar ? 'مجدولة' : fr ? 'Programmées' : 'Scheduled',
     archive: ar ? 'الأرشيف' : fr ? 'Archives' : 'Archive',
