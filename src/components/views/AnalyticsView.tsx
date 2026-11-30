@@ -25,7 +25,6 @@ import {
   ExpiredSubscriptionsChart,
   DonutDistributionChart,
   MonthlyRevenueChart,
-  SmoothAreaChart,
 } from '../ui/SvgCharts';
 import { PageHeader } from '../ui/PageHeader';
 import { StatCard, StatTone } from '../ui/StatCard';
@@ -313,10 +312,9 @@ export function AnalyticsView() {
             <h2 className="text-sm font-black text-[#1F2937]">{t.analytics.chartRevenueTrend}</h2>
           </div>
           <div className="p-5 bg-white">
-            <SmoothAreaChart
+            <MonthlyRevenueChart
               data={revenueSeries}
               valueFormatter={(v) => formatCurrency(v, settings.currency, lang)}
-              primaryColor="#15803D"
             />
           </div>
         </div>
