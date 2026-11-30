@@ -237,8 +237,10 @@ interface IbondaContextValue extends PersistedState {
   // Notifications operations
   saveNotification: (
     input: Omit<NotificationItem, 'id' | 'createdAt' | 'status'> & { id?: string },
-    dispatchNow: boolean
+    dispatchNow: boolean,
+    scheduleForLater?: boolean
   ) => void;
+  archiveNotification: (id: string, archived: boolean) => void;
   dispatchExistingNotification: (id: string) => void;
   sendConversationMessage: (agencyId: string, content: string) => void;
   markConversationRead: (agencyId: string) => void;
@@ -1680,9 +1682,10 @@ export function IbondaProvider({ children }: { children: React.ReactNode }) {
 
   const saveNotification = (
     input: Omit<NotificationItem, 'id' | 'createdAt' | 'status'> & { id?: string },
-    dispatchNow: boolean
+    dispatchNow: boolean,
+    scheduleForLater = false
   ) => {
-    const nextStatus = dispatchNow ? 'queued_demo' : 'draft';
+    const nextStatus = dispatchNow ? 'queued_demo' : scheduleForLater ? 'scheduled_demo' : 'draft';
     if (input.id) {
       setState((prev) => ({
         ...prev,
@@ -1707,7 +1710,12 @@ export function IbondaProvider({ children }: { children: React.ReactNode }) {
       };
       setState((prev) => ({ ...prev, notifications: [item, ...prev.notifications] }));
     }
-    notifyToast(dispatchNow ? 'info' : 'success', dispatchNow ? t.toasts.notifQueued : t.toasts.notifSaved);
+    notifyToast(dispatchNow ? 'info' : 'success', dispatchNow ? t.toasts.notifQueued : scheduleForLater ? (lang === 'ar' ? 'تمت جدولة الإشعار' : lang === 'fr' ? 'Notification programmée' : 'Notification scheduled') : t.toasts.notifSaved);
+  };
+
+  const archiveNotification = (id: string, archived: boolean) => {
+    setState((prev) => ({ ...prev, notifications: prev.notifications.map((n) => n.id === id ? { ...n, archivedAt: archived ? nowTimestamp() : undefined } : n) }));
+    notifyToast('success', lang === 'ar' ? (archived ? 'تمت أرشفة الإشعار' : 'تمت استعادة الإشعار') : lang === 'fr' ? (archived ? 'Notification archivée' : 'Notification restaurée') : (archived ? 'Notification archived' : 'Notification restored'));
   };
 
   const dispatchExistingNotification = (id: string) => {
@@ -1808,6 +1816,7 @@ export function IbondaProvider({ children }: { children: React.ReactNode }) {
         updateTicketAssignee,
         saveNotification,
         dispatchExistingNotification,
+        archiveNotification,
         sendConversationMessage,
         markConversationRead,
         updateSettings,
