@@ -39,6 +39,11 @@ export function SupportView() {
     description: '',
     type: 'technical' as TicketType,
     priority: 'medium' as TicketPriority,
+    dashboardSection: '',
+    problemCategory: 'bug',
+    stepsToReproduce: '',
+    expectedBehavior: '',
+    actualBehavior: '',
   });
 
   const filtered = useMemo(() => {
@@ -128,6 +133,11 @@ export function SupportView() {
                 description: '',
                 type: 'technical',
                 priority: 'medium',
+                dashboardSection: '',
+                problemCategory: 'bug',
+                stepsToReproduce: '',
+                expectedBehavior: '',
+                actualBehavior: '',
               });
               setShowNewModal(true);
             }}
@@ -362,6 +372,16 @@ export function SupportView() {
                   </div>
                 </div>
 
+                {(selectedTicket.dashboardSection || selectedTicket.problemCategory || selectedTicket.stepsToReproduce || selectedTicket.expectedBehavior || selectedTicket.actualBehavior) && (
+                  <div className="rounded-lg border border-[#D6B36A] bg-[#FFF8E7] p-3 text-xs space-y-2">
+                    <h3 className="font-extrabold text-[#7C4A03]">{lang === 'ar' ? 'معلومات التشخيص' : lang === 'fr' ? 'Informations de diagnostic' : 'Diagnostic details'}</h3>
+                    {selectedTicket.dashboardSection && <p><strong>{lang === 'ar' ? 'القسم' : lang === 'fr' ? 'Section' : 'Section'}:</strong> {selectedTicket.dashboardSection}</p>}
+                    {selectedTicket.problemCategory && <p><strong>{lang === 'ar' ? 'التصنيف' : lang === 'fr' ? 'Catégorie' : 'Category'}:</strong> {selectedTicket.problemCategory}</p>}
+                    {selectedTicket.stepsToReproduce && <p><strong>{lang === 'ar' ? 'خطوات إعادة المشكل' : lang === 'fr' ? 'Étapes' : 'Steps'}:</strong> {selectedTicket.stepsToReproduce}</p>}
+                    {selectedTicket.expectedBehavior && <p><strong>{lang === 'ar' ? 'المتوقع' : lang === 'fr' ? 'Attendu' : 'Expected'}:</strong> {selectedTicket.expectedBehavior}</p>}
+                    {selectedTicket.actualBehavior && <p><strong>{lang === 'ar' ? 'الواقع' : lang === 'fr' ? 'Obtenu' : 'Actual'}:</strong> {selectedTicket.actualBehavior}</p>}
+                  </div>
+                )}
                 <div className="rounded-lg border border-[#E3EAE5] bg-white p-3.5 text-xs font-medium text-[#1F2937] leading-relaxed">
                   <p className="mb-1 text-[11px] font-extrabold text-[#12352B]">{t.support.description}</p>
                   {getLocalized(selectedTicket.description, lang)}
@@ -534,6 +554,28 @@ export function SupportView() {
                 ))}
               </select>
             </div>
+          </div>
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label className="mb-1 block text-xs font-semibold text-[#1F2937]">{lang === 'ar' ? 'قسم الداشبورد' : lang === 'fr' ? 'Section du tableau de bord' : 'Dashboard section'}</label>
+              <select value={newForm.dashboardSection} onChange={(e) => setNewForm({ ...newForm, dashboardSection: e.target.value })} className={inputClass}>
+                <option value="">—</option><option value="CRM">CRM</option><option value="Appointments">Appointments</option><option value="Properties">Properties</option><option value="Users">Users</option><option value="Integrations">Integrations</option><option value="Other">Other</option>
+              </select>
+            </div>
+            <div>
+              <label className="mb-1 block text-xs font-semibold text-[#1F2937]">{lang === 'ar' ? 'تصنيف المشكل' : lang === 'fr' ? 'Catégorie du problème' : 'Problem category'}</label>
+              <select value={newForm.problemCategory} onChange={(e) => setNewForm({ ...newForm, problemCategory: e.target.value })} className={inputClass}>
+                <option value="bug">Bug</option><option value="data">Data</option><option value="permissions">Permissions</option><option value="configuration">Configuration</option><option value="usage">Usage question</option><option value="feature">Feature request</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <label className="mb-1 block text-xs font-semibold text-[#1F2937]">{lang === 'ar' ? 'خطوات إعادة المشكل' : lang === 'fr' ? 'Étapes pour reproduire' : 'Steps to reproduce'}</label>
+            <textarea rows={2} value={newForm.stepsToReproduce} onChange={(e) => setNewForm({ ...newForm, stepsToReproduce: e.target.value })} className={inputClass} />
+          </div>
+          <div className="grid grid-cols-2 gap-3">
+            <div><label className="mb-1 block text-xs font-semibold text-[#1F2937]">{lang === 'ar' ? 'النتيجة المتوقعة' : lang === 'fr' ? 'Résultat attendu' : 'Expected result'}</label><textarea rows={2} value={newForm.expectedBehavior} onChange={(e) => setNewForm({ ...newForm, expectedBehavior: e.target.value })} className={inputClass}/></div>
+            <div><label className="mb-1 block text-xs font-semibold text-[#1F2937]">{lang === 'ar' ? 'النتيجة الفعلية' : lang === 'fr' ? 'Résultat obtenu' : 'Actual result'}</label><textarea rows={2} value={newForm.actualBehavior} onChange={(e) => setNewForm({ ...newForm, actualBehavior: e.target.value })} className={inputClass}/></div>
           </div>
           <div>
             <label className="mb-1 block text-xs font-semibold text-[#1F2937]">{t.support.description} *</label>
