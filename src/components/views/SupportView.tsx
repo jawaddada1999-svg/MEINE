@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { Lock, MessageSquare, Paperclip, Plus, Search, Send } from 'lucide-react';
+import { Lock, MessageSquare, Paperclip, Plus, Search, Send, Ticket, CircleAlert, CheckCircle2, Clock } from 'lucide-react';
 import { useIbonda } from '../../store/IbondaStore';
 import { TicketPriority, TicketStatus, TicketType } from '../../types/ibonda';
 import { getLocalized } from '../../utils/formatters';
@@ -137,6 +137,24 @@ export function SupportView() {
           </button>
         }
       />
+
+      {/* Support overview stats */}
+      <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+        {[
+          { label: t.support.totalTickets, value: tickets.length, icon: Ticket, tone: 'border-[#2D6A4F] bg-[#E5F1EA] text-[#12352B]' },
+          { label: t.support.openTickets, value: tickets.filter((ticket) => ['new', 'in_progress', 'waiting_agency'].includes(ticket.status)).length, icon: Clock, tone: 'border-[#D97706] bg-[#FEF3C7] text-[#92400E]' },
+          { label: t.support.urgentTickets, value: tickets.filter((ticket) => ticket.priority === 'urgent' && !['resolved', 'closed'].includes(ticket.status)).length, icon: CircleAlert, tone: 'border-[#DC2626] bg-[#FEE2E2] text-[#991B1B]' },
+          { label: t.support.resolvedTickets, value: tickets.filter((ticket) => ticket.status === 'resolved' || ticket.status === 'closed').length, icon: CheckCircle2, tone: 'border-[#2563EB] bg-[#DBEAFE] text-[#1E40AF]' },
+        ].map((stat) => (
+          <div key={stat.label} className={`rounded-xl border p-4 shadow-sm ${stat.tone}`}>
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-xs font-bold">{stat.label}</span>
+              <stat.icon className="h-5 w-5 opacity-80" />
+            </div>
+            <p className="mt-2 text-2xl font-black tabular-nums">{stat.value}</p>
+          </div>
+        ))}
+      </div>
 
       {/* Filters */}
       <div className="ibonda-filter-bar flex flex-wrap items-center gap-3 p-3.5">
