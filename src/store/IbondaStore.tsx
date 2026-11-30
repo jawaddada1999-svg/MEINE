@@ -213,6 +213,11 @@ interface IbondaContextValue extends PersistedState {
     description: string;
     type: TicketType;
     priority: TicketPriority;
+    dashboardSection?: string;
+    problemCategory?: string;
+    stepsToReproduce?: string;
+    expectedBehavior?: string;
+    actualBehavior?: string;
   }) => void;
   addTicketMessage: (ticketId: string, body: string, isInternalNote: boolean) => void;
   updateTicketStatus: (ticketId: string, status: TicketStatus) => void;
@@ -1567,6 +1572,11 @@ export function IbondaProvider({ children }: { children: React.ReactNode }) {
       description: input.description.trim(),
       type: input.type,
       priority: input.priority,
+      dashboardSection: input.dashboardSection,
+      problemCategory: input.problemCategory,
+      stepsToReproduce: input.stepsToReproduce,
+      expectedBehavior: input.expectedBehavior,
+      actualBehavior: input.actualBehavior,
       status: 'new',
       attachments: [],
       messages: [
