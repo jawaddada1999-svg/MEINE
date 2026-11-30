@@ -1,361 +1,69 @@
 import React, { useMemo, useState } from 'react';
-import { Bell, Edit3, Info, Plus, Send } from 'lucide-react';
+import { Bell, Search, Send, MessageCircle, Megaphone, Inbox, CheckCheck, Plus, X } from 'lucide-react';
 import { useIbonda } from '../../store/IbondaStore';
-import { Language, LocalizedField, NotificationItem, NotificationType } from '../../types/ibonda';
+import { NotificationType } from '../../types/ibonda';
 import { getLocalized } from '../../utils/formatters';
 import { REFERENCE_TODAY } from '../../data/seedData';
-import { Modal } from '../ui/Modal';
-import { StatusLabel } from '../ui/StatusLabel';
-import { PageHeader } from '../ui/PageHeader';
-import { TablePagination } from '../ui/TablePagination';
 
 interface NotificationsViewProps {
   openCreateOnMount?: boolean;
   onConsumeOpenCreate?: () => void;
 }
 
-const PAGE_SIZE = 6;
-
-function mergeLocalized(existing: LocalizedField | undefined, nextValue: string, lang: Language): LocalizedField {
-  if (existing && typeof existing === 'object') {
-    return { ...existing, [lang]: nextValue };
-  }
-  const base = typeof existing === 'string' ? existing : nextValue;
-  return {
-    ar: lang === 'ar' ? nextValue : base || nextValue,
-    fr: lang === 'fr' ? nextValue : base || nextValue,
-    en: lang === 'en' ? nextValue : base || nextValue,
-  };
-}
-
 export function NotificationsView({ openCreateOnMount, onConsumeOpenCreate }: NotificationsViewProps) {
-  const {
-    notifications,
-    agencies,
-    lang,
-    t,
-    saveNotification,
-    dispatchExistingNotification,
-  } = useIbonda();
+  const { agencies, notifications, conversationMessages, lang, t, saveNotification, sendConversationMessage, markConversationRead } = useIbonda();
+  const [tab, setTab] = useState<'inbox' | 'sent'>('inbox');
+  const [selectedAgencyId, setSelectedAgencyId] = useState<string | null>(agencies[0]?.id || null);
+  const [search, setSearch] = useState('');
+  const [message, setMessage] = useState('');
+  const [showBroadcast, setShowBroadcast] = useState(Boolean(openCreateOnMount));
+  const [broadcast, setBroadcast] = useState({ title: '', content: '', type: 'general' as NotificationType, recipientScope: 'all' as 'all' | 'specific', agencyId: agencies[0]?.id || '' });
+  const ar = lang === 'ar';
+  const labels = ar
+    ? { inbox: 'الوارد', sent: 'المرسلة', search: 'البحث عن وكالة...', noChats: 'لا توجد محادثات بعد', choose: 'اختر محادثة للبدء', type: 'اكتب رسالتك...', send: 'إرسال', broadcast: 'إعلان جديد', all: 'جميع الوكالات', one: 'وكالة محددة', title: 'عنوان الإعلان', content: 'محتوى الرسالة', save: 'إرسال الإعلان', cancel: 'إلغاء', unread: 'غير مقروءة', today: 'اليوم', sentInfo: 'إعلانات المنصة التي أنشأتها وأرسلتها', noSent: 'لا توجد إعلانات مرسلة بعد', draft: 'مسودة', queued: 'في قائمة الإرسال', deliveredNote: 'المحادثات هنا واجهة محلية تجريبية حالياً. استقبال وإرسال الرسائل فعلياً يتطلب ربط لوحة الوكالة بقاعدة بيانات وخدمة لحظية.' }
+    : lang === 'fr'
+    ? { inbox: 'Réception', sent: 'Envoyés', search: 'Rechercher une agence...', noChats: 'Aucune conversation', choose: 'Choisissez une conversation', type: 'Écrire un message...', send: 'Envoyer', broadcast: 'Nouvelle annonce', all: 'Toutes les agences', one: 'Agence spécifique', title: 'Titre', content: 'Contenu du message', save: 'Envoyer', cancel: 'Annuler', unread: 'Non lus', today: "Aujourd’hui", sentInfo: 'Annonces de plateforme créées et envoyées', noSent: 'Aucune annonce envoyée', draft: 'Brouillon', queued: 'En file', deliveredNote: 'Aperçu local : la messagerie réelle nécessite une base de données partagée et un service temps réel.' }
+    : { inbox: 'Inbox', sent: 'Sent', search: 'Search agencies...', noChats: 'No conversations yet', choose: 'Select a conversation', type: 'Write a message...', send: 'Send', broadcast: 'New announcement', all: 'All agencies', one: 'Specific agency', title: 'Announcement title', content: 'Message content', save: 'Send announcement', cancel: 'Cancel', unread: 'Unread', today: 'Today', sentInfo: 'Platform announcements you created and sent', noSent: 'No sent announcements', draft: 'Draft', queued: 'Queued', deliveredNote: 'Local preview only: real messaging requires a shared database and real-time service.' };
 
-  const [page, setPage] = useState(1);
-  const [showModal, setShowModal] = useState(Boolean(openCreateOnMount));
-  const [editingNotif, setEditingNotif] = useState<NotificationItem | null>(null);
-  const [form, setForm] = useState({
-    title: '',
-    content: '',
-    type: 'general' as NotificationType,
-    recipientScope: 'all' as 'all' | 'specific',
-    agencyId: agencies[0]?.id || '',
-    scheduledDate: REFERENCE_TODAY,
-  });
+  React.useEffect(() => { if (openCreateOnMount) { setShowBroadcast(true); onConsumeOpenCreate?.(); } }, [openCreateOnMount, onConsumeOpenCreate]);
+  const filteredAgencies = useMemo(() => agencies.filter((agency) => getLocalized(agency.name, lang).toLowerCase().includes(search.toLowerCase())), [agencies, search, lang]);
+  const activeAgency = agencies.find((agency) => agency.id === selectedAgencyId);
+  const activeMessages = conversationMessages.filter((item) => item.agencyId === selectedAgencyId).sort((a,b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime());
+  const lastMessage = (id: string) => conversationMessages.filter((item) => item.agencyId === id).sort((a,b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())[0];
+  const unreadCount = (id: string) => conversationMessages.filter((item) => item.agencyId === id && item.sender === 'agency' && !item.read).length;
+  const formatTime = (value: string) => new Date(value).toLocaleTimeString(lang === 'ar' ? 'ar-MA' : lang === 'fr' ? 'fr-FR' : 'en-US', { hour: '2-digit', minute: '2-digit' });
 
-  React.useEffect(() => {
-    if (openCreateOnMount) {
-      openCreateModal();
-      onConsumeOpenCreate?.();
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [openCreateOnMount]);
-
-  const paginated = useMemo(() => {
-    const start = (page - 1) * PAGE_SIZE;
-    return notifications.slice(start, start + PAGE_SIZE);
-  }, [notifications, page]);
-
-  const openCreateModal = () => {
-    setEditingNotif(null);
-    setForm({
-      title: '',
-      content: '',
-      type: 'general',
-      recipientScope: 'all',
-      agencyId: agencies[0]?.id || '',
-      scheduledDate: REFERENCE_TODAY,
-    });
-    setShowModal(true);
+  const openChat = (id: string) => { setSelectedAgencyId(id); markConversationRead(id); };
+  const handleSend = () => { if (!selectedAgencyId || !message.trim()) return; sendConversationMessage(selectedAgencyId, message); setMessage(''); };
+  const sendBroadcast = () => {
+    if (!broadcast.title.trim() || !broadcast.content.trim()) return;
+    saveNotification({ title: broadcast.title.trim(), content: broadcast.content.trim(), type: broadcast.type, recipientScope: broadcast.recipientScope, agencyId: broadcast.recipientScope === 'specific' ? broadcast.agencyId : undefined, scheduledDate: REFERENCE_TODAY }, true);
+    setShowBroadcast(false);
+    setBroadcast({ title: '', content: '', type: 'general', recipientScope: 'all', agencyId: agencies[0]?.id || '' });
   };
 
-  const openEditModal = (item: NotificationItem) => {
-    setEditingNotif(item);
-    setForm({
-      title: getLocalized(item.title, lang),
-      content: getLocalized(item.content, lang),
-      type: item.type,
-      recipientScope: item.recipientScope,
-      agencyId: item.agencyId || agencies[0]?.id || '',
-      scheduledDate: item.scheduledDate,
-    });
-    setShowModal(true);
-  };
-
-  const handleSave = (dispatchNow: boolean) => {
-    if (!form.title.trim() || !form.content.trim()) return;
-    saveNotification(
-      {
-        id: editingNotif?.id,
-        title: mergeLocalized(editingNotif?.title, form.title.trim(), lang),
-        content: mergeLocalized(editingNotif?.content, form.content.trim(), lang),
-        type: form.type,
-        recipientScope: form.recipientScope,
-        agencyId: form.recipientScope === 'specific' ? form.agencyId : undefined,
-        scheduledDate: form.scheduledDate,
-      },
-      dispatchNow
-    );
-    setShowModal(false);
-  };
-
-  const inputClass = 'ibonda-input';
-
-  return (
-    <div className="space-y-5">
-      <PageHeader
-        title={t.notifications.title}
-        subtitle={t.notifications.subtitle}
-        actions={
-          <button
-            type="button"
-            onClick={openCreateModal}
-            className="ibonda-btn-primary"
-          >
-            <Plus className="h-4 w-4" />
-            {t.notifications.createNotification}
-          </button>
-        }
-      />
-
-      {/* Honest Delivery Notice */}
-      <div className="flex items-start gap-2.5 rounded-xl border border-amber-300 bg-gradient-to-r from-[#FEF2D6] to-[#FDE7B6] px-4 py-3 text-xs font-semibold text-[#1F2937] shadow-xs">
-        <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#B45309]" />
-        <span>{t.notifications.honestDeliveryNotice}</span>
-      </div>
-
-      {/* Notifications History Table */}
-      <div className="ibonda-table-wrap">
-        <div className="ibonda-card-header px-5 py-3.5">
-          <h2 className="text-sm font-extrabold text-[#1F2937]">{t.notifications.historyTitle}</h2>
-        </div>
-        <div className="overflow-x-auto">
-          <table className="w-full border-collapse text-start text-xs">
-            <thead className="ibonda-table-head">
-              <tr>
-                <th className="px-4 py-3 text-start">{t.notifications.colTitle}</th>
-                <th className="px-4 py-3 text-start">{t.notifications.colType}</th>
-                <th className="px-4 py-3 text-start">{t.notifications.colRecipients}</th>
-                <th className="px-4 py-3 text-start">{t.notifications.colDate}</th>
-                <th className="px-4 py-3 text-start">{t.notifications.colStatus}</th>
-                <th className="px-4 py-3 text-end">{t.common.actions}</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-[#E3EAE5]">
-              {paginated.length === 0 ? (
-                <tr>
-                  <td colSpan={6} className="px-4 py-12 text-center text-[#374151]">
-                    <Bell className="mx-auto h-7 w-7 text-[#84B5B2]" />
-                    <p className="mt-2 font-semibold">{t.common.noResults}</p>
-                  </td>
-                </tr>
-              ) : (
-                paginated.map((item) => {
-                  const targetAg = item.agencyId
-                    ? agencies.find((a) => a.id === item.agencyId)
-                    : null;
-                  return (
-                    <tr key={item.id} className="ibonda-table-row transition-colors">
-                      <td className="px-4 py-3.5">
-                        <p className="font-extrabold text-[#1F2937]">{getLocalized(item.title, lang)}</p>
-                        <p className="mt-0.5 text-[11px] font-medium text-[#374151] line-clamp-1">{getLocalized(item.content, lang)}</p>
-                      </td>
-                      <td className="px-4 py-3.5 whitespace-nowrap">
-                        <span className="inline-flex items-center rounded-md border border-[#E3EAE5] bg-[#F5F7F5] px-2.5 py-0.5 text-[11px] font-bold text-[#12352B]">
-                          {t.notificationType[item.type]}
-                        </span>
-                      </td>
-                      <td className="px-4 py-3.5 whitespace-nowrap">
-                        <span className="inline-flex items-center rounded-md border border-[#C2410C] bg-[#FED7AA] px-2.5 py-0.5 text-[11px] font-bold text-[#1F2937]">
-                          {item.recipientScope === 'all'
-                            ? t.notifications.allAgencies
-                            : targetAg
-                            ? getLocalized(targetAg.name, lang)
-                            : t.notifications.specificAgency}
-                        </span>
-                      </td>
-                      <td className="px-4 py-3.5 font-mono text-[11px] font-semibold text-[#1F2937] tabular-nums whitespace-nowrap">
-                        {item.dispatchedAt || item.scheduledDate}
-                      </td>
-                      <td className="px-4 py-3.5">
-                        <StatusLabel
-                          tone={item.status === 'draft' ? 'slate' : 'amber'}
-                          icon={item.status === 'draft' ? 'clock' : 'alert'}
-                          label={t.notificationStatus[item.status]}
-                        />
-                      </td>
-                      <td className="px-4 py-3.5">
-                        <div className="flex items-center justify-end gap-1.5">
-                          {item.status === 'draft' && (
-                            <>
-                              <button
-                                type="button"
-                                onClick={() => openEditModal(item)}
-                                className="rounded-md border border-[#E3EAE5] bg-white p-1.5 text-[#1F2937] transition-colors hover:bg-[#EAF0EC]"
-                                title={t.common.edit}
-                              >
-                                <Edit3 className="h-3.5 w-3.5" />
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => dispatchExistingNotification(item.id)}
-                                className="inline-flex items-center gap-1 rounded-md bg-[#EA580C] px-2.5 py-1 text-[11px] font-bold text-white shadow-xs transition-colors hover:bg-[#C2410C] whitespace-nowrap"
-                              >
-                                <Send className="h-3 w-3" />
-                                {t.notifications.dispatchAction}
-                              </button>
-                            </>
-                          )}
-                        </div>
-                      </td>
-                    </tr>
-                  );
-                })
-              )}
-            </tbody>
-          </table>
-        </div>
-
-        <TablePagination
-          totalItems={notifications.length}
-          pageSize={PAGE_SIZE}
-          currentPage={page}
-          onPageChange={setPage}
-        />
-      </div>
-
-      {/* Create/Edit Notification Modal */}
-      <Modal
-        open={showModal}
-        onClose={() => setShowModal(false)}
-        title={editingNotif ? t.notifications.editNotification : t.notifications.createNotification}
-        maxWidthClass="max-w-xl"
-        footer={
-          <>
-            <button
-              type="button"
-              onClick={() => setShowModal(false)}
-              className="ibonda-btn-secondary"
-            >
-              {t.common.cancel}
-            </button>
-            <button
-              type="button"
-              onClick={() => handleSave(false)}
-              className="ibonda-btn-secondary font-bold"
-            >
-              {t.notifications.saveDraft}
-            </button>
-            <button
-              type="button"
-              onClick={() => handleSave(true)}
-              className="ibonda-btn-primary"
-            >
-              <Send className="h-3.5 w-3.5" />
-              {t.notifications.dispatchAction}
-            </button>
-          </>
-        }
-      >
-        <div className="space-y-4">
-          <div>
-            <label className="mb-1 block text-xs font-semibold text-[#1F2937]">{t.notifications.notifTitle} *</label>
-            <input
-              type="text"
-              required
-              value={form.title}
-              onChange={(e) => setForm({ ...form, title: e.target.value })}
-              className={inputClass}
-            />
-          </div>
-
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <div>
-              <label className="mb-1 block text-xs font-semibold text-[#1F2937]">{t.notifications.notifType}</label>
-              <select
-                value={form.type}
-                onChange={(e) => setForm({ ...form, type: e.target.value as NotificationType })}
-                className={inputClass}
-              >
-                {(
-                  [
-                    'general',
-                    'agency_specific',
-                    'subscription',
-                    'payment',
-                    'maintenance',
-                    'update',
-                    'admin',
-                  ] as NotificationType[]
-                ).map((tp) => (
-                  <option key={tp} value={tp}>
-                    {t.notificationType[tp]}
-                  </option>
-                ))}
-              </select>
-            </div>
-            <div>
-              <label className="mb-1 block text-xs font-semibold text-[#1F2937]">{t.notifications.scheduledDate}</label>
-              <input
-                type="date"
-                value={form.scheduledDate}
-                onChange={(e) => setForm({ ...form, scheduledDate: e.target.value })}
-                className={`${inputClass} font-mono`}
-              />
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <div>
-              <label className="mb-1 block text-xs font-semibold text-[#1F2937]">{t.notifications.recipientScope}</label>
-              <select
-                value={form.recipientScope}
-                onChange={(e) =>
-                  setForm({ ...form, recipientScope: e.target.value as 'all' | 'specific' })
-                }
-                className={inputClass}
-              >
-                <option value="all">{t.notifications.allAgencies}</option>
-                <option value="specific">{t.notifications.specificAgency}</option>
-              </select>
-            </div>
-            {form.recipientScope === 'specific' && (
-              <div>
-                <label className="mb-1 block text-xs font-semibold text-[#1F2937]">{t.agencies.colAgency}</label>
-                <select
-                  value={form.agencyId}
-                  onChange={(e) => setForm({ ...form, agencyId: e.target.value })}
-                  className={inputClass}
-                >
-                  {agencies.map((a) => (
-                    <option key={a.id} value={a.id}>
-                      {getLocalized(a.name, lang)}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            )}
-          </div>
-
-          <div>
-            <label className="mb-1 block text-xs font-semibold text-[#1F2937]">{t.notifications.notifContent} *</label>
-            <textarea
-              rows={4}
-              required
-              value={form.content}
-              onChange={(e) => setForm({ ...form, content: e.target.value })}
-              className={inputClass}
-            />
-          </div>
-        </div>
-      </Modal>
+  return <div className="space-y-5">
+    <div className="flex flex-wrap items-center justify-between gap-3">
+      <div><h1 className="text-xl font-extrabold text-[#172B24]">{t.notifications.title}</h1><p className="mt-1 text-sm text-[#64746B]">{ar ? 'مركز التواصل مع الوكالات والإعلانات' : lang === 'fr' ? 'Centre de messagerie et annonces aux agences' : 'Agency conversations and platform announcements'}</p></div>
+      <button onClick={() => setShowBroadcast(true)} className="ibonda-btn-primary"><Megaphone className="h-4 w-4"/>{labels.broadcast}</button>
     </div>
-  );
+    <div className="flex flex-wrap items-center gap-2 rounded-xl border border-[#E2EAE4] bg-white p-2">
+      <button onClick={() => setTab('inbox')} className={`inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-bold ${tab === 'inbox' ? 'bg-[#123D30] text-white' : 'text-[#52645A] hover:bg-[#F1F5F2]'}`}><Inbox className="h-4 w-4"/>{labels.inbox}<span className="rounded-full bg-white/20 px-2 py-0.5 text-xs">{conversationMessages.filter(m => m.sender === 'agency' && !m.read).length}</span></button>
+      <button onClick={() => setTab('sent')} className={`inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-bold ${tab === 'sent' ? 'bg-[#123D30] text-white' : 'text-[#52645A] hover:bg-[#F1F5F2]'}`}><Send className="h-4 w-4"/>{labels.sent}</button>
+    </div>
+    {tab === 'inbox' ? <div className="grid min-h-[620px] overflow-hidden rounded-2xl border border-[#E0E8E2] bg-white shadow-sm lg:grid-cols-[320px_minmax(0,1fr)]">
+      <aside className="border-b border-[#E5ECE7] lg:border-b-0 lg:border-e">
+        <div className="border-b border-[#E5ECE7] p-4"><h2 className="mb-3 text-sm font-extrabold text-[#1C3328]">{labels.inbox}</h2><div className="relative"><Search className="absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#829188]"/><input value={search} onChange={e => setSearch(e.target.value)} placeholder={labels.search} className="ibonda-input ps-9"/></div></div>
+        <div className="max-h-[540px] overflow-y-auto">{filteredAgencies.map(agency => { const last = lastMessage(agency.id); const unread = unreadCount(agency.id); return <button key={agency.id} onClick={() => openChat(agency.id)} className={`flex w-full items-center gap-3 border-b border-[#F0F3F1] p-4 text-start transition-colors ${selectedAgencyId === agency.id ? 'bg-[#EDF5EF]' : 'hover:bg-[#F8FAF8]'}`}><div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-sm font-extrabold text-white" style={{backgroundColor: agency.logoColor || '#315D4B'}}>{getLocalized(agency.logoInitials,lang)}</div><div className="min-w-0 flex-1"><div className="flex items-center justify-between gap-2"><p className="truncate text-sm font-bold text-[#20352A]">{getLocalized(agency.name,lang)}</p>{last && <span className="text-[10px] text-[#819087]">{formatTime(last.createdAt)}</span>}</div><div className="mt-1 flex items-center justify-between gap-2"><p className="truncate text-xs text-[#718078]">{last ? last.content : (ar ? 'ابدأ محادثة جديدة' : 'Start a conversation')}</p>{unread > 0 && <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-[#198754] px-1 text-[10px] font-bold text-white">{unread}</span>}</div></div></button>; })}{filteredAgencies.length === 0 && <p className="p-6 text-center text-sm text-[#7B8981]">{labels.noChats}</p>}</div>
+      </aside>
+      <section className="flex min-h-[560px] flex-col">
+        {activeAgency ? <><header className="flex items-center gap-3 border-b border-[#E5ECE7] px-5 py-4"><div className="flex h-10 w-10 items-center justify-center rounded-full text-sm font-bold text-white" style={{backgroundColor: activeAgency.logoColor || '#315D4B'}}>{getLocalized(activeAgency.logoInitials,lang)}</div><div><h3 className="text-sm font-extrabold text-[#20352A]">{getLocalized(activeAgency.name,lang)}</h3><p className="text-xs text-[#829087]">{getLocalized(activeAgency.city,lang)} · {activeAgency.status}</p></div></header>
+          <div className="flex-1 space-y-4 overflow-y-auto bg-[#F4F7F4] p-4 sm:p-6">{activeMessages.length === 0 ? <div className="flex h-full min-h-64 flex-col items-center justify-center text-center text-[#87948C]"><MessageCircle className="mb-3 h-10 w-10"/><p className="text-sm font-semibold">{labels.choose}</p></div> : activeMessages.map(item => <div key={item.id} className={`flex ${item.sender === 'admin' ? 'justify-end' : 'justify-start'}`}><div className={`max-w-[85%] rounded-2xl px-4 py-3 shadow-sm sm:max-w-[72%] ${item.sender === 'admin' ? 'rounded-ee-sm bg-[#D9F4D1] text-[#20382A]' : 'rounded-es-sm border border-[#E7ECE8] bg-white text-[#293A31]'}`}><p className="whitespace-pre-wrap break-words text-sm leading-6">{item.content}</p><div className="mt-1 flex items-center justify-end gap-1 text-[10px] text-[#7C8B81]">{formatTime(item.createdAt)}{item.sender === 'admin' && <CheckCheck className="h-3.5 w-3.5 text-[#3D8C68]"/>}</div></div></div>)}</div>
+          <form onSubmit={e => {e.preventDefault();handleSend();}} className="flex items-end gap-2 border-t border-[#E5ECE7] bg-white p-3 sm:p-4"><textarea value={message} onChange={e => setMessage(e.target.value)} onKeyDown={e => {if(e.key === 'Enter' && !e.shiftKey){e.preventDefault();handleSend();}}} rows={1} placeholder={labels.type} className="ibonda-input min-h-11 flex-1 resize-y"/><button type="submit" disabled={!message.trim()} className="flex h-11 items-center gap-2 rounded-xl bg-[#146044] px-4 text-sm font-bold text-white disabled:cursor-not-allowed disabled:opacity-40"><Send className="h-4 w-4"/><span className="hidden sm:inline">{labels.send}</span></button></form>
+        </> : <div className="flex flex-1 items-center justify-center text-sm text-[#839087]">{labels.choose}</div>}
+      </section>
+    </div> : <div className="space-y-3"><p className="text-sm text-[#718078]">{labels.sentInfo}</p>{notifications.filter(n => n.status !== 'draft').length === 0 ? <div className="rounded-2xl border border-dashed border-[#D8E2DB] bg-white p-12 text-center text-sm text-[#87948C]"><Bell className="mx-auto mb-2 h-8 w-8"/>{labels.noSent}</div> : notifications.filter(n => n.status !== 'draft').map(item => {const agency = agencies.find(a => a.id === item.agencyId);return <article key={item.id} className="rounded-xl border border-[#E2EAE4] bg-white p-4"><div className="flex flex-wrap items-center justify-between gap-2"><div className="font-bold text-[#20352A]">{getLocalized(item.title,lang)}</div><span className="rounded-full bg-[#EAF4ED] px-3 py-1 text-xs font-bold text-[#286244]">{labels.queued}</span></div><p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-[#52645A]">{getLocalized(item.content,lang)}</p><div className="mt-3 flex flex-wrap gap-3 text-xs text-[#829087]"><span>{item.recipientScope === 'all' ? labels.all : agency ? getLocalized(agency.name,lang) : labels.one}</span><span>{item.dispatchedAt || item.scheduledDate}</span></div></article>;})}</div>}
+    {showBroadcast && <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"><div className="w-full max-w-lg rounded-2xl bg-white p-5 shadow-2xl"><div className="mb-4 flex items-center justify-between"><h2 className="text-lg font-extrabold text-[#20352A]">{labels.broadcast}</h2><button onClick={() => setShowBroadcast(false)} className="rounded-lg p-2 hover:bg-gray-100"><X className="h-5 w-5"/></button></div><div className="space-y-3"><input value={broadcast.title} onChange={e => setBroadcast({...broadcast,title:e.target.value})} placeholder={labels.title} className="ibonda-input"/><select value={broadcast.recipientScope} onChange={e => setBroadcast({...broadcast,recipientScope:e.target.value as 'all'|'specific'})} className="ibonda-input"><option value="all">{labels.all}</option><option value="specific">{labels.one}</option></select>{broadcast.recipientScope === 'specific' && <select value={broadcast.agencyId} onChange={e => setBroadcast({...broadcast,agencyId:e.target.value})} className="ibonda-input">{agencies.map(a => <option key={a.id} value={a.id}>{getLocalized(a.name,lang)}</option>)}</select>}<select value={broadcast.type} onChange={e => setBroadcast({...broadcast,type:e.target.value as NotificationType})} className="ibonda-input">{(['general','agency_specific','subscription','payment','maintenance','update','admin'] as NotificationType[]).map(type => <option key={type} value={type}>{type.replace('_',' ')}</option>)}</select><textarea rows={4} value={broadcast.content} onChange={e => setBroadcast({...broadcast,content:e.target.value})} placeholder={labels.content} className="ibonda-input"/></div><div className="mt-5 flex justify-end gap-2"><button onClick={() => setShowBroadcast(false)} className="ibonda-btn-secondary">{labels.cancel}</button><button onClick={sendBroadcast} disabled={!broadcast.title.trim() || !broadcast.content.trim()} className="ibonda-btn-primary"><Send className="h-4 w-4"/>{labels.save}</button></div></div></div>}
+    <p className="text-xs text-[#8A978F]">{labels.deliveredNote}</p>
+  </div>;
 }
