@@ -160,57 +160,56 @@ export function SmoothAreaChart({
 
 export function GroupedComparisonChart({
   data,
-  primaryColor = '#0D7A72',
-  secondaryColor = '#DF4416',
-  primaryLabel = 'A',
-  secondaryLabel = 'B',
+  primaryColor = '#EA580C',
+  secondaryColor = '#15803D',
+  primaryLabel = 'Trials',
+  secondaryLabel = 'Paid',
 }: ChartProps) {
   const maxVal = Math.max(1, ...data.flatMap((d) => [d.value, d.secondaryValue || 0]));
   const totalPrimary = data.reduce((sum, d) => sum + d.value, 0);
   const totalSecondary = data.reduce((sum, d) => sum + (d.secondaryValue || 0), 0);
   return (
-    <div className="flex flex-col gap-4" dir="ltr">
-      <div className="grid grid-cols-2 gap-3">
-        <div className="rounded-xl px-3 py-2.5" style={{ backgroundColor: primaryColor + '12' }}>
-          <div className="mb-1 flex items-center gap-2 text-[10px] font-bold text-[#607168]">
-            <span className="h-2 w-2 rounded-full" style={{ backgroundColor: primaryColor }} />{primaryLabel}
-          </div>
-          <div className="text-xl font-black tabular-nums" style={{ color: primaryColor }}>{totalPrimary.toLocaleString()}</div>
+    <div className="w-full space-y-3" dir="ltr">
+      <div className="grid grid-cols-2 gap-2">
+        <div className="rounded-xl border border-[#E8EFEB] bg-white p-2.5 shadow-sm">
+          <div className="flex items-center gap-1.5 text-[10px] font-bold text-[#64746B]"><span className="h-2 w-2 rounded-full" style={{backgroundColor:primaryColor}}/>{primaryLabel}</div>
+          <div className="mt-1 text-lg font-black tabular-nums" style={{color:primaryColor}}>{totalPrimary.toLocaleString()}</div>
         </div>
-        <div className="rounded-xl px-3 py-2.5" style={{ backgroundColor: secondaryColor + '12' }}>
-          <div className="mb-1 flex items-center gap-2 text-[10px] font-bold text-[#607168]">
-            <span className="h-2 w-2 rounded-full" style={{ backgroundColor: secondaryColor }} />{secondaryLabel}
-          </div>
-          <div className="text-xl font-black tabular-nums" style={{ color: secondaryColor }}>{totalSecondary.toLocaleString()}</div>
+        <div className="rounded-xl border border-[#E8EFEB] bg-white p-2.5 shadow-sm">
+          <div className="flex items-center gap-1.5 text-[10px] font-bold text-[#64746B]"><span className="h-2 w-2 rounded-full" style={{backgroundColor:secondaryColor}}/>{secondaryLabel}</div>
+          <div className="mt-1 text-lg font-black tabular-nums" style={{color:secondaryColor}}>{totalSecondary.toLocaleString()}</div>
         </div>
       </div>
-      <div className="relative flex h-52 items-end gap-1 rounded-2xl border border-[#E8EFEB] bg-gradient-to-b from-[#F7FAF8] to-white px-2 pt-5 pb-2 sm:gap-2">
-        <div className="pointer-events-none absolute inset-x-2 top-5 bottom-8 flex flex-col justify-between">
-          {[100, 75, 50, 25, 0].map((v) => <div key={v} className="border-t border-dashed border-[#E2EAE5]]" />)}
+      <div className="relative flex h-56 items-end gap-1 rounded-2xl border border-[#E7EFEB] bg-gradient-to-b from-[#F7FAF9] to-white px-1.5 pt-6 pb-2 sm:gap-2 sm:px-2">
+        <div className="pointer-events-none absolute inset-x-2 top-6 bottom-8 flex flex-col justify-between">
+          {[100,75,50,25,0].map(t=><div key={t} className="border-t border-dashed border-[#DFE9E4]"/>)}
         </div>
         {data.map((d) => {
-          const first = (d.value / maxVal) * 100;
-          const second = ((d.secondaryValue || 0) / maxVal) * 100;
+          const a=(d.value/maxVal)*100;
+          const b=((d.secondaryValue||0)/maxVal)*100;
           return (
             <div key={d.label} className="relative z-[1] flex h-full min-w-0 flex-1 flex-col items-center justify-end">
-              <div className="mb-1 flex h-4 w-full items-center justify-center gap-1 overflow-visible">
-                <span className="text-[8px] font-extrabold tabular-nums sm:text-[10px]" style={{ color: primaryColor }}>{d.value}</span>
-                <span className="text-[8px] text-[#A0ACA5]">/</span>
-                <span className="text-[8px] font-extrabold tabular-nums sm:text-[10px]" style={{ color: secondaryColor }}>{d.secondaryValue || 0}</span>
+              <div className="mb-1 flex h-4 w-full items-center justify-center gap-0.5 whitespace-nowrap">
+                <span className="text-[8px] font-black tabular-nums sm:text-[9px]" style={{color:primaryColor}}>{d.value}</span>
+                <span className="text-[8px] text-slate-400">·</span>
+                <span className="text-[8px] font-black tabular-nums sm:text-[9px]" style={{color:secondaryColor}}>{d.secondaryValue||0}</span>
               </div>
-              <div className="flex h-[76%] w-full items-end justify-center gap-1">
-                <div className="w-full max-w-[20px] rounded-t-md transition-all duration-300" style={{ height: `${Math.max(d.value > 0 ? 3 : 0, first)}%`, background: `linear-gradient(180deg,${primaryColor}B8,${primaryColor})`, boxShadow: `0 3px 8px ${primaryColor}20` }} title={`${primaryLabel}: ${d.value}`} />
-                <div className="w-full max-w-[20px] rounded-t-md transition-all duration-300" style={{ height: `${Math.max((d.secondaryValue || 0) > 0 ? 3 : 0, second)}%`, background: `linear-gradient(180deg,${secondaryColor}B8,${secondaryColor})`, boxShadow: `0 3px 8px ${secondaryColor}20` }} title={`${secondaryLabel}: ${d.secondaryValue || 0}`} />
+              <div className="flex h-[78%] w-full items-end justify-center gap-0.5 sm:gap-1">
+                <div className="w-full max-w-[22px] rounded-t-md transition-all duration-300" style={{height:`${Math.max(d.value>0?3:0,a)}%`,background:`linear-gradient(180deg,${primaryColor}B8,${primaryColor})`,boxShadow:`0 3px 8px ${primaryColor}20`}} title={`${primaryLabel}: ${d.value}`}/>
+                <div className="w-full max-w-[22px] rounded-t-md transition-all duration-300" style={{height:`${Math.max((d.secondaryValue||0)>0?3:0,b)}%`,background:`linear-gradient(180deg,${secondaryColor}B8,${secondaryColor})`,boxShadow:`0 3px 8px ${secondaryColor}20`}} title={`${secondaryLabel}: ${d.secondaryValue||0}`}/>
               </div>
-              <span className="mt-2 whitespace-nowrap text-[9px] font-extrabold text-[#53675C] sm:text-[10px]">{d.label}</span>
+              <span className="mt-2 whitespace-nowrap text-[8px] font-extrabold text-[#52675C] sm:text-[10px]">{d.label}</span>
             </div>
           );
         })}
       </div>
+      <div className="flex flex-wrap justify-center gap-4 text-[10px] font-bold text-[#52675C]">
+        <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm" style={{backgroundColor:primaryColor}}/>{primaryLabel}</span>
+        <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm" style={{backgroundColor:secondaryColor}}/>{secondaryLabel}</span>
+      </div>
     </div>
   );
 }
-
 
 export function ExpiredSubscriptionsChart({
   data,
@@ -221,58 +220,52 @@ export function ExpiredSubscriptionsChart({
   expiredLabel?: string;
   renewedLabel?: string;
 }) {
-  const [hovered, setHovered] = useState<number | null>(null);
   const maxVal = Math.max(1, ...data.flatMap((d) => [d.value, d.secondaryValue || 0]));
   const expiredTotal = data.reduce((sum, d) => sum + d.value, 0);
   const renewedTotal = data.reduce((sum, d) => sum + (d.secondaryValue || 0), 0);
+  const expiredColor = '#E5485D';
+  const renewedColor = '#16A36A';
   return (
-    <div className="space-y-4" dir="ltr">
-      <div className="grid grid-cols-2 gap-3">
-        <div className="rounded-xl border border-rose-100 bg-gradient-to-br from-rose-50 to-white p-3">
-          <div className="flex items-center gap-2 text-[10px] font-bold text-rose-500"><span className="h-2 w-2 rounded-full bg-rose-500"/>{expiredLabel}</div>
-          <div className="mt-1 text-xl font-black text-rose-700 tabular-nums">{expiredTotal.toLocaleString()}</div>
+    <div className="w-full space-y-3" dir="ltr">
+      <div className="grid grid-cols-2 gap-2">
+        <div className="rounded-xl border border-rose-100 bg-white p-2.5 shadow-sm">
+          <div className="flex items-center gap-1.5 text-[10px] font-bold text-rose-500"><span className="h-2 w-2 rounded-full bg-rose-500"/>{expiredLabel}</div>
+          <div className="mt-1 text-lg font-black text-rose-700 tabular-nums">{expiredTotal.toLocaleString()}</div>
         </div>
-        <div className="rounded-xl border border-emerald-100 bg-gradient-to-br from-emerald-50 to-white p-3">
-          <div className="flex items-center gap-2 text-[10px] font-bold text-emerald-600"><span className="h-2 w-2 rounded-full bg-emerald-500"/>{renewedLabel}</div>
-          <div className="mt-1 text-xl font-black text-emerald-700 tabular-nums">{renewedTotal.toLocaleString()}</div>
+        <div className="rounded-xl border border-emerald-100 bg-white p-2.5 shadow-sm">
+          <div className="flex items-center gap-1.5 text-[10px] font-bold text-emerald-600"><span className="h-2 w-2 rounded-full bg-emerald-500"/>{renewedLabel}</div>
+          <div className="mt-1 text-lg font-black text-emerald-700 tabular-nums">{renewedTotal.toLocaleString()}</div>
         </div>
       </div>
-      <div className="relative flex h-60 items-end gap-1 rounded-2xl border border-[#E8EFEB] bg-gradient-to-b from-[#FFF9FA] via-white to-[#F7FCF9] px-2 pt-6 pb-2 sm:gap-2">
-        <div className="pointer-events-none absolute inset-x-2 top-6 bottom-9 flex flex-col justify-between">
-          {[100,75,50,25,0].map(v=><div key={v} className="border-t border-dashed border-[#E2EAE5"/>)}
+      <div className="relative flex h-56 items-end gap-1 rounded-2xl border border-[#E7EFEB] bg-gradient-to-b from-[#F7FAF9] to-white px-1.5 pt-6 pb-2 sm:gap-2 sm:px-2">
+        <div className="pointer-events-none absolute inset-x-2 top-6 bottom-8 flex flex-col justify-between">
+          {[100,75,50,25,0].map(t=><div key={t} className="border-t border-dashed border-[#DFE9E4"/>)}
         </div>
-        {data.map((d, idx) => {
-          const exPct = (d.value / maxVal) * 100;
-          const rePct = ((d.secondaryValue || 0) / maxVal) * 100;
-          const isActive = hovered === idx;
+        {data.map((d) => {
+          const a=(d.value/maxVal)*100;
+          const b=((d.secondaryValue||0)/maxVal)*100;
           return (
-            <div key={d.label} className="relative z-[1] flex h-full min-w-0 flex-1 flex-col items-center justify-end" onMouseEnter={() => setHovered(idx)} onMouseLeave={() => setHovered(null)}>
-              <div className="mb-1 flex h-4 items-center justify-center gap-1 whitespace-nowrap">
-                <span className="text-[8px] font-black text-rose-600 sm:text-[10px]">{d.value}</span>
-                <span className="text-[8px] text-slate-300">/</span>
-                <span className="text-[8px] font-black text-emerald-600 sm:text-[10px]">{d.secondaryValue || 0}</span>
+            <div key={d.label} className="relative z-[1] flex h-full min-w-0 flex-1 flex-col items-center justify-end">
+              <div className="mb-1 flex h-4 w-full items-center justify-center gap-0.5 whitespace-nowrap">
+                <span className="text-[8px] font-black tabular-nums sm:text-[9px]" style={{color:expiredColor}}>{d.value}</span>
+                <span className="text-[8px] text-slate-400">·</span>
+                <span className="text-[8px] font-black tabular-nums sm:text-[9px]" style={{color:renewedColor}}>{d.secondaryValue||0}</span>
               </div>
               <div className="flex h-[78%] w-full items-end justify-center gap-0.5 sm:gap-1">
-                <div className="w-full max-w-[18px] rounded-t-md bg-gradient-to-t from-rose-600 to-rose-400 transition-all duration-300" style={{height:`${Math.max(d.value>0?2:0,exPct)}%`, opacity:isActive?1:.8, boxShadow:isActive?'0 4px 12px rgba(225,29,72,.25)':'none'}}/>
-                <div className="w-full max-w-[18px] rounded-t-md bg-gradient-to-t from-emerald-600 to-emerald-400 transition-all duration-300" style={{height:`${Math.max((d.secondaryValue||0)>0?2:0,rePct)}%`, opacity:isActive?1:.8, boxShadow:isActive?'0 4px 12px rgba(16,185,129,.25)':'none'}}/>
+                <div className="w-full max-w-[22px] rounded-t-md transition-all duration-300" style={{height:`${Math.max(d.value>0?3:0,a)}%`,background:`linear-gradient(180deg,${expiredColor}B8,${expiredColor})`,boxShadow:`0 3px 8px ${expiredColor}20`}} title={`${expiredLabel}: ${d.value}`}/>
+                <div className="w-full max-w-[22px] rounded-t-md transition-all duration-300" style={{height:`${Math.max((d.secondaryValue||0)>0?3:0,b)}%`,background:`linear-gradient(180deg,${renewedColor}B8,${renewedColor})`,boxShadow:`0 3px 8px ${renewedColor}20`}} title={`${renewedLabel}: ${d.secondaryValue||0}`}/>
               </div>
               <span className="mt-2 whitespace-nowrap text-[8px] font-extrabold text-[#52675C] sm:text-[10px]">{d.label}</span>
             </div>
           );
         })}
       </div>
-      <div className="flex flex-wrap items-center justify-center gap-4 text-[10px] font-bold text-[#586B60]">
+      <div className="flex flex-wrap justify-center gap-4 text-[10px] font-bold text-[#52675C]">
         <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm bg-rose-500"/>{expiredLabel}</span>
         <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm bg-emerald-500"/>{renewedLabel}</span>
       </div>
     </div>
   );
-}
-
-export interface SegmentItem {
-  label: string;
-  value: number;
-  color: string;
 }
 
 export function HorizontalDistributionList({ items }: { items: SegmentItem[] }) {
