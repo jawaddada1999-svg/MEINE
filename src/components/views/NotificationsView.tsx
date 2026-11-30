@@ -1,109 +1,241 @@
 import React, { useMemo, useState } from 'react';
-import { Bell, Search, Send, MessageCircle, Megaphone, Inbox, CheckCheck, X, Paperclip, MoreHorizontal, CirclePlus, ArrowUpRight } from 'lucide-react';
+import {
+  Bell, Search, Send, Megaphone, Plus, X, CalendarClock, Archive,
+  ArchiveRestore, FileText, AlertTriangle, ShieldAlert, CalendarCheck,
+  CheckCircle2, Clock3, Users, ChevronDown, ExternalLink, Info, Filter,
+  Layers3, Mail, Smartphone, Eye, BellRing
+} from 'lucide-react';
 import { useIbonda } from '../../store/IbondaStore';
-import { NotificationType } from '../../types/ibonda';
+import { NotificationType, NotificationPriority } from '../../types/ibonda';
 import { getLocalized } from '../../utils/formatters';
 import { REFERENCE_TODAY } from '../../data/seedData';
 
-interface NotificationsViewProps {
+type ViewTab = 'all' | 'drafts' | 'scheduled' | 'archive';
+type BroadcastForm = {
+  title: string;
+  content: string;
+  type: NotificationType;
+  recipientScope: 'all' | 'specific';
+  agencyId: string;
+  priority: NotificationPriority;
+  scheduledDate: string;
+  actionLabel: string;
+  actionUrl: string;
+  expiresAt: string;
+};
+
+export function NotificationsView({ openCreateOnMount, onConsumeOpenCreate }: {
   openCreateOnMount?: boolean;
   onConsumeOpenCreate?: () => void;
-}
-
-export function NotificationsView({ openCreateOnMount, onConsumeOpenCreate }: NotificationsViewProps) {
-  const { agencies, notifications, conversationMessages, lang, t, saveNotification, sendConversationMessage, markConversationRead } = useIbonda();
-  const [tab, setTab] = useState<'inbox' | 'sent'>('inbox');
-  const [selectedAgencyId, setSelectedAgencyId] = useState<string | null>(agencies[0]?.id || null);
-  const [search, setSearch] = useState('');
-  const [message, setMessage] = useState('');
-  const [showBroadcast, setShowBroadcast] = useState(Boolean(openCreateOnMount));
-  const [broadcast, setBroadcast] = useState({ title: '', content: '', type: 'general' as NotificationType, recipientScope: 'all' as 'all' | 'specific', agencyId: agencies[0]?.id || '' });
+}) {
+  const { agencies, notifications, lang, t, saveNotification, archiveNotification } = useIbonda();
   const ar = lang === 'ar';
-  const labels = ar
-    ? { inbox: 'الوارد', sent: 'المرسلة', search: 'ابحث عن وكالة...', noChats: 'لا توجد محادثات مطابقة', choose: 'اختر محادثة للبدء', type: 'اكتب رسالتك هنا...', send: 'إرسال', broadcast: 'إعلان جديد', all: 'جميع الوكالات', one: 'وكالة محددة', title: 'عنوان الإعلان', content: 'محتوى الرسالة', save: 'إرسال الإعلان', cancel: 'إلغاء', unread: 'غير مقروءة', sentInfo: 'الإعلانات والتحديثات التي أرسلتها للوكالات', noSent: 'لا توجد إعلانات مرسلة بعد', queued: 'تمت إضافته لقائمة الإرسال', deliveredNote: 'معاينة تجريبية — التراسل الفعلي بين لوحة الإدارة والوكالات يحتاج إلى ربط قاعدة البيانات والخدمة اللحظية.' , conversations:'المحادثات', online:'مركز التواصل', start:'تواصل مباشرة مع الوكالات من مكان واحد', today:'اليوم', announcement:'إعلان المنصة', allMessages:'كل الرسائل'}
-    : lang === 'fr'
-    ? { inbox: 'Boîte de réception', sent: 'Envoyés', search: 'Rechercher une agence...', noChats: 'Aucune conversation trouvée', choose: 'Sélectionnez une conversation', type: 'Écrire votre message...', send: 'Envoyer', broadcast: 'Nouvelle annonce', all: 'Toutes les agences', one: 'Agence spécifique', title: 'Titre de l’annonce', content: 'Contenu du message', save: 'Envoyer', cancel: 'Annuler', unread: 'Non lus', sentInfo: 'Annonces et mises à jour envoyées aux agences', noSent: 'Aucune annonce envoyée', queued: 'Ajouté à la file', deliveredNote: 'Aperçu démo — la messagerie réelle nécessite une base de données partagée et un service temps réel.', conversations:'Conversations',online:'Centre de communication',start:'Échangez avec vos agences depuis un seul endroit',today:'Aujourd’hui',announcement:'Annonce plateforme',allMessages:'Tous les messages'}
-    : { inbox: 'Inbox', sent: 'Sent', search: 'Search agencies...', noChats: 'No matching conversations', choose: 'Select a conversation to start', type: 'Write your message...', send: 'Send message', broadcast: 'New announcement', all: 'All agencies', one: 'Specific agency', title: 'Announcement title', content: 'Message content', save: 'Send announcement', cancel: 'Cancel', unread: 'Unread', sentInfo: 'Announcements and updates sent to agencies', noSent: 'No announcements sent yet', queued: 'Added to send queue', deliveredNote: 'Demo preview — live agency messaging requires a shared database and real-time service.', conversations:'Conversations',online:'Communication hub',start:'Talk to every agency from one place',today:'Today',announcement:'Platform announcement',allMessages:'All messages'};
+  const fr = lang === 'fr';
+  const [tab, setTab] = useState<ViewTab>('all');
+  const [search, setSearch] = useState('');
+  const [typeFilter, setTypeFilter] = useState('all');
+  const [priorityFilter, setPriorityFilter] = useState('all');
+  const [showComposer, setShowComposer] = useState(Boolean(openCreateOnMount));
+  const [scheduleMode, setScheduleMode] = useState(false);
+  const [form, setForm] = useState<BroadcastForm>({
+    title: '', content: '', type: 'general', recipientScope: 'all',
+    agencyId: agencies[0]?.id || '', priority: 'normal',
+    scheduledDate: '', actionLabel: '', actionUrl: '', expiresAt: ''
+  });
 
-  React.useEffect(() => { if (openCreateOnMount) { setShowBroadcast(true); onConsumeOpenCreate?.(); } }, [openCreateOnMount, onConsumeOpenCreate]);
-  const filteredAgencies = useMemo(() => agencies.filter((agency) => getLocalized(agency.name, lang).toLowerCase().includes(search.toLowerCase())), [agencies, search, lang]);
-  const activeAgency = agencies.find((agency) => agency.id === selectedAgencyId);
-  const activeMessages = conversationMessages.filter((item) => item.agencyId === selectedAgencyId).sort((a,b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime());
-  const lastMessage = (id: string) => conversationMessages.filter((item) => item.agencyId === id).sort((a,b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())[0];
-  const unreadCount = (id: string) => conversationMessages.filter((item) => item.agencyId === id && item.sender === 'agency' && !item.read).length;
-  const unreadTotal = conversationMessages.filter(m => m.sender === 'agency' && !m.read).length;
-  const formatTime = (value: string) => new Date(value).toLocaleTimeString(lang === 'ar' ? 'ar-MA' : lang === 'fr' ? 'fr-FR' : 'en-US', { hour: '2-digit', minute: '2-digit' });
-  const formatDate = (value: string) => new Date(value).toLocaleDateString(lang === 'ar' ? 'ar-MA' : lang === 'fr' ? 'fr-FR' : 'en-US', { day:'numeric', month:'short' });
-  const openChat = (id: string) => { setSelectedAgencyId(id); markConversationRead(id); };
-  const handleSend = () => { if (!selectedAgencyId || !message.trim()) return; sendConversationMessage(selectedAgencyId, message); setMessage(''); };
-  const sendBroadcast = () => {
-    if (!broadcast.title.trim() || !broadcast.content.trim()) return;
-    saveNotification({ title: broadcast.title.trim(), content: broadcast.content.trim(), type: broadcast.type, recipientScope: broadcast.recipientScope, agencyId: broadcast.recipientScope === 'specific' ? broadcast.agencyId : undefined, scheduledDate: REFERENCE_TODAY }, true);
-    setShowBroadcast(false);
-    setBroadcast({ title: '', content: '', type: 'general', recipientScope: 'all', agencyId: agencies[0]?.id || '' });
+  const labels = {
+    subtitle: ar ? 'إدارة الإعلانات والتنبيهات الموجهة إلى وكالات IBONDA.' : fr ? 'Gérez les annonces et alertes destinées aux agences IBONDA.' : 'Manage announcements and alerts sent to IBONDA agencies.',
+    create: ar ? 'إنشاء إشعار' : fr ? 'Créer une notification' : 'Create notification',
+    all: ar ? 'كل الإشعارات' : fr ? 'Toutes' : 'All notifications',
+    drafts: ar ? 'المسودات' : fr ? 'Brouillons' : 'Drafts',
+    scheduled: ar ? 'مجدولة' : fr ? 'Programmées' : 'Scheduled',
+    archive: ar ? 'الأرشيف' : fr ? 'Archives' : 'Archive',
+    search: ar ? 'ابحث بعنوان الإشعار...' : fr ? 'Rechercher une notification...' : 'Search notifications...',
+    allTypes: ar ? 'جميع الأنواع' : fr ? 'Tous les types' : 'All types',
+    allPriorities: ar ? 'كل مستويات الأهمية' : fr ? 'Toutes les priorités' : 'All priorities',
+    total: ar ? 'إجمالي الإشعارات' : fr ? 'Total notifications' : 'Total notifications',
+    sent: ar ? 'تمت إضافتها للإرسال' : fr ? 'Enregistrées pour envoi' : 'Queued for dispatch',
+    scheduledCount: ar ? 'الإشعارات المجدولة' : fr ? 'Notifications programmées' : 'Scheduled',
+    draftCount: ar ? 'المسودات' : fr ? 'Brouillons' : 'Drafts',
+    empty: ar ? 'لا توجد إشعارات في هذا القسم' : fr ? 'Aucune notification dans cette section' : 'No notifications in this section',
+    emptyHint: ar ? 'أنشئ إشعارك الأول لإبلاغ الوكالات بالتحديثات والتنبيهات.' : fr ? 'Créez votre première notification pour informer les agences.' : 'Create your first notification to keep agencies informed.',
+    composeTitle: ar ? 'إنشاء إشعار جديد' : fr ? 'Nouvelle notification' : 'Create a notification',
+    title: ar ? 'عنوان الإشعار' : fr ? 'Titre de la notification' : 'Notification title',
+    content: ar ? 'محتوى الإشعار' : fr ? 'Contenu' : 'Message content',
+    recipients: ar ? 'المستلمون' : fr ? 'Destinataires' : 'Recipients',
+    allAgencies: ar ? 'جميع الوكالات' : fr ? 'Toutes les agences' : 'All agencies',
+    oneAgency: ar ? 'وكالة محددة' : fr ? 'Une agence' : 'Specific agency',
+    type: ar ? 'نوع الإشعار' : fr ? 'Type' : 'Notification type',
+    priority: ar ? 'مستوى الأهمية' : fr ? 'Priorité' : 'Priority',
+    normal: ar ? 'عادي' : fr ? 'Normale' : 'Normal',
+    important: ar ? 'مهم' : fr ? 'Important' : 'Important',
+    urgent: ar ? 'عاجل' : fr ? 'Urgent' : 'Urgent',
+    schedule: ar ? 'تاريخ ووقت الإرسال' : fr ? 'Date et heure d’envoi' : 'Schedule date & time',
+    actionLabel: ar ? 'نص زر الإجراء (اختياري)' : fr ? 'Libellé du bouton (facultatif)' : 'Action button label (optional)',
+    actionUrl: ar ? 'رابط الإجراء (اختياري)' : fr ? 'Lien de l’action (facultatif)' : 'Action URL (optional)',
+    expires: ar ? 'تاريخ انتهاء ظهور الإشعار (اختياري)' : fr ? 'Date d’expiration (facultatif)' : 'Expiry date (optional)',
+    saveDraft: ar ? 'حفظ كمسودة' : fr ? 'Enregistrer comme brouillon' : 'Save draft',
+    sendNow: ar ? 'إرسال الآن' : fr ? 'Envoyer maintenant' : 'Queue now',
+    scheduleSend: ar ? 'جدولة الإرسال' : fr ? 'Programmer' : 'Schedule',
+    cancel: ar ? 'إلغاء' : fr ? 'Annuler' : 'Cancel',
+    edit: ar ? 'تعديل' : fr ? 'Modifier' : 'Edit',
+    restore: ar ? 'استعادة' : fr ? 'Restaurer' : 'Restore',
+    archiveAction: ar ? 'أرشفة' : fr ? 'Archiver' : 'Archive',
+    queued: ar ? 'في قائمة الإرسال' : fr ? 'Dans la file' : 'Queued',
+    draft: ar ? 'مسودة' : fr ? 'Brouillon' : 'Draft',
+    scheduledStatus: ar ? 'مجدول' : fr ? 'Programmé' : 'Scheduled',
+    normalType: ar ? 'إعلان عام' : fr ? 'Annonce générale' : 'General announcement',
+    agencyType: ar ? 'إشعار لوكالة' : fr ? 'Notification agence' : 'Agency notice',
+    subscription: ar ? 'الاشتراك' : fr ? 'Abonnement' : 'Subscription',
+    payment: ar ? 'الأداء والفوترة' : fr ? 'Paiement et facturation' : 'Payment & billing',
+    maintenance: ar ? 'الصيانة' : fr ? 'Maintenance' : 'Maintenance',
+    update: ar ? 'تحديث وميزة جديدة' : fr ? 'Mise à jour' : 'Product update',
+    admin: ar ? 'إجراء إداري' : fr ? 'Action administrative' : 'Admin action',
+    inApp: ar ? 'داخل المنصة' : fr ? 'Dans la plateforme' : 'In-app',
+    emailSoon: ar ? 'البريد الإلكتروني — قريباً' : fr ? 'E-mail — bientôt' : 'Email — coming soon',
+    pushSoon: ar ? 'إشعارات الهاتف — قريباً' : fr ? 'Push — bientôt' : 'Push — coming soon',
+    channel: ar ? 'قناة الإرسال' : fr ? 'Canal de diffusion' : 'Delivery channel',
+    demoNote: ar ? 'وضع تجريبي: يتم حفظ الإشعار في لوحة الإدارة فقط. الإرسال الفعلي للوكالات وتتبع القراءة يتطلبان ربط قاعدة بيانات مشتركة وخدمة إشعارات.' : fr ? 'Mode démo : les notifications sont enregistrées dans la console. La livraison réelle et le suivi de lecture nécessitent un backend partagé.' : 'Demo mode: notifications are stored in this admin dashboard only. Real agency delivery and read receipts require a shared backend and notification provider.',
+    noReadTracking: ar ? 'تتبع القراءة بعد ربط النظام' : fr ? 'Suivi de lecture après intégration' : 'Read tracking after integration',
+    created: ar ? 'تاريخ الإنشاء' : fr ? 'Créée le' : 'Created',
+    audience: ar ? 'الجمهور' : fr ? 'Audience' : 'Audience',
+    action: ar ? 'إجراء مرفق' : fr ? 'Action associée' : 'Attached action',
+    platform: ar ? 'مركز إشعارات IBONDA' : fr ? 'Centre de notifications IBONDA' : 'IBONDA notification center',
   };
 
-  return <div className="space-y-5 pb-6">
-    <section className="relative isolate overflow-hidden rounded-[26px] bg-[#12352B] px-5 py-6 text-white shadow-[0_14px_34px_rgba(18,53,43,.16)] sm:px-7 sm:py-7">
-      <div className="pointer-events-none absolute -end-12 -top-24 h-64 w-64 rounded-full border-[34px] border-white/[0.045]"/>
-      <div className="pointer-events-none absolute end-32 -bottom-28 h-56 w-56 rounded-full bg-[#16966A]/20 blur-2xl"/>
-      <div className="relative flex flex-wrap items-center justify-between gap-5">
-        <div className="max-w-xl">
-          <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-[11px] font-bold tracking-wide text-[#C8E8D8]"><span className="h-1.5 w-1.5 rounded-full bg-[#F08A50] shadow-[0_0_0_4px_rgba(240,138,80,.13)]"/>{labels.online}</div>
-          <h1 className="text-2xl font-extrabold tracking-tight text-white sm:text-[28px]">{t.notifications.title}</h1>
-          <p className="mt-2 max-w-lg text-sm leading-6 text-white/65">{labels.start}</p>
+  React.useEffect(() => {
+    if (openCreateOnMount) {
+      setShowComposer(true);
+      onConsumeOpenCreate?.();
+    }
+  }, [openCreateOnMount, onConsumeOpenCreate]);
+
+  const typeLabel = (type: NotificationType) => ({
+    general: labels.normalType, agency_specific: labels.agencyType,
+    subscription: labels.subscription, payment: labels.payment,
+    maintenance: labels.maintenance, update: labels.update, admin: labels.admin
+  }[type]);
+  const priorityLabel = (priority?: NotificationPriority) => priority === 'urgent' ? labels.urgent : priority === 'important' ? labels.important : labels.normal;
+  const formatDate = (value?: string) => value ? new Date(value).toLocaleString(ar ? 'ar-MA' : fr ? 'fr-FR' : 'en-US', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '—';
+
+  const visibleNotifications = useMemo(() => notifications.filter(item => {
+    const archived = Boolean(item.archivedAt);
+    if (tab === 'archive' && !archived) return false;
+    if (tab !== 'archive' && archived) return false;
+    if (tab === 'drafts' && item.status !== 'draft') return false;
+    if (tab === 'scheduled' && item.status !== 'scheduled_demo') return false;
+    if (typeFilter !== 'all' && item.type !== typeFilter) return false;
+    if (priorityFilter !== 'all' && (item.priority || 'normal') !== priorityFilter) return false;
+    const title = getLocalized(item.title, lang).toLowerCase();
+    return title.includes(search.toLowerCase());
+  }).sort((a,b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()), [notifications, tab, typeFilter, priorityFilter, search, lang]);
+
+  const queuedCount = notifications.filter(n => n.status === 'queued_demo' && !n.archivedAt).length;
+  const scheduledCount = notifications.filter(n => n.status === 'scheduled_demo' && !n.archivedAt).length;
+  const draftCount = notifications.filter(n => n.status === 'draft' && !n.archivedAt).length;
+
+  const resetForm = () => {
+    setForm({ title: '', content: '', type: 'general', recipientScope: 'all', agencyId: agencies[0]?.id || '', priority: 'normal', scheduledDate: '', actionLabel: '', actionUrl: '', expiresAt: '' });
+    setScheduleMode(false);
+  };
+  const closeComposer = () => { setShowComposer(false); resetForm(); };
+  const save = (mode: 'draft' | 'queue' | 'schedule') => {
+    if (!form.title.trim() || !form.content.trim()) return;
+    if (form.recipientScope === 'specific' && !form.agencyId) return;
+    if (mode === 'schedule' && !form.scheduledDate) return;
+    const sendAt = mode === 'schedule' ? new Date(form.scheduledDate).toISOString() : mode === 'queue' ? new Date().toISOString() : form.scheduledDate ? new Date(form.scheduledDate).toISOString() : REFERENCE_TODAY;
+    saveNotification({
+      title: form.title.trim(), content: form.content.trim(), type: form.type,
+      recipientScope: form.recipientScope, agencyId: form.recipientScope === 'specific' ? form.agencyId : undefined,
+      scheduledDate: sendAt, priority: form.priority, channel: 'in_app',
+      actionLabel: form.actionLabel.trim() || undefined, actionUrl: form.actionUrl.trim() || undefined,
+      expiresAt: form.expiresAt ? new Date(form.expiresAt).toISOString() : undefined
+    }, mode === 'queue', mode === 'schedule');
+    closeComposer();
+  };
+
+  const tabButton = (key: ViewTab, label: string, count?: number) => (
+    <button key={key} onClick={() => setTab(key)} className={`inline-flex items-center gap-2 rounded-xl px-3.5 py-2.5 text-xs font-bold transition ${tab === key ? 'bg-[#173B30] text-white shadow-sm' : 'text-slate-500 hover:bg-slate-100 hover:text-slate-800'}`}>
+      {label}{typeof count === 'number' && <span className={`rounded-full px-1.5 py-0.5 text-[10px] ${tab === key ? 'bg-white/15 text-white' : 'bg-slate-100 text-slate-500'}`}>{count}</span>}
+    </button>
+  );
+
+  return <div className="space-y-5 pb-8">
+    <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <div className="flex items-start gap-3">
+          <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#EAF3EE] text-[#1D684D]"><BellRing className="h-5 w-5"/></div>
+          <div><p className="text-xs font-bold uppercase tracking-wider text-[#2B7657]">{labels.platform}</p><h1 className="mt-1 text-2xl font-extrabold tracking-tight text-slate-900">{t.notifications.title}</h1><p className="mt-1 max-w-2xl text-sm leading-6 text-slate-500">{labels.subtitle}</p></div>
         </div>
-        <button onClick={() => setShowBroadcast(true)} className="inline-flex h-11 items-center gap-2 rounded-xl bg-[#EA580C] px-4 text-sm font-extrabold text-white shadow-[0_5px_14px_rgba(234,88,12,.24)] transition hover:-translate-y-0.5 hover:bg-[#F16A22]"><Megaphone className="h-4 w-4"/>{labels.broadcast}<ArrowUpRight className="h-4 w-4 opacity-70"/></button>
+        <button onClick={() => setShowComposer(true)} className="inline-flex h-11 items-center gap-2 rounded-xl bg-[#173B30] px-4 text-sm font-bold text-white shadow-sm transition hover:bg-[#245642]"><Plus className="h-4 w-4"/>{labels.create}</button>
       </div>
-      <div className="relative mt-7 grid grid-cols-2 gap-3 sm:max-w-[440px]">
-        <div className="rounded-2xl border border-white/10 bg-white/[0.075] px-4 py-3"><p className="text-[11px] font-semibold text-white/55">{labels.allMessages}</p><p className="mt-1 text-2xl font-extrabold tabular-nums text-white">{conversationMessages.length}</p></div>
-        <div className="rounded-2xl border border-white/10 bg-white/[0.075] px-4 py-3"><p className="text-[11px] font-semibold text-white/55">{labels.unread}</p><p className="mt-1 text-2xl font-extrabold tabular-nums text-[#F5A477]">{unreadTotal}</p></div>
+      <div className="mt-5 grid grid-cols-2 gap-3 xl:grid-cols-4">
+        {[
+          { label: labels.total, value: notifications.filter(n => !n.archivedAt).length, icon: Layers3, tint: 'bg-slate-100 text-slate-600' },
+          { label: labels.sent, value: queuedCount, icon: Send, tint: 'bg-emerald-50 text-emerald-700' },
+          { label: labels.scheduledCount, value: scheduledCount, icon: CalendarClock, tint: 'bg-blue-50 text-blue-700' },
+          { label: labels.draftCount, value: draftCount, icon: FileText, tint: 'bg-amber-50 text-amber-700' }
+        ].map((stat) => <div key={stat.label} className="rounded-xl border border-slate-100 bg-slate-50/70 p-3.5"><div className="flex items-center justify-between gap-2"><p className="text-[11px] font-semibold text-slate-500">{stat.label}</p><span className={`flex h-8 w-8 items-center justify-center rounded-lg ${stat.tint}`}><stat.icon className="h-4 w-4"/></span></div><p className="mt-2 text-2xl font-extrabold tabular-nums text-slate-900">{stat.value}</p></div>)}
       </div>
     </section>
 
-    <div className="flex flex-wrap items-center justify-between gap-3">
-      <div className="flex items-center gap-1 rounded-2xl border border-[#E3EAE5] bg-white p-1.5 shadow-[0_3px_12px_rgba(20,45,32,.035)]">
-        <button onClick={() => setTab('inbox')} className={`inline-flex h-10 items-center gap-2 rounded-xl px-4 text-sm font-extrabold transition-all ${tab === 'inbox' ? 'bg-[#12352B] text-white shadow-sm' : 'text-[#718078] hover:bg-[#F3F7F4] hover:text-[#12352B]'}`}><Inbox className="h-4 w-4"/>{labels.inbox}{unreadTotal > 0 && <span className={`rounded-full px-2 py-0.5 text-[10px] font-black ${tab === 'inbox' ? 'bg-[#EA580C] text-white' : 'bg-[#FCE8DC] text-[#C94A0B]'}`}>{unreadTotal}</span>}</button>
-        <button onClick={() => setTab('sent')} className={`inline-flex h-10 items-center gap-2 rounded-xl px-4 text-sm font-extrabold transition-all ${tab === 'sent' ? 'bg-[#12352B] text-white shadow-sm' : 'text-[#718078] hover:bg-[#F3F7F4] hover:text-[#12352B]'}`}><Send className="h-4 w-4"/>{labels.sent}</button>
+    <div className="rounded-2xl border border-slate-200 bg-white p-3 shadow-sm sm:p-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-1 rounded-xl bg-slate-50 p-1">{tabButton('all', labels.all)}{tabButton('drafts', labels.drafts, draftCount)}{tabButton('scheduled', labels.scheduled, scheduledCount)}{tabButton('archive', labels.archive)}</div>
+        <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row">
+          <div className="relative min-w-0 sm:w-56"><Search className="absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"/><input value={search} onChange={e => setSearch(e.target.value)} placeholder={labels.search} className="h-10 w-full rounded-xl border border-slate-200 bg-white ps-9 pe-3 text-xs outline-none transition focus:border-[#76A88D] focus:ring-2 focus:ring-[#76A88D]/15"/></div>
+          <select value={typeFilter} onChange={e => setTypeFilter(e.target.value)} className="h-10 rounded-xl border border-slate-200 bg-white px-3 text-xs text-slate-600 outline-none"><option value="all">{labels.allTypes}</option>{(['general','agency_specific','subscription','payment','maintenance','update','admin'] as NotificationType[]).map(type => <option key={type} value={type}>{typeLabel(type)}</option>)}</select>
+          <select value={priorityFilter} onChange={e => setPriorityFilter(e.target.value)} className="h-10 rounded-xl border border-slate-200 bg-white px-3 text-xs text-slate-600 outline-none"><option value="all">{labels.allPriorities}</option><option value="normal">{labels.normal}</option><option value="important">{labels.important}</option><option value="urgent">{labels.urgent}</option></select>
+        </div>
       </div>
-      <span className="inline-flex items-center gap-2 rounded-full bg-[#EAF4ED] px-3 py-2 text-[11px] font-bold text-[#286244]"><span className="h-1.5 w-1.5 rounded-full bg-[#16966A]"/>{labels.conversations}</span>
     </div>
 
-    {tab === 'inbox' ? <div className="grid min-h-[650px] overflow-hidden rounded-[24px] border border-[#E0E8E2] bg-white shadow-[0_8px_30px_rgba(20,45,32,.055)] lg:grid-cols-[330px_minmax(0,1fr)]">
-      <aside className="flex min-h-0 flex-col border-b border-[#E8EEE9] bg-[#FBFCFB] lg:border-b-0 lg:border-e">
-        <div className="border-b border-[#E8EEE9] p-4 sm:p-5">
-          <div className="mb-4 flex items-center justify-between"><div><h2 className="text-base font-extrabold text-[#172F25]">{labels.conversations}</h2><p className="mt-1 text-[11px] text-[#89968E]">{agencies.length} {ar ? 'وكالات' : 'agencies'}</p></div><span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#EAF4ED] text-[#146044]"><MessageCircle className="h-4 w-4"/></span></div>
-          <div className="relative"><Search className="absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#9AA79F]"/><input value={search} onChange={e => setSearch(e.target.value)} placeholder={labels.search} className="h-11 w-full rounded-xl border border-[#E4EBE6] bg-white ps-10 pe-3 text-sm text-[#20352A] outline-none transition placeholder:text-[#A1ADA5] focus:border-[#8DB9A0] focus:ring-4 focus:ring-[#16966A]/[0.08]"/></div>
-        </div>
-        <div className="min-h-0 flex-1 overflow-y-auto p-2.5">{filteredAgencies.map(agency => { const last = lastMessage(agency.id); const unread = unreadCount(agency.id); const active = selectedAgencyId === agency.id; return <button key={agency.id} onClick={() => openChat(agency.id)} className={`group mb-1.5 flex w-full items-center gap-3 rounded-2xl border p-3 text-start transition-all ${active ? 'border-[#CFE2D5] bg-[#EDF5EF] shadow-[inset_3px_0_0_#16966A]' : 'border-transparent hover:border-[#E8EEE9] hover:bg-white'}`}>
-          <div className="relative flex h-12 w-12 shrink-0 items-center justify-center rounded-[17px] text-sm font-extrabold text-white shadow-sm" style={{background: agency.logoColor || 'linear-gradient(135deg,#1B7051,#12352B)'}}>{getLocalized(agency.logoInitials,lang)}<span className="absolute -bottom-0.5 -end-0.5 h-3 w-3 rounded-full border-2 border-white bg-[#16966A]"/></div>
-          <div className="min-w-0 flex-1"><div className="flex items-center justify-between gap-2"><p className="truncate text-[13px] font-extrabold text-[#20352A]">{getLocalized(agency.name,lang)}</p>{last && <span className="shrink-0 text-[10px] font-medium text-[#9AA69F]">{formatTime(last.createdAt)}</span>}</div><div className="mt-1.5 flex items-center justify-between gap-2"><p className="truncate text-xs text-[#7D8B82]">{last ? last.content : (ar ? 'ابدأ محادثة جديدة' : 'Start a new conversation')}</p>{unread > 0 && <span className="flex h-[19px] min-w-[19px] items-center justify-center rounded-full bg-[#EA580C] px-1 text-[10px] font-black text-white shadow-sm">{unread}</span>}</div></div>
-        </button>;})}{filteredAgencies.length === 0 && <div className="px-5 py-14 text-center"><Search className="mx-auto mb-3 h-8 w-8 text-[#C2CEC5]"/><p className="text-sm font-semibold text-[#839087]">{labels.noChats}</p></div>}</div>
-        <div className="border-t border-[#E8EEE9] px-4 py-3 text-[10px] font-medium text-[#9AA69F]">{labels.deliveredNote}</div>
-      </aside>
-
-      <section className="flex min-h-[620px] min-w-0 flex-col bg-[#F4F7F5]">
-        {activeAgency ? <>
-          <header className="flex items-center justify-between gap-3 border-b border-[#E3EAE5] bg-white px-4 py-4 sm:px-6">
-            <div className="flex min-w-0 items-center gap-3"><div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[15px] text-sm font-extrabold text-white shadow-sm" style={{backgroundColor:activeAgency.logoColor || '#1B7051'}}>{getLocalized(activeAgency.logoInitials,lang)}</div><div className="min-w-0"><h3 className="truncate text-sm font-extrabold text-[#1B3328]">{getLocalized(activeAgency.name,lang)}</h3><p className="mt-1 truncate text-[11px] text-[#89968E]">{getLocalized(activeAgency.city,lang)} <span className="mx-1 text-[#D0D9D2]">•</span>{activeAgency.status}</p></div></div>
-            <button type="button" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#E8EEE9] text-[#7E8B83] transition hover:bg-[#F5F8F6] hover:text-[#17382B]" aria-label="More options"><MoreHorizontal className="h-5 w-5"/></button>
-          </header>
-          <div className="flex flex-1 flex-col gap-4 overflow-y-auto px-4 py-5 sm:px-7 sm:py-7" style={{backgroundImage:'radial-gradient(#DCE7DF 0.7px, transparent 0.7px)',backgroundSize:'18px 18px'}}>
-            <div className="mx-auto rounded-full border border-[#E3EAE5] bg-white/90 px-3 py-1 text-[10px] font-bold text-[#87948C] shadow-sm">{labels.today}</div>
-            {activeMessages.length === 0 ? <div className="flex min-h-64 flex-1 flex-col items-center justify-center text-center"><div className="mb-4 flex h-16 w-16 items-center justify-center rounded-[22px] bg-white text-[#16966A] shadow-[0_6px_20px_rgba(20,45,32,.07)]"><MessageCircle className="h-7 w-7"/></div><p className="text-sm font-extrabold text-[#52645A]">{labels.choose}</p></div> : activeMessages.map(item => <div key={item.id} className={`flex ${item.sender === 'admin' ? 'justify-end' : 'justify-start'}`}><div className={`relative max-w-[88%] rounded-[19px] px-4 py-3 shadow-[0_3px_10px_rgba(20,45,32,.055)] sm:max-w-[72%] ${item.sender === 'admin' ? 'rounded-ee-md bg-[#DDF3E4] text-[#1E3A2C]' : 'rounded-es-md border border-[#E8EEE9] bg-white text-[#293A31]'}`}><p className="whitespace-pre-wrap break-words text-[13px] leading-6">{item.content}</p><div className="mt-1.5 flex items-center justify-end gap-1.5 text-[10px] font-medium text-[#829087]">{formatTime(item.createdAt)}{item.sender === 'admin' && <CheckCheck className="h-3.5 w-3.5 text-[#16966A]"/>}</div></div></div>)}
+    <div className="space-y-3">
+      {visibleNotifications.length === 0 ? <div className="rounded-2xl border border-dashed border-slate-300 bg-white px-5 py-16 text-center"><div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-slate-100 text-slate-400"><Bell className="h-5 w-5"/></div><p className="mt-3 text-sm font-bold text-slate-700">{labels.empty}</p><p className="mt-1 text-xs text-slate-500">{labels.emptyHint}</p></div> : visibleNotifications.map(item => {
+        const agency = agencies.find(a => a.id === item.agencyId);
+        const isArchived = Boolean(item.archivedAt);
+        const status = item.status === 'draft' ? labels.draft : item.status === 'scheduled_demo' ? labels.scheduledStatus : labels.queued;
+        const priority = item.priority || 'normal';
+        return <article key={item.id} className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition hover:border-slate-300 hover:shadow-md sm:p-5">
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div className="flex min-w-0 items-start gap-3">
+              <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${item.type === 'maintenance' ? 'bg-rose-50 text-rose-600' : item.type === 'payment' || item.type === 'subscription' ? 'bg-amber-50 text-amber-700' : item.type === 'update' ? 'bg-blue-50 text-blue-700' : 'bg-emerald-50 text-emerald-700'}`}>
+                {item.type === 'maintenance' ? <ShieldAlert className="h-5 w-5"/> : item.type === 'payment' || item.type === 'subscription' ? <AlertTriangle className="h-5 w-5"/> : item.type === 'update' ? <Megaphone className="h-5 w-5"/> : <Info className="h-5 w-5"/>}
+              </div>
+              <div className="min-w-0"><div className="flex flex-wrap items-center gap-2"><h2 className="text-sm font-extrabold text-slate-900">{getLocalized(item.title,lang)}</h2><span className={`rounded-full px-2 py-1 text-[10px] font-bold ${item.status === 'draft' ? 'bg-amber-50 text-amber-700' : item.status === 'scheduled_demo' ? 'bg-blue-50 text-blue-700' : 'bg-emerald-50 text-emerald-700'}`}>{status}</span><span className={`rounded-full px-2 py-1 text-[10px] font-bold ${priority === 'urgent' ? 'bg-rose-50 text-rose-700' : priority === 'important' ? 'bg-orange-50 text-orange-700' : 'bg-slate-100 text-slate-600'}`}>{priorityLabel(priority)}</span></div><div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-slate-500"><span>{typeLabel(item.type)}</span><span>•</span><span className="inline-flex items-center gap-1"><Users className="h-3 w-3"/>{item.recipientScope === 'all' ? labels.allAgencies : agency ? getLocalized(agency.name,lang) : labels.oneAgency}</span><span>•</span><span>{formatDate(item.dispatchedAt || item.scheduledDate || item.createdAt)}</span></div></div>
+            </div>
+            <div className="flex items-center gap-1 self-start">
+              {isArchived ? <button onClick={() => archiveNotification(item.id,false)} className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-slate-200 px-3 text-xs font-semibold text-slate-600 hover:bg-slate-50"><ArchiveRestore className="h-3.5 w-3.5"/>{labels.restore}</button> : <button onClick={() => archiveNotification(item.id,true)} className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-slate-200 px-3 text-xs font-semibold text-slate-600 hover:bg-slate-50"><Archive className="h-3.5 w-3.5"/>{labels.archiveAction}</button>}
+            </div>
           </div>
-          <form onSubmit={e => {e.preventDefault();handleSend();}} className="border-t border-[#E3EAE5] bg-white p-3 sm:p-4">
-            <div className="flex items-end gap-2 rounded-2xl border border-[#E4EBE6] bg-[#F8FAF8] p-2 transition focus-within:border-[#9BC8AD] focus-within:ring-4 focus-within:ring-[#16966A]/[0.07]"><button type="button" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-[#98A59D] transition hover:bg-white hover:text-[#146044]" aria-label="Attach file"><Paperclip className="h-[18px] w-[18px]"/></button><textarea value={message} onChange={e => setMessage(e.target.value)} onKeyDown={e => {if(e.key === 'Enter' && !e.shiftKey){e.preventDefault();handleSend();}}} rows={1} placeholder={labels.type} className="max-h-32 min-h-9 flex-1 resize-y border-0 bg-transparent px-1 py-2 text-[13px] text-[#20352A] outline-none placeholder:text-[#A1ADA5] focus:ring-0"/><button type="submit" disabled={!message.trim()} className="flex h-10 shrink-0 items-center justify-center gap-2 rounded-xl bg-[#EA580C] px-3.5 text-xs font-extrabold text-white shadow-[0_3px_9px_rgba(234,88,12,.18)] transition hover:bg-[#D94D08] disabled:cursor-not-allowed disabled:opacity-40"><Send className="h-4 w-4"/><span className="hidden sm:inline">{labels.send}</span></button></div>
-            <p className="mt-2 px-1 text-[10px] text-[#A1ADA5]">{ar ? 'Enter للإرسال · Shift + Enter لسطر جديد' : 'Enter to send · Shift + Enter for a new line'}</p>
-          </form>
-        </> : <div className="flex flex-1 flex-col items-center justify-center text-center"><div className="mb-4 flex h-16 w-16 items-center justify-center rounded-[22px] bg-white text-[#16966A] shadow-sm"><MessageCircle className="h-7 w-7"/></div><p className="text-sm font-bold text-[#839087]">{labels.choose}</p></div>}
-      </section>
-    </div> : <div className="space-y-4">
-      <div className="rounded-2xl border border-[#E3EAE5] bg-white p-4 sm:p-5"><p className="text-sm font-extrabold text-[#20352A]">{labels.sentInfo}</p><p className="mt-1 text-xs text-[#8B9990]">{notifications.filter(n => n.status !== 'draft').length} {labels.sent.toLowerCase()}</p></div>
-      {notifications.filter(n => n.status !== 'draft').length === 0 ? <div className="rounded-[22px] border border-dashed border-[#D8E2DB] bg-white p-14 text-center"><div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-[19px] bg-[#FCEBDD] text-[#EA580C]"><Bell className="h-6 w-6"/></div><p className="text-sm font-bold text-[#7E8B83]">{labels.noSent}</p></div> : notifications.filter(n => n.status !== 'draft').map(item => {const agency = agencies.find(a => a.id === item.agencyId);return <article key={item.id} className="rounded-[20px] border border-[#E3EAE5] bg-white p-5 shadow-[0_4px_16px_rgba(20,45,32,.035)] transition hover:-translate-y-0.5 hover:shadow-[0_9px_24px_rgba(20,45,32,.07)]"><div className="flex flex-wrap items-center justify-between gap-2"><div className="flex items-center gap-3"><span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#FCEBDD] text-[#EA580C]"><Megaphone className="h-4 w-4"/></span><div className="font-extrabold text-[#20352A]">{getLocalized(item.title,lang)}</div></div><span className="rounded-full bg-[#EAF4ED] px-3 py-1.5 text-[10px] font-extrabold text-[#286244]">{labels.queued}</span></div><p className="mt-4 whitespace-pre-wrap text-sm leading-7 text-[#52645A]">{getLocalized(item.content,lang)}</p><div className="mt-4 flex flex-wrap gap-3 border-t border-[#EEF2EF] pt-3 text-[11px] font-medium text-[#89968E]"><span>{item.recipientScope === 'all' ? labels.all : agency ? getLocalized(agency.name,lang) : labels.one}</span><span>{item.dispatchedAt ? formatDate(item.dispatchedAt) : item.scheduledDate}</span></div></article>;})}
-    </div>}
+          <p className="mt-4 whitespace-pre-wrap text-sm leading-6 text-slate-600">{getLocalized(item.content,lang)}</p>
+          {(item.actionLabel || item.expiresAt) && <div className="mt-3 flex flex-wrap items-center gap-3 border-t border-slate-100 pt-3 text-[11px] text-slate-500">{item.actionLabel && <span className="inline-flex items-center gap-1.5 font-semibold text-[#24664B]">{item.actionLabel}{item.actionUrl && <ExternalLink className="h-3 w-3"/>}</span>}{item.expiresAt && <span>{ar ? 'ينتهي:' : fr ? 'Expire :' : 'Expires:'} {formatDate(item.expiresAt)}</span>}</div>}
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3"><span className="inline-flex items-center gap-1.5 text-[10px] text-slate-400"><Eye className="h-3.5 w-3.5"/>{labels.noReadTracking}</span><span className="inline-flex items-center gap-1.5 text-[10px] text-slate-400"><CalendarCheck className="h-3.5 w-3.5"/>{labels.created}: {formatDate(item.createdAt)}</span></div>
+        </article>;
+      })}
+    </div>
 
-    {showBroadcast && <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#10251D]/55 p-4 backdrop-blur-sm"><div className="w-full max-w-lg overflow-hidden rounded-[24px] border border-white/50 bg-white shadow-[0_24px_80px_rgba(8,30,20,.25)]"><div className="flex items-center justify-between bg-[#12352B] px-5 py-4 text-white"><div><p className="text-[10px] font-bold uppercase tracking-widest text-[#A9D9BF]">{labels.online}</p><h2 className="mt-1 text-lg font-extrabold">{labels.broadcast}</h2></div><button onClick={() => setShowBroadcast(false)} className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/10 text-white transition hover:bg-white/20"><X className="h-5 w-5"/></button></div><div className="space-y-4 p-5"><input value={broadcast.title} onChange={e => setBroadcast({...broadcast,title:e.target.value})} placeholder={labels.title} className="h-11 w-full rounded-xl border border-[#E2EAE4] bg-[#FAFCFA] px-3 text-sm outline-none focus:border-[#8DB9A0]"/><select value={broadcast.recipientScope} onChange={e => setBroadcast({...broadcast,recipientScope:e.target.value as 'all'|'specific'})} className="h-11 w-full rounded-xl border border-[#E2EAE4] bg-[#FAFCFA] px-3 text-sm outline-none"><option value="all">{labels.all}</option><option value="specific">{labels.one}</option></select>{broadcast.recipientScope === 'specific' && <select value={broadcast.agencyId} onChange={e => setBroadcast({...broadcast,agencyId:e.target.value})} className="h-11 w-full rounded-xl border border-[#E2EAE4] bg-[#FAFCFA] px-3 text-sm outline-none">{agencies.map(a => <option key={a.id} value={a.id}>{getLocalized(a.name,lang)}</option>)}</select>}<select value={broadcast.type} onChange={e => setBroadcast({...broadcast,type:e.target.value as NotificationType})} className="h-11 w-full rounded-xl border border-[#E2EAE4] bg-[#FAFCFA] px-3 text-sm outline-none">{(['general','agency_specific','subscription','payment','maintenance','update','admin'] as NotificationType[]).map(type => <option key={type} value={type}>{type.replace('_',' ')}</option>)}</select><textarea rows={4} value={broadcast.content} onChange={e => setBroadcast({...broadcast,content:e.target.value})} placeholder={labels.content} className="w-full rounded-xl border border-[#E2EAE4] bg-[#FAFCFA] p-3 text-sm outline-none focus:border-[#8DB9A0]"/></div><div className="flex justify-end gap-2 border-t border-[#EEF2EF] bg-[#FAFCFA] px-5 py-4"><button onClick={() => setShowBroadcast(false)} className="rounded-xl border border-[#E0E8E2] bg-white px-4 py-2.5 text-xs font-bold text-[#53665B] hover:bg-[#F2F6F3]">{labels.cancel}</button><button onClick={sendBroadcast} disabled={!broadcast.title.trim() || !broadcast.content.trim()} className="inline-flex items-center gap-2 rounded-xl bg-[#EA580C] px-4 py-2.5 text-xs font-extrabold text-white shadow-sm hover:bg-[#D94D08] disabled:opacity-40"><Send className="h-4 w-4"/>{labels.save}</button></div></div></div>}
-    <p className="px-1 text-[10px] text-[#9AA69F]">{labels.deliveredNote}</p>
+    <div className="flex items-start gap-2 rounded-xl border border-blue-100 bg-blue-50/70 px-4 py-3 text-xs leading-5 text-blue-800"><Info className="mt-0.5 h-4 w-4 shrink-0"/><p>{labels.demoNote}</p></div>
+
+    {showComposer && <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-slate-950/45 p-3 backdrop-blur-[2px] sm:p-6">
+      <div className="my-auto w-full max-w-2xl overflow-hidden rounded-2xl bg-white shadow-2xl">
+        <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4 sm:px-6"><div><p className="text-[10px] font-bold uppercase tracking-widest text-[#327557]">{labels.platform}</p><h2 className="mt-1 text-lg font-extrabold text-slate-900">{labels.composeTitle}</h2></div><button onClick={closeComposer} className="flex h-9 w-9 items-center justify-center rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700"><X className="h-5 w-5"/></button></div>
+        <div className="max-h-[72vh] space-y-4 overflow-y-auto p-5 sm:p-6">
+          <div><label className="mb-1.5 block text-xs font-bold text-slate-700">{labels.title} *</label><input value={form.title} onChange={e => setForm({...form,title:e.target.value})} placeholder={labels.title} className="h-11 w-full rounded-xl border border-slate-200 px-3 text-sm outline-none focus:border-[#76A88D] focus:ring-2 focus:ring-[#76A88D]/15"/></div>
+          <div><label className="mb-1.5 block text-xs font-bold text-slate-700">{labels.content} *</label><textarea rows={4} value={form.content} onChange={e => setForm({...form,content:e.target.value})} placeholder={labels.content} className="w-full rounded-xl border border-slate-200 p-3 text-sm leading-6 outline-none focus:border-[#76A88D] focus:ring-2 focus:ring-[#76A88D]/15"/></div>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div><label className="mb-1.5 block text-xs font-bold text-slate-700">{labels.type}</label><select value={form.type} onChange={e => setForm({...form,type:e.target.value as NotificationType})} className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm outline-none">{(['general','agency_specific','subscription','payment','maintenance','update','admin'] as NotificationType[]).map(type => <option key={type} value={type}>{typeLabel(type)}</option>)}</select></div>
+            <div><label className="mb-1.5 block text-xs font-bold text-slate-700">{labels.priority}</label><select value={form.priority} onChange={e => setForm({...form,priority:e.target.value as NotificationPriority})} className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm outline-none"><option value="normal">{labels.normal}</option><option value="important">{labels.important}</option><option value="urgent">{labels.urgent}</option></select></div>
+          </div>
+          <div><label className="mb-1.5 block text-xs font-bold text-slate-700">{labels.recipients}</label><div className="grid gap-2 sm:grid-cols-2"><button type="button" onClick={() => setForm({...form,recipientScope:'all'})} className={`flex h-11 items-center gap-2 rounded-xl border px-3 text-xs font-semibold ${form.recipientScope === 'all' ? 'border-[#4D9270] bg-[#F0F7F2] text-[#245C42]' : 'border-slate-200 text-slate-600'}`}><Users className="h-4 w-4"/>{labels.allAgencies}</button><button type="button" onClick={() => setForm({...form,recipientScope:'specific'})} className={`flex h-11 items-center gap-2 rounded-xl border px-3 text-xs font-semibold ${form.recipientScope === 'specific' ? 'border-[#4D9270] bg-[#F0F7F2] text-[#245C42]' : 'border-slate-200 text-slate-600'}`}><Bell className="h-4 w-4"/>{labels.oneAgency}</button></div></div>
+          {form.recipientScope === 'specific' && <div><label className="mb-1.5 block text-xs font-bold text-slate-700">{labels.oneAgency}</label><select value={form.agencyId} onChange={e => setForm({...form,agencyId:e.target.value})} className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm outline-none">{agencies.map(agency => <option key={agency.id} value={agency.id}>{getLocalized(agency.name,lang)}</option>)}</select></div>}
+          <div><label className="mb-1.5 block text-xs font-bold text-slate-700">{labels.channel}</label><div className="flex flex-wrap gap-2"><span className="inline-flex h-9 items-center gap-2 rounded-lg border border-[#B8D7C3] bg-[#F0F7F2] px-3 text-xs font-bold text-[#286347]"><Bell className="h-3.5 w-3.5"/>{labels.inApp}</span><span className="inline-flex h-9 items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 text-xs font-medium text-slate-400"><Mail className="h-3.5 w-3.5"/>{labels.emailSoon}</span><span className="inline-flex h-9 items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 text-xs font-medium text-slate-400"><Smartphone className="h-3.5 w-3.5"/>{labels.pushSoon}</span></div></div>
+          <div className="rounded-xl border border-slate-200 p-4"><div className="mb-3 flex items-center justify-between gap-3"><p className="text-xs font-bold text-slate-800">{labels.action}</p><button type="button" onClick={() => setForm({...form,actionLabel:'',actionUrl:''})} className="text-[10px] font-semibold text-slate-400 hover:text-slate-700">{ar ? 'مسح' : fr ? 'Effacer' : 'Clear'}</button></div><div className="grid gap-3 sm:grid-cols-2"><input value={form.actionLabel} onChange={e => setForm({...form,actionLabel:e.target.value})} placeholder={labels.actionLabel} className="h-10 rounded-lg border border-slate-200 px-3 text-xs outline-none focus:border-[#76A88D]"/><input value={form.actionUrl} onChange={e => setForm({...form,actionUrl:e.target.value})} placeholder={labels.actionUrl} className="h-10 rounded-lg border border-slate-200 px-3 text-xs outline-none focus:border-[#76A88D]"/></div></div>
+          <div className="grid gap-3 sm:grid-cols-2"><div><label className="mb-1.5 block text-xs font-bold text-slate-700">{labels.schedule}</label><input type="datetime-local" value={form.scheduledDate} onChange={e => setForm({...form,scheduledDate:e.target.value})} className="h-11 w-full rounded-xl border border-slate-200 px-3 text-xs outline-none focus:border-[#76A88D]"/></div><div><label className="mb-1.5 block text-xs font-bold text-slate-700">{labels.expires}</label><input type="datetime-local" value={form.expiresAt} onChange={e => setForm({...form,expiresAt:e.target.value})} className="h-11 w-full rounded-xl border border-slate-200 px-3 text-xs outline-none focus:border-[#76A88D]"/></div></div>
+          <p className="text-[10px] leading-5 text-slate-400">{labels.demoNote}</p>
+        </div>
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 bg-slate-50/80 px-5 py-4 sm:px-6"><button onClick={closeComposer} className="rounded-xl px-4 py-2.5 text-xs font-bold text-slate-500 hover:bg-slate-100">{labels.cancel}</button><div className="flex flex-wrap justify-end gap-2"><button onClick={() => save('draft')} disabled={!form.title.trim() || !form.content.trim()} className="rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs font-bold text-slate-700 hover:bg-slate-50 disabled:opacity-40">{labels.saveDraft}</button><button onClick={() => save('schedule')} disabled={!form.title.trim() || !form.content.trim() || !form.scheduledDate} className="inline-flex items-center gap-1.5 rounded-xl border border-[#B9D4C3] bg-[#EFF7F1] px-3.5 py-2.5 text-xs font-bold text-[#245E43] hover:bg-[#E5F1E8] disabled:opacity-40"><CalendarClock className="h-3.5 w-3.5"/>{labels.scheduleSend}</button><button onClick={() => save('queue')} disabled={!form.title.trim() || !form.content.trim()} className="inline-flex items-center gap-1.5 rounded-xl bg-[#173B30] px-3.5 py-2.5 text-xs font-bold text-white hover:bg-[#245642] disabled:opacity-40"><Send className="h-3.5 w-3.5"/>{labels.sendNow}</button></div></div>
+      </div>
+    </div>}
   </div>;
 }
