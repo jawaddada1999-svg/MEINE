@@ -137,7 +137,7 @@ export function AnalyticsView() {
   const trialsVsPaidSeries = useMemo(
     () =>
       months.map((ym) => ({
-        label: ym.slice(5),
+        label: monthNames[Number(ym.slice(5, 7)) - 1],
         value: subscriptions.filter((s) => s.createdAt.slice(0, 7) <= ym && s.isTrial).length,
         secondaryValue: subscriptions.filter(
           (s) => s.createdAt.slice(0, 7) <= ym && !s.isTrial && s.status === 'active'
@@ -149,7 +149,7 @@ export function AnalyticsView() {
   const expiredVsRenewedSeries = useMemo(
     () =>
       months.map((ym) => ({
-        label: ym.slice(5),
+        label: monthNames[Number(ym.slice(5, 7)) - 1],
         value: subscriptions.filter((s) => s.endDate.slice(0, 7) === ym && s.status === 'expired').length,
         secondaryValue: subscriptions.filter(
           (s) => s.status === 'active' && s.startDate.slice(0, 7) <= ym && (s.history?.length || 0) > 0
