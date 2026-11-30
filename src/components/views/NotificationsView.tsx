@@ -191,13 +191,14 @@ export function NotificationsView({ openCreateOnMount, onConsumeOpenCreate }: {
         </div>
         <button onClick={() => setShowComposer(true)} className="inline-flex h-11 items-center gap-2 rounded-xl bg-gradient-to-r from-[#174B38] to-[#237451] px-4 text-sm font-bold text-white shadow-md shadow-[#174B38]/15 transition hover:-translate-y-0.5 hover:shadow-lg"><Plus className="h-4 w-4"/>{labels.create}</button>
       </div>
-      <div className="mt-5 grid grid-cols-2 gap-3 xl:grid-cols-4">
+      <div className="mt-5 grid grid-cols-2 gap-3 xl:grid-cols-5">
         {[
           { label: labels.total, value: notifications.filter(n => !n.archivedAt).length, icon: Layers3, tint: 'bg-[#E8E2FF] text-[#7056C8]', surface: 'border-[#E5DDFD] bg-gradient-to-br from-[#F7F4FF] to-[#EEE9FF]' },
           { label: labels.sent, value: queuedCount, icon: Send, tint: 'bg-[#D9F3E5] text-[#168253]', surface: 'border-[#D3EBDD] bg-gradient-to-br from-[#F0FBF4] to-[#E2F6E9]' },
+          { label: labels.unreadIncoming, value: unreadIncomingCount, icon: Inbox, tint: 'bg-[#DCEBFF] text-[#3476C5]', surface: 'border-[#D9E8FC] bg-gradient-to-br from-[#F1F7FF] to-[#E5F0FF]' },
           { label: labels.scheduledCount, value: scheduledCount, icon: CalendarClock, tint: 'bg-[#DCEBFF] text-[#3476C5]', surface: 'border-[#D9E8FC] bg-gradient-to-br from-[#F1F7FF] to-[#E5F0FF]' },
           { label: labels.draftCount, value: draftCount, icon: FileText, tint: 'bg-[#FFE8D5] text-[#C36B2C]', surface: 'border-[#F8E2CF] bg-gradient-to-br from-[#FFF8F1] to-[#FCEBDD]' }
-        ].map((stat) => <div key={stat.label} className={`rounded-2xl border p-4 shadow-sm transition duration-200 hover:-translate-y-0.5 hover:shadow-md ${stat.surface}`}><div className="flex items-center justify-between gap-2"><p className="text-[11px] font-semibold text-slate-500">{stat.label}</p><span className={`flex h-8 w-8 items-center justify-center rounded-lg ${stat.tint}`}><stat.icon className="h-4 w-4"/></span></div><p className="mt-2 text-2xl font-extrabold tabular-nums text-slate-900">{stat.value}</p></div>)}
+        ].map((stat) => <div key={stat.label} className={`rounded-2xl border p-4 shadow-sm transition duration-200 hover:-translate-y-0.5 hover:shadow-md ${stat.surface}`}><div className="flex items-center justify-between gap-2"><p className="text-xs font-extrabold leading-5 text-slate-800">{stat.label}</p><span className={`flex h-8 w-8 items-center justify-center rounded-lg ${stat.tint}`}><stat.icon className="h-4 w-4"/></span></div><p className="mt-2 text-2xl font-extrabold tabular-nums text-slate-900">{stat.value}</p></div>)}
       </div>
     </section>
 
@@ -205,11 +206,11 @@ export function NotificationsView({ openCreateOnMount, onConsumeOpenCreate }: {
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2 px-1"><div><h2 className="text-base font-extrabold text-slate-900">{tab === 'incoming' ? labels.incomingHeading : labels.outgoingHeading}</h2><p className="mt-1 text-xs leading-5 text-slate-500">{tab === 'incoming' ? labels.incomingHint : labels.outgoingHint}</p></div><span className="rounded-lg bg-slate-100 px-3 py-1.5 text-xs font-bold text-slate-700">{tab === 'incoming' ? `${incomingMessages.length} ${ar ? 'رسالة' : fr ? 'messages' : 'messages'}` : `${notifications.filter(n => !n.archivedAt).length} ${ar ? 'إشعار' : fr ? 'notifications' : 'notifications'}`}</span></div>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-1 rounded-xl bg-slate-50 p-1">{tabButton('outgoing', labels.all, queuedCount)}{tabButton('incoming', labels.incoming, unreadIncomingCount)}{tabButton('drafts', labels.drafts, draftCount)}{tabButton('scheduled', labels.scheduled, scheduledCount)}{tabButton('archive', labels.archive)}</div>
-        <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row">
+        {tab !== 'incoming' && <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row">
           <div className="relative min-w-0 sm:w-56"><Search className="absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"/><input value={search} onChange={e => setSearch(e.target.value)} placeholder={labels.search} className="h-10 w-full rounded-xl border border-slate-200 bg-white ps-9 pe-3 text-xs outline-none transition focus:border-[#76A88D] focus:ring-2 focus:ring-[#76A88D]/15"/></div>
           <select value={typeFilter} onChange={e => setTypeFilter(e.target.value)} className="h-10 rounded-xl border border-slate-200 bg-white px-3 text-xs text-slate-600 outline-none"><option value="all">{labels.allTypes}</option>{(['general','agency_specific','subscription','payment','maintenance','update','admin'] as NotificationType[]).map(type => <option key={type} value={type}>{typeLabel(type)}</option>)}</select>
           <select value={priorityFilter} onChange={e => setPriorityFilter(e.target.value)} className="h-10 rounded-xl border border-slate-200 bg-white px-3 text-xs text-slate-600 outline-none"><option value="all">{labels.allPriorities}</option><option value="normal">{labels.normal}</option><option value="important">{labels.important}</option><option value="urgent">{labels.urgent}</option></select>
-        </div>
+        </div>}
       </div>
     </div>
 
