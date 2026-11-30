@@ -211,6 +211,64 @@ export function GroupedComparisonChart({
   );
 }
 
+
+export function ExpiredSubscriptionsChart({
+  data,
+  expiredLabel = 'Expired',
+  renewedLabel = 'Renewed',
+}: {
+  data: SeriesPoint[];
+  expiredLabel?: string;
+  renewedLabel?: string;
+}) {
+  const [hovered, setHovered] = useState<number | null>(null);
+  const maxVal = Math.max(1, ...data.flatMap((d) => [d.value, d.secondaryValue || 0]));
+  const expiredTotal = data.reduce((sum, d) => sum + d.value, 0);
+  const renewedTotal = data.reduce((sum, d) => sum + (d.secondaryValue || 0), 0);
+  return (
+    <div className="space-y-4" dir="ltr">
+      <div className="grid grid-cols-2 gap-3">
+        <div className="rounded-xl border border-rose-100 bg-gradient-to-br from-rose-50 to-white p-3">
+          <div className="flex items-center gap-2 text-[10px] font-bold text-rose-500"><span className="h-2 w-2 rounded-full bg-rose-500"/>{expiredLabel}</div>
+          <div className="mt-1 text-xl font-black text-rose-700 tabular-nums">{expiredTotal.toLocaleString()}</div>
+        </div>
+        <div className="rounded-xl border border-emerald-100 bg-gradient-to-br from-emerald-50 to-white p-3">
+          <div className="flex items-center gap-2 text-[10px] font-bold text-emerald-600"><span className="h-2 w-2 rounded-full bg-emerald-500"/>{renewedLabel}</div>
+          <div className="mt-1 text-xl font-black text-emerald-700 tabular-nums">{renewedTotal.toLocaleString()}</div>
+        </div>
+      </div>
+      <div className="relative flex h-60 items-end gap-1 rounded-2xl border border-[#E8EFEB] bg-gradient-to-b from-[#FFF9FA] via-white to-[#F7FCF9] px-2 pt-6 pb-2 sm:gap-2">
+        <div className="pointer-events-none absolute inset-x-2 top-6 bottom-9 flex flex-col justify-between">
+          {[100,75,50,25,0].map(v=><div key={v} className="border-t border-dashed border-[#E2EAE5"/>)}
+        </div>
+        {data.map((d, idx) => {
+          const exPct = (d.value / maxVal) * 100;
+          const rePct = ((d.secondaryValue || 0) / maxVal) * 100;
+          const isActive = hovered === idx;
+          return (
+            <div key={d.label} className="relative z-[1] flex h-full min-w-0 flex-1 flex-col items-center justify-end" onMouseEnter={() => setHovered(idx)} onMouseLeave={() => setHovered(null)}>
+              <div className="mb-1 flex h-4 items-center justify-center gap-1 whitespace-nowrap">
+                <span className="text-[8px] font-black text-rose-600 sm:text-[10px]">{d.value}</span>
+                <span className="text-[8px] text-slate-300">/</span>
+                <span className="text-[8px] font-black text-emerald-600 sm:text-[10px]">{d.secondaryValue || 0}</span>
+              </div>
+              <div className="flex h-[78%] w-full items-end justify-center gap-0.5 sm:gap-1">
+                <div className="w-full max-w-[18px] rounded-t-md bg-gradient-to-t from-rose-600 to-rose-400 transition-all duration-300" style={{height:`${Math.max(d.value>0?2:0,exPct)}%`, opacity:isActive?1:.8, boxShadow:isActive?'0 4px 12px rgba(225,29,72,.25)':'none'}}/>
+                <div className="w-full max-w-[18px] rounded-t-md bg-gradient-to-t from-emerald-600 to-emerald-400 transition-all duration-300" style={{height:`${Math.max((d.secondaryValue||0)>0?2:0,rePct)}%`, opacity:isActive?1:.8, boxShadow:isActive?'0 4px 12px rgba(16,185,129,.25)':'none'}}/>
+              </div>
+              <span className="mt-2 whitespace-nowrap text-[8px] font-extrabold text-[#52675C] sm:text-[10px]">{d.label}</span>
+            </div>
+          );
+        })}
+      </div>
+      <div className="flex flex-wrap items-center justify-center gap-4 text-[10px] font-bold text-[#586B60]">
+        <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm bg-rose-500"/>{expiredLabel}</span>
+        <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm bg-emerald-500"/>{renewedLabel}</span>
+      </div>
+    </div>
+  );
+}
+
 export interface SegmentItem {
   label: string;
   value: number;
@@ -278,7 +336,7 @@ export function MonthlyRevenueChart({
           return (
             <div key={d.label} className="relative z-[1] flex h-full min-w-0 flex-1 flex-col items-center justify-end"
               onMouseEnter={() => setHovered(idx)} onMouseLeave={() => setHovered(null)}>
-              {isActive && <div className="absolute top-0 z-10 rounded-lg bg-[#18372C] px-2 py-1 text-[10px] font-extrabold text-white shadow-lg whitespace-nowrap">{valueFormatter(d.value)}</div>}
+              <div className="absolute -top-1 z-10 rounded-md bg-white/95 px-1 py-0.5 text-[8px] font-black text-[#263B31] shadow-sm tabular-nums sm:text-[9px]">{d.value >= 1000000 ? `${(d.value/1000000).toFixed(1)}M` : d.value >= 1000 ? `${Math.round(d.value/1000)}k` : d.value}</div>
               <div className="flex h-full w-full items-end justify-center">
                 <div className="w-full max-w-[28px] rounded-t-lg transition-all duration-300"
                   style={{height:`${heightPct}%`,background:isActive?barColor:`linear-gradient(180deg,${barColor}CC,${barColor})`,opacity:isActive?1:.82,boxShadow:isActive?`0 5px 14px ${barColor}40`:'none'}}/>
