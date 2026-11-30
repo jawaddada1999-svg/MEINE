@@ -244,6 +244,15 @@ export interface SupportTicket {
   resolutionNotes?: string;
 }
 
+export interface ConversationMessage {
+  id: string;
+  agencyId: string;
+  sender: 'admin' | 'agency';
+  content: string;
+  createdAt: string;
+  read: boolean;
+}
+
 export interface NotificationItem {
   id: string;
   title: LocalizedField;
