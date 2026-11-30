@@ -235,6 +235,7 @@ export interface SupportTicket {
   messages: TicketMessage[];
   createdAt: string;
   updatedAt: string;
+  assignee?: string;
 }
 
 export interface NotificationItem {
