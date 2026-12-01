@@ -123,6 +123,13 @@ export interface AgencyBranding {
   accentColor: string;
 }
 
+export interface AgencyFollowUp {
+  id: string;
+  date: string;
+  note: string;
+  createdAt: string;
+}
+
 export interface Agency {
   id: string;
   name: LocalizedField;
@@ -145,6 +152,8 @@ export interface Agency {
   integrations: AgencyIntegration[];
   branding?: AgencyBranding;
   createdAt: string;
+  nextFollowUpDate?: string;
+  followUps?: AgencyFollowUp[];
 }
 
 export interface SubscriptionHistoryEntry {
