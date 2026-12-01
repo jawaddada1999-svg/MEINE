@@ -98,7 +98,7 @@ export function TrialsView() {
     start.setDate(start.getDate() - 7);
     const id = `demo-trial-${index + 1}`;
     return {
-      agency: { id, name: `وكالة تجريبية ${String(index + 1).padStart(2, '0')}`, managerName: ['محمد العلوي','سارة بناني','يوسف أمين','نادية كريم'][index % 4], phone: `06 1${String(index).padStart(2,'0')} 22 33 44`, trialDecision: state === 'accepted' ? 'accepted' : state === 'rejected' ? 'rejected' : 'pending' },
+      agency: { id, name: `وكالة تجريبية ${String(index + 1).padStart(2, '0')}`, managerName: ['محمد العلوي','سارة بناني','يوسف أمين','نادية كريم'][index % 4], phone: `06 1${String(index).padStart(2,'0')} 22 33 44`, followUps: [] as any[], trialDecision: state === 'accepted' ? 'accepted' : state === 'rejected' ? 'rejected' : 'pending' },
       sub: { id, startDate: start.toISOString().slice(0,10), endDate, planId: plans[0]?.id || '' },
       days, state, plan: plans[0], endDate, demo: true
     };
