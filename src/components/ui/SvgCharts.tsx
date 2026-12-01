@@ -227,6 +227,7 @@ export function ExpiredSubscriptionsChart({
       primaryLabel={expiredLabel}
       secondaryLabel={renewedLabel}
     />
+  );
 }
 export function HorizontalDistributionList({ items }: { items: SegmentItem[] }) {
   const total = Math.max(1, items.reduce((acc, item) => acc + item.value, 0));
