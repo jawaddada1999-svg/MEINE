@@ -4,6 +4,7 @@ export type NavSection =
   | 'overview'
   | 'agencies'
   | 'subscriptions'
+  | 'trials'
   | 'plans'
   | 'payments'
   | 'users'
