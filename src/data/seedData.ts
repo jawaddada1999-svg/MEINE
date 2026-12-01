@@ -1758,7 +1758,10 @@ export const initialSettings: PlatformSettings = {
   twoFactorRequired: true,
   sessionTimeoutMinutes: 60,
   trialDurationDays: 7,
-  trialWarningDays: 3,
+  trialWarningDays: 1,
+  trialGracePeriodDays: 3,
+  trialCallBookingUrl: '',
+  trialCallSlots: ['10:00', '11:00', '12:00', '14:00', '15:00', '16:00'],
   currency: 'MAD',
   timezone: {
     ar: 'أفريقيا/الدار البيضاء (توقيت غرينتش +1)',
