@@ -1,44 +1,38 @@
 import React, { useMemo, useState } from 'react';
-import { CheckCircle2, Clock3, FlaskConical, XCircle, Save, CalendarClock, Search, AlertTriangle } from 'lucide-react';
+import { CheckCircle2, Clock3, FlaskConical, XCircle, Save, CalendarClock, Search, AlertTriangle, ChevronLeft, ChevronRight, Eye, Users } from 'lucide-react';
 import { useIbonda } from '../../store/IbondaStore';
 import { diffDaysFromToday, formatCurrency, getLocalized } from '../../utils/formatters';
 import { PageHeader } from '../ui/PageHeader';
 import { StatCard } from '../ui/StatCard';
 
 type TrialDraft = {
-  callOutcome: string;
-  callNotes: string;
-  bookedCallDate: string;
-  bookedCallTime: string;
-  decision: 'pending' | 'accepted' | 'rejected' | 'extension';
-  rejectionReason: string;
-  depositAmount: string;
-  refundStatus: 'not_applicable' | 'pending' | 'refunded';
-  refundDate: string;
-  refundReference: string;
-  extensionDays: string;
+  callOutcome: string; callNotes: string; bookedCallDate: string; bookedCallTime: string;
+  decision: 'pending' | 'accepted' | 'rejected' | 'extension'; rejectionReason: string;
+  depositAmount: string; refundStatus: 'not_applicable' | 'pending' | 'refunded';
+  refundDate: string; refundReference: string; extensionDays: string;
 };
-
 const emptyDraft = (): TrialDraft => ({
   callOutcome: '', callNotes: '', bookedCallDate: '', bookedCallTime: '', decision: 'pending',
-  rejectionReason: '', depositAmount: '', refundStatus: 'not_applicable',
-  refundDate: '', refundReference: '', extensionDays: '3',
+  rejectionReason: '', depositAmount: '', refundStatus: 'not_applicable', refundDate: '', refundReference: '', extensionDays: '3',
 });
 
 export function TrialsView() {
   const { subscriptions, agencies, plans, settings, lang, convertTrialToPaid, updateAgency, updateAgencyStatus, extendSubscription, setSelectedAgencyId, setActiveNav, notifyToast } = useIbonda();
-  const [filter, setFilter] = useState<'all' | 'active' | 'grace' | 'ended'>('all');
+  const [filter, setFilter] = useState<'all' | 'active' | 'grace' | 'ended' | 'accepted' | 'rejected'>('all');
   const [search, setSearch] = useState('');
   const [drafts, setDrafts] = useState<Record<string, TrialDraft>>({});
+  const [selectedAgencyId, setSelectedAgencyIdLocal] = useState<string | null>(null);
   const [openCalendarFor, setOpenCalendarFor] = useState<string | null>(null);
   const [calendarMonth, setCalendarMonth] = useState<Record<string, string>>({});
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
   const locale = lang === 'ar' ? 'ar' : lang === 'fr' ? 'fr-FR' : 'en-US';
   const weekStart = lang === 'ar' ? 6 : lang === 'fr' ? 1 : 0;
   const weekdayLabels = Array.from({ length: 7 }, (_, i) => new Intl.DateTimeFormat(locale, { weekday: 'short' }).format(new Date(2024, 0, 7 + ((weekStart + i) % 7))));
   const labels = {
     ar: {
-      subtitle: 'تتبع التجارب المجانية، المكالمات، وقرار كل وكالة', all: 'الكل', active: 'داخل التجربة', grace: 'فترة السماح', ended: 'منتهية',
-      agency: 'الوكالة', manager: 'المسؤول', start: 'بداية التجربة', end: 'نهاية التجربة', remaining: 'الوقت المتبقي', plan: 'الباقة',
+      subtitle: 'تتبع التجارب وقرارات الوكالات من جدول واحد', all: 'الكل', active: 'داخل التجربة', grace: 'فترة السماح', ended: 'منتهية', acceptedCount: 'مقبولة', rejectedCount: 'مرفوضة',
+      agency: 'الوكالة', manager: 'المسؤول', decisionLabel: 'القرار', actions: 'الإجراءات', details: 'التفاصيل', page: 'صفحة', of: 'من', perPage: 'لكل صفحة', noDecision: 'في الانتظار', start: 'بداية التجربة', end: 'نهاية التجربة', remaining: 'الوقت المتبقي', plan: 'الباقة',
       days: 'يوم', endedSince: 'انتهت منذ', empty: 'لا توجد تجارب في هذا التصنيف', open: 'فتح الوكالة',
       callSection: 'المكالمة مع الوكالة', outcome: 'نتيجة المكالمة', outcomePlaceholder: 'مثلاً: مهتمة، تحتاج توضيحات، لم تجب...', notes: 'ملاحظات المكالمة',
       booked: 'موعد المكالمة المحجوزة', bookedDate: 'اختيار التاريخ', bookedTime: 'اختيار الساعة بالضبط', decision: 'قرار الوكالة', pending: 'لم يتم الحسم بعد', accepted: 'قبول', rejected: 'رفض', extension: 'طلب تمديد',
@@ -50,8 +44,8 @@ export function TrialsView() {
       callBookedHint: 'سجّل التاريخ والساعة بعد الاتفاق مع الوكالة', status: 'حالة الملف', search: 'ابحث باسم الوكالة أو المسؤول أو الهاتف...', expiring: 'قربات تسالي'
     },
     fr: {
-      subtitle: 'Suivez les essais, les appels et la décision de chaque agence', all: 'Tout', active: 'Essai en cours', grace: 'Délai de grâce', ended: 'Terminé',
-      agency: 'Agence', manager: 'Responsable', start: 'Début', end: 'Fin', remaining: 'Temps restant', plan: 'Offre',
+      subtitle: 'Suivez les essais et les décisions dans un tableau centralisé', all: 'Tout', active: 'Essai en cours', grace: 'Délai de grâce', ended: 'Terminé', acceptedCount: 'Acceptées', rejectedCount: 'Refusées',
+      agency: 'Agence', manager: 'Responsable', decisionLabel: 'Décision', actions: 'Actions', details: 'Détails', page: 'Page', of: 'sur', perPage: 'par page', noDecision: 'En attente', start: 'Début', end: 'Fin', remaining: 'Temps restant', plan: 'Offre',
       days: 'j', endedSince: 'Terminé depuis', empty: 'Aucun essai dans cette catégorie', open: 'Ouvrir l’agence',
       callSection: 'Appel avec l’agence', outcome: 'Résultat de l’appel', outcomePlaceholder: 'Ex. intéressée, demande des précisions, sans réponse…', notes: 'Notes de l’appel',
       booked: 'Date et heure de l’appel réservé', bookedDate: 'Choisir la date', bookedTime: 'Choisir l’heure exacte', decision: 'Décision de l’agence', pending: 'En attente', accepted: 'Acceptation', rejected: 'Refus', extension: 'Demande de prolongation',
@@ -63,8 +57,8 @@ export function TrialsView() {
       callBookedHint: 'Saisissez la date et l’heure convenues avec l’agence', status: 'État du dossier', search: 'Rechercher une agence, un responsable ou un téléphone…', expiring: 'Bientôt terminés'
     },
     en: {
-      subtitle: 'Track trials, agency calls and each agency decision', all: 'All', active: 'In trial', grace: 'Grace period', ended: 'Ended',
-      agency: 'Agency', manager: 'Manager', start: 'Trial start', end: 'Trial end', remaining: 'Time remaining', plan: 'Plan',
+      subtitle: 'Manage agency trials and decisions from one central table', all: 'All', active: 'In trial', grace: 'Grace period', ended: 'Ended', acceptedCount: 'Accepted', rejectedCount: 'Rejected',
+      agency: 'Agency', manager: 'Manager', decisionLabel: 'Decision', actions: 'Actions', details: 'Details', page: 'Page', of: 'of', perPage: 'per page', noDecision: 'Pending', start: 'Trial start', end: 'Trial end', remaining: 'Time remaining', plan: 'Plan',
       days: 'days', endedSince: 'Ended', empty: 'No trials in this category', open: 'Open agency',
       callSection: 'Agency call', outcome: 'Call outcome', outcomePlaceholder: 'e.g. interested, needs clarification, no answer…', notes: 'Call notes',
       booked: 'Booked call date and time', bookedDate: 'Choose date', bookedTime: 'Choose exact time', decision: 'Agency decision', pending: 'Pending', accepted: 'Accepted', rejected: 'Rejected', extension: 'Extension requested',
@@ -77,95 +71,140 @@ export function TrialsView() {
     }
   }[lang];
 
-  const trials = useMemo(() => subscriptions.filter(s => s.isTrial && !s.trialConverted).map(sub => {
-    const agency = agencies.find(a => a.id === sub.agencyId);
-    const days = diffDaysFromToday(sub.endDate);
-    const state = days >= 0 ? 'active' : days >= -settings.trialGracePeriodDays ? 'grace' : 'ended';
-    return { sub, agency, days, state, plan: plans.find(p => p.id === sub.planId) };
-  }).filter(x => x.agency), [subscriptions, agencies, settings.trialGracePeriodDays, plans]);
-  const counts = { all: trials.length, active: trials.filter(x => x.state === 'active').length, grace: trials.filter(x => x.state === 'grace').length, ended: trials.filter(x => x.state === 'ended').length };
-  const expiringSoon = trials.filter(x => x.state === 'active' && x.days <= 2).length;
+  const trials = useMemo(() => agencies.filter(a =>
+    a.status === 'free_trial' || a.status === 'trial_rejected' || Boolean(a.trialDecision && a.trialDecision !== 'pending')
+  ).map(agency => {
+    const related = subscriptions.filter(s => s.agencyId === agency.id);
+    const sub = related.find(s => s.isTrial || s.trialConverted || s.history?.some(h => h.status === 'free_trial')) || related[0];
+    const trialHistory = sub?.history?.find(h => h.status === 'free_trial');
+    const endDate = trialHistory?.endDate || sub?.endDate || agency.subscriptionEnd;
+    const days = diffDaysFromToday(endDate);
+    const decision = agency.trialDecision || (agency.status === 'trial_rejected' ? 'rejected' : 'pending');
+    const state = decision === 'accepted' ? 'accepted' : decision === 'rejected' ? 'rejected' : days >= 0 ? 'active' : days >= -settings.trialGracePeriodDays ? 'grace' : 'ended';
+    return { sub, agency, days, state, plan: plans.find(p => p.id === (trialHistory?.planId || sub?.planId)), endDate };
+  }).filter(x => x.sub), [agencies, subscriptions, plans, settings.trialGracePeriodDays]);
+
+  const counts = {
+    all: trials.length,
+    active: trials.filter(x => x.state === 'active').length,
+    grace: trials.filter(x => x.state === 'grace').length,
+    ended: trials.filter(x => x.state === 'ended').length,
+    accepted: trials.filter(x => x.state === 'accepted').length,
+    rejected: trials.filter(x => x.state === 'rejected').length,
+  };
+  const expiringSoon = trials.filter(x => (x.state === 'active' || x.state === 'grace') && x.days <= 2 && x.days >= 0).length;
   const query = search.trim().toLocaleLowerCase();
   const visible = trials.filter(x => {
-    const matchesFilter = filter === 'all' || x.state === filter;
-    const agencyName = getLocalized(x.agency!.name, lang).toLocaleLowerCase();
-    const managerName = getLocalized(x.agency!.managerName, lang).toLocaleLowerCase();
-    const matchesSearch = !query || agencyName.includes(query) || managerName.includes(query) || (x.agency!.phone || '').toLowerCase().includes(query);
-    return matchesFilter && matchesSearch;
+    const agencyName = getLocalized(x.agency.name, lang).toLocaleLowerCase();
+    const managerName = getLocalized(x.agency.managerName, lang).toLocaleLowerCase();
+    const matchesSearch = !query || agencyName.includes(query) || managerName.includes(query) || (x.agency.phone || '').toLowerCase().includes(query);
+    return matchesSearch && (filter === 'all' || x.state === filter);
+  }).sort((a,b) => {
+    const rank = (x: typeof trials[number]) => x.state === 'active' ? 0 : x.state === 'grace' ? 1 : x.state === 'ended' ? 2 : x.state === 'accepted' ? 3 : 4;
+    return rank(a)-rank(b) || a.days-b.days;
   });
+  const totalPages = Math.max(1, Math.ceil(visible.length / pageSize));
+  const safePage = Math.min(currentPage, totalPages);
+  const paginated = visible.slice((safePage-1)*pageSize, safePage*pageSize);
+  const selected = trials.find(x => x.agency.id === selectedAgencyId) || null;
   const money = (amount: number) => formatCurrency(amount, settings.currency, lang);
   const draftFor = (agencyId: string, agency: typeof agencies[number]): TrialDraft => drafts[agencyId] || ({
     ...emptyDraft(),
-    callOutcome: agency.trialCallOutcome || '',
-    callNotes: agency.trialCallNotes || '',
+    callOutcome: agency.trialCallOutcome || '', callNotes: agency.trialCallNotes || '',
     bookedCallDate: agency.trialBookedCallAt?.split('T')[0] || '',
     bookedCallTime: agency.trialBookedCallAt?.split('T')[1]?.slice(0,5) || '',
-    decision: agency.trialDecision || 'pending',
-    rejectionReason: agency.trialRejectionReason || '',
+    decision: agency.trialDecision || 'pending', rejectionReason: agency.trialRejectionReason || '',
     depositAmount: agency.trialDepositAmount != null ? String(agency.trialDepositAmount) : '',
     refundStatus: agency.trialDepositRefundStatus || 'not_applicable',
-    refundDate: agency.trialDepositRefundDate || '',
-    refundReference: agency.trialDepositRefundReference || '',
+    refundDate: agency.trialDepositRefundDate || '', refundReference: agency.trialDepositRefundReference || '',
   });
   const setDraft = (agencyId: string, agency: typeof agencies[number], patch: Partial<TrialDraft>) =>
     setDrafts(prev => ({ ...prev, [agencyId]: { ...draftFor(agencyId, agency), ...patch } }));
-
   const saveDetails = (agency: typeof agencies[number], draft: TrialDraft) => {
     updateAgency(agency.id, {
-      trialCallOutcome: draft.callOutcome.trim(),
-      trialCallNotes: draft.callNotes.trim(),
+      trialCallOutcome: draft.callOutcome.trim(), trialCallNotes: draft.callNotes.trim(),
       trialBookedCallAt: draft.bookedCallDate && draft.bookedCallTime ? `${draft.bookedCallDate}T${draft.bookedCallTime}` : '',
-      trialDecision: draft.decision,
-      trialDecisionAt: new Date().toISOString(),
+      trialDecision: draft.decision, trialDecisionAt: new Date().toISOString(),
       trialRejectionReason: draft.rejectionReason.trim(),
       trialDepositAmount: draft.depositAmount === '' ? undefined : Number(draft.depositAmount),
-      trialDepositRefundStatus: draft.refundStatus,
-      trialDepositRefundDate: draft.refundDate,
+      trialDepositRefundStatus: draft.refundStatus, trialDepositRefundDate: draft.refundDate,
       trialDepositRefundReference: draft.refundReference.trim(),
     });
   };
-
   const fieldClass = 'mt-1 w-full rounded-lg border border-[#D7E0DA] bg-white px-3 py-2 text-sm text-[#1F2937] outline-none focus:border-[#12352B]';
   const labelClass = 'block text-xs font-bold text-[#475569]';
+  const stateStyle = (state: string) => state === 'active' ? 'bg-emerald-100 text-emerald-800' : state === 'grace' ? 'bg-amber-100 text-amber-800' : state === 'ended' ? 'bg-slate-100 text-slate-700' : state === 'accepted' ? 'bg-green-100 text-green-800' : 'bg-rose-100 text-rose-800';
+  const stateText = (state: string) => state === 'active' ? labels.active : state === 'grace' ? labels.grace : state === 'ended' ? labels.ended : state === 'accepted' ? labels.accepted : labels.rejected;
+  const dateText = (value: string) => value ? new Intl.DateTimeFormat(locale, {day:'2-digit',month:'short',year:'numeric'}).format(new Date(value + 'T12:00:00')) : '—';
 
   return <div className="space-y-5">
     <PageHeader title={lang === 'ar' ? 'إدارة التجارب المجانية' : lang === 'fr' ? 'Gestion des essais gratuits' : 'Trial Management'} subtitle={labels.subtitle} />
-    <div className="grid grid-cols-2 gap-3 xl:grid-cols-5">
+    <div className="grid grid-cols-2 gap-3 xl:grid-cols-4 2xl:grid-cols-7">
       <StatCard label={labels.all} value={counts.all} icon={FlaskConical} tone="navy" />
       <StatCard label={labels.active} value={counts.active} icon={Clock3} tone="success" />
       <StatCard label={labels.grace} value={counts.grace} icon={Clock3} tone="warning" />
       <StatCard label={labels.ended} value={counts.ended} icon={XCircle} tone="danger" />
+      <StatCard label={labels.acceptedCount} value={counts.accepted} icon={CheckCircle2} tone="success" />
+      <StatCard label={labels.rejectedCount} value={counts.rejected} icon={XCircle} tone="danger" />
       <StatCard label={labels.expiring} value={expiringSoon} icon={AlertTriangle} tone="orange" />
     </div>
-    <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+    <div className="flex flex-col gap-3 rounded-xl border border-[#E2E8E4] bg-white p-3 sm:flex-row sm:items-center sm:justify-between">
       <div className="relative w-full sm:max-w-sm">
         <Search className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#64748B]" />
-        <input value={search} onChange={e => setSearch(e.target.value)} placeholder={labels.search} className="w-full rounded-xl border border-[#D7E0DA] bg-white py-2.5 pe-3 ps-9 text-sm text-[#1F2937] outline-none transition focus:border-[#16966A] focus:ring-2 focus:ring-[#16966A]/15" />
+        <input value={search} onChange={e => {setSearch(e.target.value);setCurrentPage(1);}} placeholder={labels.search} className="w-full rounded-xl border border-[#D7E0DA] bg-white py-2.5 pe-3 ps-9 text-sm text-[#1F2937] outline-none focus:border-[#16966A] focus:ring-2 focus:ring-[#16966A]/15" />
       </div>
-      <div className="flex flex-wrap gap-2">
-      {(['all','active','grace','ended'] as const).map(key => <button key={key} onClick={() => setFilter(key)} className={`rounded-lg border px-3 py-2 text-xs font-bold ${filter === key ? 'border-[#12352B] bg-[#12352B] text-white' : 'border-[#D7E0DA] bg-white text-[#374151]'}`}>{labels[key]} <span className="ms-1 opacity-75">{counts[key]}</span></button>)}
+      <div className="flex flex-wrap gap-1.5">
+        {(['all','active','grace','ended','accepted','rejected'] as const).map(key => <button key={key} onClick={() => {setFilter(key);setCurrentPage(1);}} className={`rounded-lg border px-3 py-2 text-xs font-bold transition-colors ${filter === key ? 'border-[#12352B] bg-[#12352B] text-white' : 'border-[#D7E0DA] bg-white text-[#475569] hover:bg-[#F1F5F2]'}`}>{labels[key === 'accepted' ? 'acceptedCount' : key === 'rejected' ? 'rejectedCount' : key]} <span className="ms-1 opacity-75">{counts[key]}</span></button>)}
       </div>
     </div>
-    <div className="space-y-3">
-      {visible.length === 0 ? <div className="ibonda-card p-10 text-center text-sm font-semibold text-[#64748B]">{labels.empty}</div> : visible.map(({sub, agency, days, state, plan}) => {
-        const draft = draftFor(agency!.id, agency!);
-        const name = getLocalized(agency!.name, lang);
-        const manager = getLocalized(agency!.managerName, lang);
-        const stateLabel = state === 'active' ? labels.active : state === 'grace' ? labels.grace : labels.ended;
-        return <article key={sub.id} className={`ibonda-card relative space-y-4 overflow-hidden border p-4 shadow-sm transition-shadow hover:shadow-md sm:p-5 ${state === 'active' ? 'border-emerald-200 bg-gradient-to-br from-emerald-50/80 via-white to-white' : state === 'grace' ? 'border-amber-200 bg-gradient-to-br from-amber-50/90 via-white to-white' : 'border-rose-200 bg-gradient-to-br from-rose-50/80 via-white to-white'}`}>
-          <div className="flex flex-wrap items-start justify-between gap-3 border-b border-black/5 pb-3">
-            <div className="min-w-0"><h3 className="text-sm font-black text-[#1F2937]">{name}</h3><p className="mt-1 text-xs text-[#64748B]">{labels.manager}: {manager} · {agency!.phone}</p></div>
-            <span className={`rounded-full px-3 py-1 text-[11px] font-bold ${state === 'active' ? 'bg-emerald-50 text-emerald-700' : state === 'grace' ? 'bg-amber-50 text-amber-700' : 'bg-rose-50 text-rose-700'}`}>{stateLabel}</span>
+    <div className="overflow-hidden rounded-xl border border-[#DCE5DF] bg-white shadow-sm">
+      {paginated.length === 0 ? <div className="p-10 text-center text-sm font-semibold text-[#64748B]">{labels.empty}</div> : <div className="overflow-x-auto">
+        <table className="w-full min-w-[760px] text-start text-xs">
+          <thead className="bg-[#F1F5F2] text-[#334155]"><tr>
+            {[labels.agency,labels.manager,labels.end,labels.remaining,labels.decisionLabel,labels.actions].map(h=><th key={h} className="px-4 py-3 text-start font-extrabold">{h}</th>)}
+          </tr></thead>
+          <tbody className="divide-y divide-[#E8EEEA]">
+            {paginated.map(({sub,agency,days,state,endDate,plan}) => <tr key={agency.id} className="hover:bg-[#F8FAF9]">
+              <td className="px-4 py-3"><div className="font-extrabold text-[#1F2937]">{getLocalized(agency.name,lang)}</div><div className="mt-1 text-[11px] text-[#64748B]" dir="ltr">{agency.phone}</div></td>
+              <td className="px-4 py-3 font-semibold text-[#334155]">{getLocalized(agency.managerName,lang)}</td>
+              <td className="px-4 py-3 whitespace-nowrap font-semibold text-[#334155]">{dateText(endDate)}</td>
+              <td className="px-4 py-3 whitespace-nowrap font-bold tabular-nums">{state === 'accepted' || state === 'rejected' ? '—' : days >= 0 ? `${days} ${labels.days}` : `${Math.abs(days)} ${labels.endedSince}`}</td>
+              <td className="px-4 py-3"><span className={`inline-flex rounded-full px-2.5 py-1 text-[11px] font-bold ${stateStyle(state)}`}>{stateText(state)}</span></td>
+              <td className="px-4 py-3"><button onClick={() => setSelectedAgencyIdLocal(agency.id)} className="inline-flex items-center gap-1.5 rounded-lg bg-[#E8F1EC] px-3 py-2 font-bold text-[#12352B] hover:bg-[#D5E7DC]"><Eye className="h-3.5 w-3.5"/>{labels.details}</button></td>
+            </tr>)}
+          </tbody>
+        </table>
+      </div>}
+      <div className="flex flex-col gap-3 border-t border-[#E8EEEA] px-3 py-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex items-center gap-2 text-xs text-[#64748B]">
+          <span>{labels.perPage}</span><select value={pageSize} onChange={e=>{setPageSize(Number(e.target.value));setCurrentPage(1);}} className="rounded-lg border border-[#D7E0DA] bg-white px-2 py-1.5 font-bold text-[#334155]"><option value={10}>10</option><option value={20}>20</option><option value={50}>50</option></select>
+          <span>{visible.length ? (safePage-1)*pageSize+1 : 0}–{Math.min(safePage*pageSize,visible.length)} / {visible.length}</span>
+        </div>
+        <div className="flex items-center justify-end gap-2 text-xs font-bold text-[#334155]">
+          <button disabled={safePage<=1} onClick={()=>setCurrentPage(p=>Math.max(1,p-1))} className="rounded-lg border border-[#D7E0DA] p-2 disabled:opacity-30"><ChevronLeft className="h-4 w-4"/></button>
+          <span>{labels.page} {safePage} {labels.of} {totalPages}</span>
+          <button disabled={safePage>=totalPages} onClick={()=>setCurrentPage(p=>Math.min(totalPages,p+1))} className="rounded-lg border border-[#D7E0DA] p-2 disabled:opacity-30"><ChevronRight className="h-4 w-4"/></button>
+        </div>
+      </div>
+    </div>
+
+    {selected && (() => {
+      const {sub,agency,days,state,plan,endDate} = selected;
+      const draft = draftFor(agency.id,agency);
+      const name = getLocalized(agency.name,lang);
+      return <div className="fixed inset-0 z-[100] flex items-end justify-center bg-slate-950/50 p-0 backdrop-blur-[2px] sm:items-center sm:p-4" onMouseDown={e=>{if(e.target===e.currentTarget)setSelectedAgencyIdLocal(null);}}>
+        <div className="max-h-[94vh] w-full max-w-3xl overflow-y-auto rounded-t-2xl bg-[#F8FAF9] shadow-2xl sm:rounded-2xl">
+          <div className="sticky top-0 z-20 flex items-center justify-between gap-3 border-b border-[#E2E8E4] bg-white px-4 py-4 sm:px-6">
+            <div className="min-w-0"><h3 className="truncate text-base font-black text-[#1F2937]">{name}</h3><p className="mt-1 text-xs text-[#64748B]">{getLocalized(agency.managerName,lang)} · {agency.phone}</p></div>
+            <button onClick={()=>setSelectedAgencyIdLocal(null)} className="rounded-lg border border-[#D7E0DA] bg-white px-3 py-2 text-xs font-bold text-[#334155] hover:bg-slate-100">{lang==='ar'?'إغلاق':lang==='fr'?'Fermer':'Close'}</button>
           </div>
-          <div className="grid grid-cols-2 gap-2 text-xs sm:grid-cols-4">
-            <div className="rounded-lg border border-emerald-100 bg-white/80 p-2.5"><p className="text-[#64748B]">{labels.start}</p><p className="mt-1 font-bold text-[#1F2937]">{sub.startDate}</p></div>
-            <div className="rounded-lg border border-orange-100 bg-white/80 p-2.5"><p className="text-[#64748B]">{labels.end}</p><p className="mt-1 font-bold text-[#1F2937]">{sub.endDate}</p></div>
-            <div className={`rounded-lg border p-2.5 ${days <= 2 && days >= 0 ? 'border-amber-200 bg-amber-50' : days < 0 ? 'border-rose-100 bg-rose-50/70' : 'border-sky-100 bg-sky-50/70'}`}><p className="text-[#64748B]">{labels.remaining}</p><p className="mt-1 font-extrabold text-[#1F2937]">{days >= 0 ? `${days} ${labels.days}` : `${Math.abs(days)} ${labels.endedSince}`}</p></div>
-            <div className="rounded-lg border border-violet-100 bg-violet-50/70 p-2.5"><p className="text-[#64748B]">{labels.plan}</p><p className="mt-1 font-bold text-[#1F2937]">{plan ? getLocalized(plan.name, lang) : '—'} · {plan ? money(plan.price) : '—'}</p></div>
-          </div>
-          <div className="flex flex-wrap gap-2 border-t border-[#E5E7EB] pt-3">
-            <button onClick={() => { setSelectedAgencyId(agency!.id); setActiveNav('agencies'); }} className="ibonda-btn-secondary">{labels.open}</button>
-          </div>
+          <div className="space-y-4 p-4 sm:p-6">
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+              <div className="rounded-lg border border-[#DCE5DF] bg-white p-3"><p className="text-[11px] text-[#64748B]">{labels.start}</p><p className="mt-1 text-xs font-bold text-[#1F2937]">{dateText(sub.startDate)}</p></div>
+              <div className="rounded-lg border border-[#DCE5DF] bg-white p-3"><p className="text-[11px] text-[#64748B]">{labels.end}</p><p className="mt-1 text-xs font-bold text-[#1F2937]">{dateText(endDate)}</p></div>
+              <div className="rounded-lg border border-[#DCE5DF] bg-white p-3"><p className="text-[11px] text-[#64748B]">{labels.plan}</p><p className="mt-1 text-xs font-bold text-[#1F2937]">{plan?getLocalized(plan.name,lang):'—'} · {plan?money(plan.price):'—'}</p></div>
+              <div className="rounded-lg border border-[#DCE5DF] bg-white p-3"><p className="text-[11px] text-[#64748B]">{labels.remaining}</p><p className="mt-1 text-xs font-bold text-[#1F2937]">{state==='accepted'||state==='rejected'?'—':days>=0?`${days} ${labels.days}`:`${Math.abs(days)} ${labels.endedSince}`}</p></div>
+            </div>
           <section className="space-y-3 rounded-xl border border-sky-200 bg-gradient-to-br from-sky-50/80 to-white p-3 sm:p-4">
             <h4 className="flex items-center gap-2 text-sm font-black text-[#1F2937]"><CalendarClock className="h-4 w-4" />{labels.callSection}</h4>
             <div className="grid gap-3 sm:grid-cols-2">
@@ -230,10 +269,16 @@ export function TrialsView() {
               {draft.decision === 'extension' && <button onClick={() => { const n = Number(draft.extensionDays); if (!Number.isFinite(n) || n < 1 || n > 90) { notifyToast('error', labels.extensionDays); return; } saveDetails(agency!, draft); extendSubscription(sub.id, n); notifyToast('success', labels.extended); }} className="ibonda-btn-primary"><Clock3 className="h-4 w-4" />{labels.extendAction}</button>}
             </div>
           </section>
-          {agency!.trialDecision && agency!.trialDecision !== 'pending' && <p className="text-[11px] text-[#64748B]">{labels.status}: {agency!.trialDecision === 'accepted' ? labels.accepted : agency!.trialDecision === 'rejected' ? labels.rejected : labels.extension}{agency!.trialBookedCallAt ? ` · ${agency!.trialBookedCallAt.replace('T',' ')}` : ''}</p>}
-        </article>;
-      })}
-    </div>
+            {agency.trialDecision && agency.trialDecision !== 'pending' && <p className="text-[11px] text-[#64748B]">{labels.status}: {agency.trialDecision === 'accepted' ? labels.accepted : agency.trialDecision === 'rejected' ? labels.rejected : labels.extension}{agency.trialBookedCallAt ? ` · ${agency.trialBookedCallAt.replace('T',' ')}` : ''}</p>}
+            <div className="flex flex-wrap gap-2">
+              <button onClick={()=>{setSelectedAgencyId(agency.id);setActiveNav('agencies');}} className="rounded-lg border border-[#D7E0DA] bg-white px-3 py-2 text-xs font-bold text-[#334155]">{labels.open}</button>
+              <button onClick={()=>setSelectedAgencyIdLocal(null)} className="rounded-lg bg-[#12352B] px-4 py-2 text-xs font-bold text-white">{lang==='ar'?'إغلاق التفاصيل':lang==='fr'?'Fermer les détails':'Close details'}</button>
+            </div>
+          </div>
+        </div>
+      </div>;
+    })()}
+
     <p className="text-[11px] text-[#64748B]">{lang === 'ar' ? 'ملاحظة: التسجيل والحالات محفوظة حالياً في بيانات المتصفح. تحويل التجربة ينشئ اشتراكاً وفاتورة في انتظار الأداء؛ تفعيل الحساب لا يتم إلا بعد تأكيد الأداء. الربط البنكي والإشعارات الآلية يحتاجان الباك اند.' : lang === 'fr' ? 'Note : les données sont actuellement conservées dans le navigateur. La conversion crée un abonnement et une facture en attente ; l’accès est activé uniquement après confirmation du paiement. Les notifications automatiques nécessitent le backend.' : 'Note: records are currently stored in browser data. Conversion creates a pending subscription and invoice; account access activates only after payment confirmation. Automated notifications require the backend.'}</p>
   </div>;
 }
