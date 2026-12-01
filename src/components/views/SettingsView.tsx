@@ -306,6 +306,42 @@ export function SettingsView() {
                   className={`${inputClass} font-mono`}
                 />
               </div>
+
+              <div>
+                <label className="mb-1 block text-xs font-bold text-[#1F2937]">{lang === 'ar' ? 'المهلة الإضافية بعد التجربة (بالأيام)' : lang === 'fr' ? 'Délai supplémentaire après l’essai (jours)' : 'Extra grace period after trial (days)'}</label>
+                <input
+                  type="number"
+                  min={0}
+                  max={14}
+                  value={form.trialGracePeriodDays ?? 3}
+                  onChange={(e) => setForm({ ...form, trialGracePeriodDays: Math.max(0, Number(e.target.value) || 0) })}
+                  className={`${inputClass} font-mono`}
+                />
+              </div>
+              <div className="sm:col-span-2">
+                <label className="mb-1 block text-xs font-bold text-[#1F2937]">{lang === 'ar' ? 'رابط حجز مكالمة نهاية التجربة' : lang === 'fr' ? 'Lien de réservation de l’appel de fin d’essai' : 'Trial-end call booking link'}</label>
+                <input
+                  type="url"
+                  value={form.trialCallBookingUrl ?? ''}
+                  onChange={(e) => setForm({ ...form, trialCallBookingUrl: e.target.value })}
+                  placeholder="https://calendar.google.com/..."
+                  className={inputClass}
+                  dir="ltr"
+                />
+                <p className="mt-1 text-[11px] text-[#4B5563]">{lang === 'ar' ? 'ضع رابط صفحة المواعيد التي تعرض الأوقات المتاحة للوكالة.' : lang === 'fr' ? 'Ajoutez le lien de réservation affichant les créneaux disponibles.' : 'Add the booking page link showing available time slots.'}</p>
+              </div>
+              <div className="sm:col-span-2">
+                <label className="mb-1 block text-xs font-bold text-[#1F2937]">{lang === 'ar' ? 'الأوقات المتاحة للمكالمة' : lang === 'fr' ? 'Créneaux disponibles pour l’appel' : 'Available call time slots'}</label>
+                <input
+                  type="text"
+                  value={(form.trialCallSlots ?? []).join(', ')}
+                  onChange={(e) => setForm({ ...form, trialCallSlots: e.target.value.split(',').map((slot) => slot.trim()).filter(Boolean) })}
+                  placeholder="10:00, 11:00, 14:00, 15:00"
+                  className={inputClass}
+                  dir="ltr"
+                />
+                <p className="mt-1 text-[11px] text-[#4B5563]">{lang === 'ar' ? 'اكتب الأوقات مفصولة بفواصل. ستُستخدم لإعداد صفحة الحجز.' : lang === 'fr' ? 'Séparez les horaires par des virgules. Ils serviront à configurer la page de réservation.' : 'Separate times with commas. These will configure the booking page.'}</p>
+              </div>
             </div>
 
             <div className="space-y-2 border-t border-[#BCE1DD] pt-4">
