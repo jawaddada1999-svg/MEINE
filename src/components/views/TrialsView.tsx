@@ -6,7 +6,7 @@ import { PageHeader } from '../ui/PageHeader';
 import { StatCard } from '../ui/StatCard';
 
 export function TrialsView() {
-  const { subscriptions, agencies, plans, settings, lang, t, convertTrialToPaid, updateAgencyStatus, setSelectedAgencyId, setActiveNav, notifyToast } = useIbonda();
+  const { subscriptions, agencies, plans, settings, lang, t, convertTrialToPaid, updateAgencyStatus, setSelectedAgencyId, setActiveNav } = useIbonda();
   const [filter, setFilter] = useState<'all' | 'active' | 'grace' | 'ended'>('all');
   const labels = {
     ar: { subtitle: 'تتبع التجارب المجانية، فترة السماح، وقرار كل وكالة', all: 'الكل', active: 'داخل التجربة', grace: 'فترة السماح', ended: 'منتهية', agency: 'الوكالة', manager: 'المسؤول', start: 'بداية التجربة', end: 'نهاية التجربة', remaining: 'الوقت المتبقي', plan: 'الباقة', decision: 'القرار', convert: 'تحويل إلى اشتراك', reject: 'رفض التجربة', open: 'فتح الوكالة', days: 'يوم', hours: 'انتهت منذ', empty: 'لا توجد تجارب في هذا التصنيف', confirm: 'تم تحويل التجربة إلى فاتورة في انتظار الأداء', rejected: 'تم تسجيل رفض التجربة' },
