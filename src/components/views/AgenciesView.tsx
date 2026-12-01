@@ -635,6 +635,24 @@ export function AgenciesView({ openAddOnMount, onConsumeOpenAdd }: AgenciesViewP
                 <div>
                   <h2 className="text-sm font-extrabold text-white">{lang === 'ar' ? 'متابعة الوكالة' : lang === 'fr' ? 'Suivi de l’agence' : 'Agency follow-up'}</h2>
                   <p className="mt-1 text-[11px] text-white/75">{lang === 'ar' ? 'المهام والتذكيرات وسجل التواصل' : lang === 'fr' ? 'Tâches, rappels et historique des contacts' : 'Tasks, reminders and contact history'}</p>
+                  {selectedAgency.status === 'free_trial' && settings.trialCallBookingUrl && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const phone = (selectedAgency.managerPhone || selectedAgency.phone).replace(/\\D/g, '');
+                        const agencyName = getLocalized(selectedAgency.name, lang);
+                        const message = lang === 'ar'
+                          ? `مرحباً، بقا نهار واحد على نهاية الفترة التجريبية ديالكم في IBONDA. بغينا نديرو معاكم مكالمة قصيرة غداً لمناقشة التجربة والخطوة القادمة. اختارو الوقت المناسب ليكم من هنا: ${settings.trialCallBookingUrl}`
+                          : lang === 'fr'
+                            ? `Bonjour, votre période d’essai IBONDA se termine demain. Nous souhaitons organiser un court appel pour faire le point et discuter de la suite. Choisissez le créneau qui vous convient ici : ${settings.trialCallBookingUrl}`
+                            : `Hello, your IBONDA trial ends tomorrow. We would like to have a short call to review your experience and discuss next steps. Choose a suitable time here: ${settings.trialCallBookingUrl}`;
+                        if (phone) window.open(`https://wa.me/${phone}?text=${encodeURIComponent(message)}`, '_blank', 'noopener,noreferrer');
+                      }}
+                      className="mt-2 inline-flex items-center gap-1.5 rounded-lg bg-[#25D366] px-3 py-2 text-[11px] font-extrabold text-white hover:bg-[#1DA851]"
+                    >
+                      {lang === 'ar' ? 'إرسال دعوة الحجز عبر واتساب' : lang === 'fr' ? 'Envoyer l’invitation WhatsApp' : 'Send WhatsApp booking invite'}
+                    </button>
+                  )}
                 </div>
                 <div className="flex flex-wrap gap-2 text-[11px] font-bold">
                   <span className="rounded-full bg-white/15 px-3 py-1 text-white">{lang === 'ar' ? 'معلقة' : lang === 'fr' ? 'En attente' : 'Pending'}: {pendingCount}</span>
