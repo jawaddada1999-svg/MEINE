@@ -151,8 +151,8 @@ export function TrialsView() {
               <label className={labelClass}>{labels.outcome}<input className={fieldClass} value={draft.callOutcome} placeholder={labels.outcomePlaceholder} onChange={e => setDraft(agency!.id, agency!, {callOutcome:e.target.value})} /></label>
               <div className="space-y-2">
                 <p className={labelClass}>{labels.booked}</p>
-                <label className={labelClass}>{labels.bookedDate}<input type="date" className={fieldClass} value={draft.bookedCallDate} onChange={e => setDraft(agency!.id, agency!, {bookedCallDate:e.target.value})} /></label>
-                <label className={labelClass}>{labels.bookedTime}<input type="time" step="60" className={fieldClass} value={draft.bookedCallTime} onChange={e => setDraft(agency!.id, agency!, {bookedCallTime:e.target.value})} /></label>
+                <label className={labelClass}>{labels.bookedDate}<input type="date" className={fieldClass + ' cursor-pointer'} value={draft.bookedCallDate} onClick={e => e.currentTarget.showPicker?.()} onChange={e => setDraft(agency!.id, agency!, {bookedCallDate:e.target.value})} /></label>
+                <label className={labelClass}>{labels.bookedTime}<input type="time" step="60" className={fieldClass + ' cursor-pointer'} value={draft.bookedCallTime} onClick={e => e.currentTarget.showPicker?.()} onChange={e => setDraft(agency!.id, agency!, {bookedCallTime:e.target.value})} /></label>
                 <span className="block font-normal text-[#94A3B8]">{labels.callBookedHint}</span>
               </div>
             </div>
