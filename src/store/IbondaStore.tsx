@@ -554,7 +554,7 @@ export function IbondaProvider({ children }: { children: React.ReactNode }) {
           ? {
               ...s,
               status: nextStatus,
-              isTrial: nextStatus === 'free_trial' ? true : nextStatus === 'active' ? false : s.isTrial,
+              isTrial: nextStatus === 'free_trial' ? true : (nextStatus === 'active' || nextStatus === 'trial_rejected') ? false : s.isTrial,
             }
           : s
       ),
