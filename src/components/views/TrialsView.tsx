@@ -29,6 +29,10 @@ export function TrialsView() {
   const { subscriptions, agencies, plans, settings, lang, convertTrialToPaid, updateAgency, updateAgencyStatus, extendSubscription, setSelectedAgencyId, setActiveNav, notifyToast } = useIbonda();
   const [filter, setFilter] = useState<'all' | 'active' | 'grace' | 'ended'>('all');
   const [drafts, setDrafts] = useState<Record<string, TrialDraft>>({});
+  const [openCalendarFor, setOpenCalendarFor] = useState<string | null>(null);
+  const [calendarMonth, setCalendarMonth] = useState<Record<string, string>>({});
+  const locale = lang === 'ar' ? 'ar' : lang === 'fr' ? 'fr-FR' : 'en-US';
+  const weekdayLabels = Array.from({ length: 7 }, (_, i) => new Intl.DateTimeFormat(locale, { weekday: 'short' }).format(new Date(2024, 0, 7 + i)));
   const labels = {
     ar: {
       subtitle: 'تتبع التجارب المجانية، المكالمات، وقرار كل وكالة', all: 'الكل', active: 'داخل التجربة', grace: 'فترة السماح', ended: 'منتهية',
@@ -151,8 +155,36 @@ export function TrialsView() {
               <label className={labelClass}>{labels.outcome}<input className={fieldClass} value={draft.callOutcome} placeholder={labels.outcomePlaceholder} onChange={e => setDraft(agency!.id, agency!, {callOutcome:e.target.value})} /></label>
               <div className="space-y-2">
                 <p className={labelClass}>{labels.booked}</p>
-                <label className={labelClass}>{labels.bookedDate}<input type="date" className={fieldClass + ' cursor-pointer'} value={draft.bookedCallDate} onClick={e => e.currentTarget.showPicker?.()} onChange={e => setDraft(agency!.id, agency!, {bookedCallDate:e.target.value})} /></label>
-                <label className={labelClass}>{labels.bookedTime}<input type="time" step="60" className={fieldClass + ' cursor-pointer'} value={draft.bookedCallTime} onClick={e => e.currentTarget.showPicker?.()} onChange={e => setDraft(agency!.id, agency!, {bookedCallTime:e.target.value})} /></label>
+                <div className="relative">
+                  <label className={labelClass}>{labels.bookedDate}
+                    <button type="button" className={fieldClass + ' cursor-pointer text-start'} onClick={() => { const base = draft.bookedCallDate ? new Date(draft.bookedCallDate + 'T12:00:00') : new Date(); setCalendarMonth(prev => ({...prev, [agency!.id]: `${base.getFullYear()}-${String(base.getMonth()+1).padStart(2,'0')}`})); setOpenCalendarFor(openCalendarFor === agency!.id ? null : agency!.id); }}>{draft.bookedCallDate ? new Intl.DateTimeFormat(locale, {day:'numeric', month:'long', year:'numeric'}).format(new Date(draft.bookedCallDate + 'T12:00:00')) : labels.bookedDate}</button>
+                  </label>
+                  {openCalendarFor === agency!.id && (() => {
+                    const monthKey = calendarMonth[agency!.id] || new Date().toISOString().slice(0,7);
+                    const [year, month] = monthKey.split('-').map(Number);
+                    const firstDay = new Date(year, month - 1, 1).getDay();
+                    const daysInMonth = new Date(year, month, 0).getDate();
+                    const monthTitle = new Intl.DateTimeFormat(locale, {month:'long', year:'numeric'}).format(new Date(year, month - 1, 1));
+                    return <div className="absolute z-30 mt-1 w-[min(19rem,calc(100vw-3rem))] rounded-xl border border-[#D7E0DA] bg-white p-3 shadow-xl" dir={lang === 'ar' ? 'rtl' : 'ltr'}>
+                      <div className="mb-3 flex items-center justify-between gap-2"><button type="button" className="rounded-md px-2 py-1 text-lg hover:bg-slate-100" onClick={() => { const d = new Date(year, month - 2, 1); setCalendarMonth(prev => ({...prev, [agency!.id]: `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`})); }}>‹</button><strong className="text-sm text-[#1F2937]">{monthTitle}</strong><button type="button" className="rounded-md px-2 py-1 text-lg hover:bg-slate-100" onClick={() => { const d = new Date(year, month, 1); setCalendarMonth(prev => ({...prev, [agency!.id]: `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`})); }}>›</button></div>
+                      <div className="grid grid-cols-7 gap-1 text-center">{weekdayLabels.map((day, i) => <span key={i} className="py-1 text-[10px] font-bold text-[#64748B]">{day}</span>)}
+                        {Array.from({length:firstDay}, (_,i) => <span key={'blank'+i} />)}
+                        {Array.from({length:daysInMonth}, (_,i) => { const day = i+1; const value = `${year}-${String(month).padStart(2,'0')}-${String(day).padStart(2,'0')}`; const selected = draft.bookedCallDate === value; return <button type="button" key={value} onClick={() => { setDraft(agency!.id, agency!, {bookedCallDate:value}); setOpenCalendarFor(null); }} className={`rounded-lg py-2 text-xs ${selected ? 'bg-[#12352B] text-white' : 'text-[#1F2937] hover:bg-[#E8F0EC]'}`}>{day}</button>; })}
+                      </div>
+                    </div>;
+                  })()}
+                </div>
+                <div>
+                  <p className={labelClass}>{labels.bookedTime}</p>
+                  <div className="mt-1 flex items-center gap-2">
+                    <select aria-label="Hour" className={fieldClass + ' mt-0'} value={draft.bookedCallTime.split(':')[0] || ''} onChange={e => setDraft(agency!.id, agency!, {bookedCallTime:`${e.target.value}:${draft.bookedCallTime.split(':')[1] || '00'}`})}>
+                      <option value="">--</option>{Array.from({length:24}, (_,i) => <option key={i} value={String(i).padStart(2,'0')}>{String(i).padStart(2,'0')}</option>)}
+                    </select><span className="font-bold">:</span>
+                    <select aria-label="Minute" className={fieldClass + ' mt-0'} value={draft.bookedCallTime.split(':')[1] || ''} onChange={e => setDraft(agency!.id, agency!, {bookedCallTime:`${draft.bookedCallTime.split(':')[0] || '00'}:${e.target.value}`})}>
+                      <option value="">--</option>{Array.from({length:60}, (_,i) => <option key={i} value={String(i).padStart(2,'0')}>{String(i).padStart(2,'0')}</option>)}
+                    </select>
+                  </div>
+                </div>
                 <span className="block font-normal text-[#94A3B8]">{labels.callBookedHint}</span>
               </div>
             </div>
