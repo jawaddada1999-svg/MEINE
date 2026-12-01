@@ -161,6 +161,7 @@ export function AgenciesView({ openAddOnMount, onConsumeOpenAdd }: AgenciesViewP
   const [extendDays, setExtendDays] = useState<number>(30);
 
   const [followUpDateDraft, setFollowUpDateDraft] = useState('');
+  const [followUpTimeDraft, setFollowUpTimeDraft] = useState('10:00');
   const [followUpNoteDraft, setFollowUpNoteDraft] = useState('');
   const [notesDraft, setNotesDraft] = useState<string>('');
   const [notesAgencyId, setNotesAgencyId] = useState<string | null>(null);
@@ -608,51 +609,109 @@ export function AgenciesView({ openAddOnMount, onConsumeOpenAdd }: AgenciesViewP
           </button>
         </div>
 
-        {/* Client Follow-up: next contact date and contact history */}
-        {detailTab === 'overview' && (
-          <section className="rounded-xl border-2 border-[#12352B] bg-white shadow-sm overflow-hidden">
-            <div className="flex flex-wrap items-center justify-between gap-3 bg-[#12352B] px-5 py-3">
-              <h2 className="text-sm font-extrabold text-white">{lang === 'ar' ? 'متابعة الوكالة' : lang === 'fr' ? 'Suivi de l’agence' : 'Agency follow-up'}</h2>
-              {selectedAgency.nextFollowUpDate && (
-                <span className="rounded-full bg-white/15 px-3 py-1 text-xs font-bold text-white">
-                  {lang === 'ar' ? 'الموعد القادم: ' : lang === 'fr' ? 'Prochain suivi : ' : 'Next follow-up: '}{selectedAgency.nextFollowUpDate}
-                </span>
-              )}
-            </div>
-            <div className="grid grid-cols-1 gap-4 p-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]">
-              <form className="space-y-3 rounded-lg border border-[#E3EAE5] bg-[#F5F7F5] p-4" onSubmit={(e) => {
-                e.preventDefault();
-                if (!followUpDateDraft || !followUpNoteDraft.trim()) return;
-                const entry = { id: `followup_${Date.now()}`, date: followUpDateDraft, note: followUpNoteDraft.trim(), createdAt: new Date().toISOString() };
-                updateAgency(selectedAgency.id, { nextFollowUpDate: followUpDateDraft, followUps: [...(selectedAgency.followUps || []), entry] });
-                setFollowUpNoteDraft('');
-                setFollowUpDateDraft('');
-              }}>
-                <label className="block text-xs font-bold text-[#1F2937]">{lang === 'ar' ? 'تاريخ المتابعة القادمة' : lang === 'fr' ? 'Date du prochain suivi' : 'Next follow-up date'}</label>
-                <input type="date" value={followUpDateDraft} onChange={(e) => setFollowUpDateDraft(e.target.value)} className="ibonda-input bg-white" required />
-                <label className="block text-xs font-bold text-[#1F2937]">{lang === 'ar' ? 'ملاحظة / نتيجة التواصل' : lang === 'fr' ? 'Note / résultat du contact' : 'Contact note / outcome'}</label>
-                <textarea rows={3} value={followUpNoteDraft} onChange={(e) => setFollowUpNoteDraft(e.target.value)} className="ibonda-input bg-white" placeholder={lang === 'ar' ? 'شنو وقع فالتواصل؟ وشنو الخطوة الجاية؟' : lang === 'fr' ? 'Résultat du contact et prochaine étape…' : 'Contact outcome and next step…'} required />
-                <button type="submit" className="ibonda-btn-primary w-full" disabled={!followUpDateDraft || !followUpNoteDraft.trim()}>{lang === 'ar' ? 'حفظ المتابعة' : lang === 'fr' ? 'Enregistrer le suivi' : 'Save follow-up'}</button>
-              </form>
-              <div className="space-y-2">
-                <h3 className="text-xs font-extrabold text-[#1F2937]">{lang === 'ar' ? 'سجل المتابعات' : lang === 'fr' ? 'Historique des suivis' : 'Follow-up history'}</h3>
-                {(selectedAgency.followUps || []).length === 0 ? (
-                  <p className="rounded-lg border border-dashed border-[#C8D5CD] p-4 text-xs text-[#6B7280]">{lang === 'ar' ? 'مازال ما تسجل حتى متابعة.' : lang === 'fr' ? 'Aucun suivi enregistré pour le moment.' : 'No follow-ups recorded yet.'}</p>
-                ) : (
-                  [...(selectedAgency.followUps || [])].reverse().slice(0, 6).map((entry) => (
-                    <article key={entry.id} className="rounded-lg border border-[#E3EAE5] bg-white p-3">
-                      <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                        <span className="font-extrabold text-[#12352B]">{entry.date}</span>
-                        <span className="text-[#6B7280]">{new Date(entry.createdAt).toLocaleDateString(lang === 'ar' ? 'ar-MA' : lang === 'fr' ? 'fr-FR' : 'en-US')}</span>
-                      </div>
-                      <p className="mt-1.5 whitespace-pre-wrap text-xs leading-relaxed text-[#1F2937]">{entry.note}</p>
-                    </article>
-                  ))
-                )}
+        {/* Agency follow-up tasks and contact history */}
+        {detailTab === 'overview' && (() => {
+          const followUps = selectedAgency.followUps || [];
+          const now = Date.now();
+          const pendingCount = followUps.filter((item) => (item.status || 'pending') === 'pending').length;
+          const overdueCount = followUps.filter((item) =>
+            (item.status || 'pending') === 'pending' &&
+            new Date(item.reminderAt || item.date).getTime() < now
+          ).length;
+          const sortedFollowUps = [...followUps].sort((a, b) =>
+            new Date(b.reminderAt || b.date).getTime() - new Date(a.reminderAt || a.date).getTime()
+          );
+          const toggleFollowUp = (entryId: string, completed: boolean) => {
+            const changedAt = new Date().toISOString();
+            updateAgency(selectedAgency.id, {
+              followUps: followUps.map((item) => item.id === entryId
+                ? { ...item, status: completed ? 'completed' : 'pending', completedAt: completed ? changedAt : undefined }
+                : item),
+            });
+          };
+          return (
+            <section className="overflow-hidden rounded-xl border-2 border-[#12352B] bg-white shadow-sm">
+              <div className="flex flex-wrap items-center justify-between gap-3 bg-[#12352B] px-5 py-3">
+                <div>
+                  <h2 className="text-sm font-extrabold text-white">{lang === 'ar' ? 'متابعة الوكالة' : lang === 'fr' ? 'Suivi de l’agence' : 'Agency follow-up'}</h2>
+                  <p className="mt-1 text-[11px] text-white/75">{lang === 'ar' ? 'المهام والتذكيرات وسجل التواصل' : lang === 'fr' ? 'Tâches, rappels et historique des contacts' : 'Tasks, reminders and contact history'}</p>
+                </div>
+                <div className="flex flex-wrap gap-2 text-[11px] font-bold">
+                  <span className="rounded-full bg-white/15 px-3 py-1 text-white">{lang === 'ar' ? 'معلقة' : lang === 'fr' ? 'En attente' : 'Pending'}: {pendingCount}</span>
+                  <span className="rounded-full bg-red-500/25 px-3 py-1 text-white">{lang === 'ar' ? 'متأخرة' : lang === 'fr' ? 'En retard' : 'Overdue'}: {overdueCount}</span>
+                </div>
               </div>
-            </div>
-          </section>
-        )}
+              <div className="grid grid-cols-1 gap-4 p-4 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.5fr)]">
+                <form className="space-y-3 rounded-lg border border-[#E3EAE5] bg-[#F5F7F5] p-4" onSubmit={(e) => {
+                  e.preventDefault();
+                  if (!followUpDateDraft || !followUpNoteDraft.trim()) return;
+                  const reminder = new Date(`${followUpDateDraft}T${followUpTimeDraft || '10:00'}`);
+                  const createdAt = new Date().toISOString();
+                  const entry = {
+                    id: `followup_${Date.now()}`,
+                    date: followUpDateDraft,
+                    note: followUpNoteDraft.trim(),
+                    createdAt,
+                    reminderAt: reminder.toISOString(),
+                    lastContactAt: createdAt,
+                    status: 'pending' as const,
+                  };
+                  updateAgency(selectedAgency.id, {
+                    nextFollowUpDate: followUpDateDraft,
+                    followUps: [...followUps, entry],
+                  });
+                  setFollowUpNoteDraft('');
+                  setFollowUpDateDraft('');
+                  setFollowUpTimeDraft('10:00');
+                }}>
+                  <h3 className="text-xs font-extrabold text-[#12352B]">{lang === 'ar' ? 'إضافة مهمة متابعة' : lang === 'fr' ? 'Ajouter une tâche de suivi' : 'Add follow-up task'}</h3>
+                  <label className="block text-xs font-bold text-[#1F2937]">{lang === 'ar' ? 'تاريخ التذكير' : lang === 'fr' ? 'Date du rappel' : 'Reminder date'}</label>
+                  <input type="date" value={followUpDateDraft} onChange={(e) => setFollowUpDateDraft(e.target.value)} className="ibonda-input bg-white" required />
+                  <label className="block text-xs font-bold text-[#1F2937]">{lang === 'ar' ? 'وقت التذكير' : lang === 'fr' ? 'Heure du rappel' : 'Reminder time'}</label>
+                  <input type="time" value={followUpTimeDraft} onChange={(e) => setFollowUpTimeDraft(e.target.value)} className="ibonda-input bg-white" required />
+                  <label className="block text-xs font-bold text-[#1F2937]">{lang === 'ar' ? 'ملاحظة / الخطوة القادمة' : lang === 'fr' ? 'Note / prochaine étape' : 'Note / next action'}</label>
+                  <textarea rows={3} value={followUpNoteDraft} onChange={(e) => setFollowUpNoteDraft(e.target.value)} className="ibonda-input bg-white" placeholder={lang === 'ar' ? 'شنو وقع فالتواصل؟ وشنو خاصك تدير من بعد؟' : lang === 'fr' ? 'Résultat du contact et prochaine action…' : 'Contact outcome and next action…'} required />
+                  <button type="submit" className="ibonda-btn-primary w-full" disabled={!followUpDateDraft || !followUpNoteDraft.trim()}>{lang === 'ar' ? 'حفظ المهمة' : lang === 'fr' ? 'Enregistrer la tâche' : 'Save task'}</button>
+                </form>
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between gap-2">
+                    <h3 className="text-xs font-extrabold text-[#1F2937]">{lang === 'ar' ? 'المهام وسجل التواصل' : lang === 'fr' ? 'Tâches et historique' : 'Tasks and contact history'}</h3>
+                    <span className="text-[11px] font-semibold text-[#6B7280]">{followUps.length} {lang === 'ar' ? 'مهمة' : lang === 'fr' ? 'tâches' : 'tasks'}</span>
+                  </div>
+                  {sortedFollowUps.length === 0 ? (
+                    <p className="rounded-lg border border-dashed border-[#C8D5CD] p-4 text-xs text-[#6B7280]">{lang === 'ar' ? 'مازال ما تسجل حتى متابعة.' : lang === 'fr' ? 'Aucun suivi enregistré pour le moment.' : 'No follow-ups recorded yet.'}</p>
+                  ) : sortedFollowUps.map((entry) => {
+                    const isCompleted = entry.status === 'completed';
+                    const isOverdue = !isCompleted && new Date(entry.reminderAt || entry.date).getTime() < now;
+                    const reminderLabel = entry.reminderAt
+                      ? new Date(entry.reminderAt).toLocaleString(lang === 'ar' ? 'ar-MA' : lang === 'fr' ? 'fr-FR' : 'en-US', { dateStyle: 'medium', timeStyle: 'short' })
+                      : entry.date;
+                    return (
+                      <article key={entry.id} className={`rounded-lg border p-3 ${isOverdue ? 'border-red-200 bg-red-50' : isCompleted ? 'border-[#D8E6DE] bg-[#F7FAF8]' : 'border-[#E3EAE5] bg-white'}`}>
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <span className="text-xs font-extrabold text-[#12352B]">{reminderLabel}</span>
+                          <span className={`rounded-full px-2.5 py-1 text-[10px] font-extrabold ${isCompleted ? 'bg-emerald-100 text-emerald-800' : isOverdue ? 'bg-red-100 text-red-800' : 'bg-amber-100 text-amber-800'}`}>
+                            {isCompleted ? (lang === 'ar' ? 'مكتملة' : lang === 'fr' ? 'Terminée' : 'Completed') : isOverdue ? (lang === 'ar' ? 'متأخرة' : lang === 'fr' ? 'En retard' : 'Overdue') : (lang === 'ar' ? 'معلقة' : lang === 'fr' ? 'En attente' : 'Pending')}
+                          </span>
+                        </div>
+                        <p className="mt-2 whitespace-pre-wrap text-xs leading-relaxed text-[#1F2937]">{entry.note}</p>
+                        <div className="mt-2 flex flex-wrap items-center justify-between gap-2 border-t border-[#E3EAE5] pt-2">
+                          <span className="text-[10px] text-[#6B7280]">
+                            {lang === 'ar' ? 'آخر تواصل: ' : lang === 'fr' ? 'Dernier contact : ' : 'Last contact: '}
+                            {new Date(entry.lastContactAt || entry.createdAt).toLocaleString(lang === 'ar' ? 'ar-MA' : lang === 'fr' ? 'fr-FR' : 'en-US', { dateStyle: 'short', timeStyle: 'short' })}
+                          </span>
+                          <button type="button" onClick={() => toggleFollowUp(entry.id, !isCompleted)} className={`rounded-lg px-3 py-1.5 text-[10px] font-extrabold ${isCompleted ? 'border border-[#C8D5CD] bg-white text-[#12352B]' : 'bg-[#12352B] text-white hover:bg-[#1D4A3C]'}`}>
+                            {isCompleted ? (lang === 'ar' ? 'إعادة فتح' : lang === 'fr' ? 'Rouvrir' : 'Reopen') : (lang === 'ar' ? 'تحديد كمكتملة' : lang === 'fr' ? 'Marquer terminée' : 'Mark completed')}
+                          </button>
+                        </div>
+                      </article>
+                    );
+                  })}
+                </div>
+              </div>
+            </section>
+          );
+        })()}
 
         {detailTab === 'branding' ? (
           <AgencyBrandingPanel agency={selectedAgency} />
