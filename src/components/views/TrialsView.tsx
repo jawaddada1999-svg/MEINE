@@ -26,6 +26,7 @@ export function TrialsView() {
   const [calendarMonth, setCalendarMonth] = useState<Record<string, string>>({});
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
+  const [previewMode, setPreviewMode] = useState(false);
   const locale = lang === 'ar' ? 'ar' : lang === 'fr' ? 'fr-FR' : 'en-US';
   const weekStart = lang === 'ar' ? 6 : lang === 'fr' ? 1 : 0;
   const weekdayLabels = Array.from({ length: 7 }, (_, i) => new Intl.DateTimeFormat(locale, { weekday: 'short' }).format(new Date(2024, 0, 7 + ((weekStart + i) % 7))));
@@ -41,7 +42,7 @@ export function TrialsView() {
       convert: 'إنشاء الاشتراك والفاتورة', rejectAction: 'تأكيد الرفض', extendAction: 'تأكيد التمديد', saved: 'تم حفظ معلومات التجربة',
       acceptedSaved: 'تم تسجيل قبول الوكالة. أنشئ الاشتراك بعد ذلك.', rejectedSaved: 'تم تسجيل الرفض وإغلاق التجربة', extended: 'تم تمديد التجربة وتحديث تاريخ النهاية',
       convertConfirm: 'سيتم إنشاء اشتراك بانتظار الأداء ولن يتم تفعيل الولوج حتى تأكيد الأداء. متابعة؟',
-      callBookedHint: 'سجّل التاريخ والساعة بعد الاتفاق مع الوكالة', status: 'حالة الملف', search: 'ابحث باسم الوكالة أو المسؤول أو الهاتف...', expiring: 'قربات تسالي'
+      callBookedHint: 'سجّل التاريخ والساعة بعد الاتفاق مع الوكالة', status: 'حالة الملف', search: 'ابحث باسم الوكالة أو المسؤول أو الهاتف...', expiring: 'قربات تسالي', preview: 'معاينة 20 وكالة', previewOn: 'إخفاء المعاينة', previewTag: 'بيانات تجريبية'
     },
     fr: {
       subtitle: 'Suivez les essais et les décisions dans un tableau centralisé', all: 'Tout', active: 'Essai en cours', grace: 'Délai de grâce', ended: 'Terminé', acceptedCount: 'Acceptées', rejectedCount: 'Refusées',
@@ -54,7 +55,7 @@ export function TrialsView() {
       convert: 'Créer l’abonnement et la facture', rejectAction: 'Confirmer le refus', extendAction: 'Confirmer la prolongation', saved: 'Informations de l’essai enregistrées',
       acceptedSaved: 'Acceptation enregistrée. Vous pouvez maintenant créer l’abonnement.', rejectedSaved: 'Refus enregistré et essai clôturé', extended: 'Essai prolongé et date de fin mise à jour',
       convertConfirm: 'Un abonnement en attente de paiement sera créé. L’accès ne sera activé qu’après confirmation du paiement. Continuer ?',
-      callBookedHint: 'Saisissez la date et l’heure convenues avec l’agence', status: 'État du dossier', search: 'Rechercher une agence, un responsable ou un téléphone…', expiring: 'Bientôt terminés'
+      callBookedHint: 'Saisissez la date et l’heure convenues avec l’agence', status: 'État du dossier', search: 'Rechercher une agence, un responsable ou un téléphone…', expiring: 'Bientôt terminés', preview: 'Aperçu de 20 agences', previewOn: 'Masquer l’aperçu', previewTag: 'Données de démonstration'
     },
     en: {
       subtitle: 'Manage agency trials and decisions from one central table', all: 'All', active: 'In trial', grace: 'Grace period', ended: 'Ended', acceptedCount: 'Accepted', rejectedCount: 'Rejected',
@@ -67,7 +68,7 @@ export function TrialsView() {
       convert: 'Create subscription and invoice', rejectAction: 'Confirm rejection', extendAction: 'Confirm extension', saved: 'Trial details saved',
       acceptedSaved: 'Acceptance recorded. You can now create the subscription.', rejectedSaved: 'Rejection recorded and trial closed', extended: 'Trial extended and end date updated',
       convertConfirm: 'A pending-payment subscription will be created. Access stays inactive until payment is confirmed. Continue?',
-      callBookedHint: 'Enter the date and time agreed with the agency', status: 'File status', search: 'Search agency, manager or phone…', expiring: 'Ending soon'
+      callBookedHint: 'Enter the date and time agreed with the agency', status: 'File status', search: 'Search agency, manager or phone…', expiring: 'Ending soon', preview: 'Preview 20 agencies', previewOn: 'Hide preview', previewTag: 'Demo data'
     }
   }[lang];
 
@@ -84,17 +85,34 @@ export function TrialsView() {
     return { sub, agency, days, state, plan: plans.find(p => p.id === (trialHistory?.planId || sub?.planId)), endDate };
   }).filter(x => x.sub), [agencies, subscriptions, plans, settings.trialGracePeriodDays]);
 
+  const demoTrials = useMemo(() => Array.from({ length: 20 }, (_, index) => {
+    const state = index < 12 ? 'active' : index < 15 ? 'grace' : index < 17 ? 'ended' : index < 19 ? 'accepted' : 'rejected';
+    const days = state === 'active' ? 1 + (index % 7) : state === 'grace' ? -(1 + (index % 3)) : state === 'ended' ? -(10 + (index % 8)) : 0;
+    const end = new Date();
+    end.setDate(end.getDate() + days);
+    const endDate = end.toISOString().slice(0, 10);
+    const start = new Date(end);
+    start.setDate(start.getDate() - 7);
+    const id = `demo-trial-${index + 1}`;
+    return {
+      agency: { id, name: `وكالة تجريبية ${String(index + 1).padStart(2, '0')}`, managerName: ['محمد العلوي','سارة بناني','يوسف أمين','نادية كريم'][index % 4], phone: `06 1${String(index).padStart(2,'0')} 22 33 44`, trialDecision: state === 'accepted' ? 'accepted' : state === 'rejected' ? 'rejected' : 'pending' },
+      sub: { id, startDate: start.toISOString().slice(0,10), endDate, planId: plans[0]?.id || '' },
+      days, state, plan: plans[0], endDate, demo: true
+    };
+  }), [plans]);
+  const displayTrials = previewMode ? demoTrials : trials;
+
   const counts = {
-    all: trials.length,
-    active: trials.filter(x => x.state === 'active').length,
-    grace: trials.filter(x => x.state === 'grace').length,
-    ended: trials.filter(x => x.state === 'ended').length,
-    accepted: trials.filter(x => x.state === 'accepted').length,
-    rejected: trials.filter(x => x.state === 'rejected').length,
+    all: displayTrials.length,
+    active: displayTrials.filter(x => x.state === 'active').length,
+    grace: displayTrials.filter(x => x.state === 'grace').length,
+    ended: displayTrials.filter(x => x.state === 'ended').length,
+    accepted: displayTrials.filter(x => x.state === 'accepted').length,
+    rejected: displayTrials.filter(x => x.state === 'rejected').length,
   };
-  const expiringSoon = trials.filter(x => (x.state === 'active' || x.state === 'grace') && x.days <= 2 && x.days >= 0).length;
+  const expiringSoon = displayTrials.filter(x => (x.state === 'active' || x.state === 'grace') && x.days <= 2 && x.days >= 0).length;
   const query = search.trim().toLocaleLowerCase();
-  const visible = trials.filter(x => {
+  const visible = displayTrials.filter(x => {
     const agencyName = getLocalized(x.agency.name, lang).toLocaleLowerCase();
     const managerName = getLocalized(x.agency.managerName, lang).toLocaleLowerCase();
     const matchesSearch = !query || agencyName.includes(query) || managerName.includes(query) || (x.agency.phone || '').toLowerCase().includes(query);
@@ -106,7 +124,7 @@ export function TrialsView() {
   const totalPages = Math.max(1, Math.ceil(visible.length / pageSize));
   const safePage = Math.min(currentPage, totalPages);
   const paginated = visible.slice((safePage-1)*pageSize, safePage*pageSize);
-  const selected = trials.find(x => x.agency.id === selectedAgencyId) || null;
+  const selected = previewMode ? null : trials.find(x => x.agency.id === selectedAgencyId) || null;
   const money = (amount: number) => formatCurrency(amount, settings.currency, lang);
   const draftFor = (agencyId: string, agency: typeof agencies[number]): TrialDraft => drafts[agencyId] || ({
     ...emptyDraft(),
@@ -149,6 +167,9 @@ export function TrialsView() {
       <StatCard label={labels.expiring} value={expiringSoon} icon={AlertTriangle} tone="orange" />
     </div>
     <div className="flex flex-col gap-3 rounded-xl border border-[#E2E8E4] bg-white p-3 sm:flex-row sm:items-center sm:justify-between">
+      <button onClick={() => {setPreviewMode(v => !v);setFilter('all');setSearch('');setCurrentPage(1);}} className={`inline-flex shrink-0 items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-xs font-extrabold transition-colors ${previewMode ? 'bg-slate-700 text-white hover:bg-slate-800' : 'bg-[#12352B] text-white hover:bg-[#1B4A3B]'}`}>
+        <Users className="h-4 w-4" />{previewMode ? labels.previewOn : labels.preview}
+      </button>
       <div className="relative w-full sm:max-w-sm">
         <Search className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#64748B]" />
         <input value={search} onChange={e => {setSearch(e.target.value);setCurrentPage(1);}} placeholder={labels.search} className="w-full rounded-xl border border-[#D7E0DA] bg-white py-2.5 pe-3 ps-9 text-sm text-[#1F2937] outline-none focus:border-[#16966A] focus:ring-2 focus:ring-[#16966A]/15" />
@@ -158,6 +179,7 @@ export function TrialsView() {
       </div>
     </div>
     <div className="overflow-hidden rounded-xl border border-[#DCE5DF] bg-white shadow-sm">
+      {previewMode && <div className="border-b border-sky-100 bg-sky-50 px-4 py-2 text-xs font-bold text-sky-800">{labels.previewTag} — 20</div>}
       {paginated.length === 0 ? <div className="p-10 text-center text-sm font-semibold text-[#64748B]">{labels.empty}</div> : <div className="overflow-x-auto">
         <table className="w-full min-w-[760px] text-start text-xs">
           <thead className="bg-[#F1F5F2] text-[#334155]"><tr>
@@ -170,7 +192,7 @@ export function TrialsView() {
               <td className="px-4 py-3 whitespace-nowrap font-semibold text-[#334155]">{dateText(endDate)}</td>
               <td className="px-4 py-3 whitespace-nowrap font-bold tabular-nums">{state === 'accepted' || state === 'rejected' ? '—' : days >= 0 ? `${days} ${labels.days}` : `${Math.abs(days)} ${labels.endedSince}`}</td>
               <td className="px-4 py-3"><span className={`inline-flex rounded-full px-2.5 py-1 text-[11px] font-bold ${stateStyle(state)}`}>{stateText(state)}</span></td>
-              <td className="px-4 py-3"><button onClick={() => setSelectedAgencyIdLocal(agency.id)} className="inline-flex items-center gap-1.5 rounded-lg bg-[#E8F1EC] px-3 py-2 font-bold text-[#12352B] hover:bg-[#D5E7DC]"><Eye className="h-3.5 w-3.5"/>{labels.details}</button></td>
+              <td className="px-4 py-3">{previewMode ? <span className="rounded-lg bg-sky-50 px-3 py-2 font-bold text-sky-700">{labels.previewTag}</span> : <button onClick={() => setSelectedAgencyIdLocal(agency.id)} className="inline-flex items-center gap-1.5 rounded-lg bg-[#E8F1EC] px-3 py-2 font-bold text-[#12352B] hover:bg-[#D5E7DC]"><Eye className="h-3.5 w-3.5"/>{labels.details}</button>}</td>
             </tr>)}
           </tbody>
         </table>
