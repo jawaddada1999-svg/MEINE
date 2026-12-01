@@ -16,6 +16,7 @@ import {
   PanelLeftClose,
   PanelLeftOpen,
   Repeat,
+  FlaskConical,
   Search,
   Settings,
   User,
@@ -28,6 +29,7 @@ import { ToastContainer } from './components/ui/ToastContainer';
 import { OverviewView } from './components/views/OverviewView';
 import { AgenciesView } from './components/views/AgenciesView';
 import { SubscriptionsView } from './components/views/SubscriptionsView';
+import { TrialsView } from './components/views/TrialsView';
 import { PlansView } from './components/views/PlansView';
 import { PaymentsView } from './components/views/PaymentsView';
 import { UsersView } from './components/views/UsersView';
@@ -44,6 +46,7 @@ const NAV_ITEMS: { key: NavSection; icon: React.ComponentType<{ className?: stri
   { key: 'overview', icon: LayoutDashboard },
   { key: 'agencies', icon: Building2 },
   { key: 'subscriptions', icon: Repeat },
+  { key: 'trials', icon: FlaskConical },
   { key: 'plans', icon: Layers },
   { key: 'payments', icon: CreditCard },
   { key: 'users', icon: Users },
@@ -297,6 +300,8 @@ function DashboardShell() {
         );
       case 'subscriptions':
         return <SubscriptionsView />;
+      case 'trials':
+        return <TrialsView />;
       case 'plans':
         return (
           <PlansView
