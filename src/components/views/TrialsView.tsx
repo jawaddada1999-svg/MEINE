@@ -1,11 +1,9 @@
 import React, { useMemo, useState } from 'react';
-import { CheckCircle2, Clock3, FlaskConical, MessageCircle, XCircle } from 'lucide-react';
+import { CheckCircle2, Clock3, FlaskConical, XCircle } from 'lucide-react';
 import { useIbonda } from '../../store/IbondaStore';
-import { PaymentMethod } from '../../types/ibonda';
 import { diffDaysFromToday, formatCurrency, getLocalized } from '../../utils/formatters';
 import { PageHeader } from '../ui/PageHeader';
 import { StatCard } from '../ui/StatCard';
-import { StatusLabel } from '../ui/StatusLabel';
 
 export function TrialsView() {
   const { subscriptions, agencies, plans, settings, lang, t, convertTrialToPaid, updateAgencyStatus, setSelectedAgencyId, setActiveNav, notifyToast } = useIbonda();
@@ -29,10 +27,10 @@ export function TrialsView() {
   return <div className="space-y-5">
     <PageHeader title={lang === 'ar' ? 'إدارة التجارب المجانية' : lang === 'fr' ? 'Gestion des essais gratuits' : 'Trial Management'} subtitle={labels.subtitle} />
     <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
-      <StatCard title={labels.all} value={counts.all} icon={FlaskConical} tone="default" />
-      <StatCard title={labels.active} value={counts.active} icon={Clock3} tone="success" />
-      <StatCard title={labels.grace} value={counts.grace} icon={Clock3} tone="warning" />
-      <StatCard title={labels.ended} value={counts.ended} icon={XCircle} tone="danger" />
+      <StatCard label={labels.all} value={counts.all} icon={FlaskConical} tone="navy" />
+      <StatCard label={labels.active} value={counts.active} icon={Clock3} tone="success" />
+      <StatCard label={labels.grace} value={counts.grace} icon={Clock3} tone="warning" />
+      <StatCard label={labels.ended} value={counts.ended} icon={XCircle} tone="danger" />
     </div>
     <div className="flex flex-wrap gap-2">
       {(['all','active','grace','ended'] as const).map(key => <button key={key} onClick={() => setFilter(key)} className={`rounded-lg border px-3 py-2 text-xs font-bold ${filter === key ? 'border-[#12352B] bg-[#12352B] text-white' : 'border-[#D7E0DA] bg-white text-[#374151]'}`}>{labels[key]} <span className="ms-1 opacity-75">{counts[key]}</span></button>)}
@@ -59,7 +57,7 @@ export function TrialsView() {
           </div>
           <div className="flex flex-wrap gap-2 border-t border-[#E5E7EB] pt-3">
             <button onClick={() => { setSelectedAgencyId(agency!.id); setActiveNav('agencies'); }} className="ibonda-btn-secondary">{labels.open}</button>
-            <button onClick={() => { convertTrialToPaid(sub.id, sub.planId, 'bank_transfer' as PaymentMethod, false); notifyToast('success', labels.confirm); }} className="ibonda-btn-primary"><CheckCircle2 className="h-4 w-4" />{labels.convert}</button>
+            <button onClick={() => { convertTrialToPaid(sub.id, sub.planId, 'bank_transfer', false); }} className="ibonda-btn-primary"><CheckCircle2 className="h-4 w-4" />{labels.convert}</button>
             <button onClick={() => { if (window.confirm(lang === 'ar' ? 'واش متأكد بغيتي ترفض هاد التجربة؟' : lang === 'fr' ? 'Confirmer le refus de cet essai ?' : 'Reject this trial?')) { updateAgencyStatus(agency!.id, 'trial_rejected'); notifyToast('success', labels.rejected); } }} className="ibonda-btn-secondary text-rose-700"><XCircle className="h-4 w-4" />{labels.reject}</button>
           </div>
         </article>;
