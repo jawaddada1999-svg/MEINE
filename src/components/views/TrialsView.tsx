@@ -8,7 +8,8 @@ import { StatCard } from '../ui/StatCard';
 type TrialDraft = {
   callOutcome: string;
   callNotes: string;
-  bookedCallAt: string;
+  bookedCallDate: string;
+  bookedCallTime: string;
   decision: 'pending' | 'accepted' | 'rejected' | 'extension';
   rejectionReason: string;
   depositAmount: string;
@@ -19,7 +20,7 @@ type TrialDraft = {
 };
 
 const emptyDraft = (): TrialDraft => ({
-  callOutcome: '', callNotes: '', bookedCallAt: '', decision: 'pending',
+  callOutcome: '', callNotes: '', bookedCallDate: '', bookedCallTime: '', decision: 'pending',
   rejectionReason: '', depositAmount: '', refundStatus: 'not_applicable',
   refundDate: '', refundReference: '', extensionDays: '3',
 });
@@ -34,7 +35,7 @@ export function TrialsView() {
       agency: 'الوكالة', manager: 'المسؤول', start: 'بداية التجربة', end: 'نهاية التجربة', remaining: 'الوقت المتبقي', plan: 'الباقة',
       days: 'يوم', endedSince: 'انتهت منذ', empty: 'لا توجد تجارب في هذا التصنيف', open: 'فتح الوكالة',
       callSection: 'المكالمة مع الوكالة', outcome: 'نتيجة المكالمة', outcomePlaceholder: 'مثلاً: مهتمة، تحتاج توضيحات، لم تجب...', notes: 'ملاحظات المكالمة',
-      booked: 'موعد المكالمة المحجوزة', decision: 'قرار الوكالة', pending: 'لم يتم الحسم بعد', accepted: 'قبول', rejected: 'رفض', extension: 'طلب تمديد',
+      booked: 'موعد المكالمة المحجوزة', bookedDate: 'اختيار التاريخ', bookedTime: 'اختيار الساعة بالضبط', decision: 'قرار الوكالة', pending: 'لم يتم الحسم بعد', accepted: 'قبول', rejected: 'رفض', extension: 'طلب تمديد',
       rejectionReason: 'سبب الرفض', deposit: 'مبلغ العربون (درهم)', refund: 'حالة استرجاع العربون', noRefund: 'لا ينطبق', refundPending: 'في انتظار الاسترجاع', refunded: 'تم الاسترجاع',
       refundDate: 'تاريخ الاسترجاع', refundRef: 'مرجع / ملاحظة الاسترجاع', extensionDays: 'عدد أيام التمديد', save: 'حفظ المعلومات',
       convert: 'إنشاء الاشتراك والفاتورة', rejectAction: 'تأكيد الرفض', extendAction: 'تأكيد التمديد', saved: 'تم حفظ معلومات التجربة',
@@ -47,7 +48,7 @@ export function TrialsView() {
       agency: 'Agence', manager: 'Responsable', start: 'Début', end: 'Fin', remaining: 'Temps restant', plan: 'Offre',
       days: 'j', endedSince: 'Terminé depuis', empty: 'Aucun essai dans cette catégorie', open: 'Ouvrir l’agence',
       callSection: 'Appel avec l’agence', outcome: 'Résultat de l’appel', outcomePlaceholder: 'Ex. intéressée, demande des précisions, sans réponse…', notes: 'Notes de l’appel',
-      booked: 'Date et heure de l’appel réservé', decision: 'Décision de l’agence', pending: 'En attente', accepted: 'Acceptation', rejected: 'Refus', extension: 'Demande de prolongation',
+      booked: 'Date et heure de l’appel réservé', bookedDate: 'Choisir la date', bookedTime: 'Choisir l’heure exacte', decision: 'Décision de l’agence', pending: 'En attente', accepted: 'Acceptation', rejected: 'Refus', extension: 'Demande de prolongation',
       rejectionReason: 'Motif du refus', deposit: 'Montant de l’acompte (MAD)', refund: 'Statut du remboursement', noRefund: 'Non applicable', refundPending: 'En attente', refunded: 'Remboursé',
       refundDate: 'Date du remboursement', refundRef: 'Référence / note du remboursement', extensionDays: 'Jours supplémentaires', save: 'Enregistrer',
       convert: 'Créer l’abonnement et la facture', rejectAction: 'Confirmer le refus', extendAction: 'Confirmer la prolongation', saved: 'Informations de l’essai enregistrées',
@@ -60,7 +61,7 @@ export function TrialsView() {
       agency: 'Agency', manager: 'Manager', start: 'Trial start', end: 'Trial end', remaining: 'Time remaining', plan: 'Plan',
       days: 'days', endedSince: 'Ended', empty: 'No trials in this category', open: 'Open agency',
       callSection: 'Agency call', outcome: 'Call outcome', outcomePlaceholder: 'e.g. interested, needs clarification, no answer…', notes: 'Call notes',
-      booked: 'Booked call date and time', decision: 'Agency decision', pending: 'Pending', accepted: 'Accepted', rejected: 'Rejected', extension: 'Extension requested',
+      booked: 'Booked call date and time', bookedDate: 'Choose date', bookedTime: 'Choose exact time', decision: 'Agency decision', pending: 'Pending', accepted: 'Accepted', rejected: 'Rejected', extension: 'Extension requested',
       rejectionReason: 'Reason for rejection', deposit: 'Deposit amount (MAD)', refund: 'Deposit refund status', noRefund: 'Not applicable', refundPending: 'Pending refund', refunded: 'Refunded',
       refundDate: 'Refund date', refundRef: 'Refund reference / note', extensionDays: 'Additional days', save: 'Save details',
       convert: 'Create subscription and invoice', rejectAction: 'Confirm rejection', extendAction: 'Confirm extension', saved: 'Trial details saved',
@@ -83,7 +84,8 @@ export function TrialsView() {
     ...emptyDraft(),
     callOutcome: agency.trialCallOutcome || '',
     callNotes: agency.trialCallNotes || '',
-    bookedCallAt: agency.trialBookedCallAt || '',
+    bookedCallDate: agency.trialBookedCallAt?.split('T')[0] || '',
+    bookedCallTime: agency.trialBookedCallAt?.split('T')[1]?.slice(0,5) || '',
     decision: agency.trialDecision || 'pending',
     rejectionReason: agency.trialRejectionReason || '',
     depositAmount: agency.trialDepositAmount != null ? String(agency.trialDepositAmount) : '',
@@ -98,7 +100,7 @@ export function TrialsView() {
     updateAgency(agency.id, {
       trialCallOutcome: draft.callOutcome.trim(),
       trialCallNotes: draft.callNotes.trim(),
-      trialBookedCallAt: draft.bookedCallAt,
+      trialBookedCallAt: draft.bookedCallDate && draft.bookedCallTime ? `${draft.bookedCallDate}T${draft.bookedCallTime}` : '',
       trialDecision: draft.decision,
       trialDecisionAt: new Date().toISOString(),
       trialRejectionReason: draft.rejectionReason.trim(),
@@ -147,7 +149,12 @@ export function TrialsView() {
             <h4 className="flex items-center gap-2 text-sm font-black text-[#1F2937]"><CalendarClock className="h-4 w-4" />{labels.callSection}</h4>
             <div className="grid gap-3 sm:grid-cols-2">
               <label className={labelClass}>{labels.outcome}<input className={fieldClass} value={draft.callOutcome} placeholder={labels.outcomePlaceholder} onChange={e => setDraft(agency!.id, agency!, {callOutcome:e.target.value})} /></label>
-              <label className={labelClass}>{labels.booked}<input type="datetime-local" className={fieldClass} value={draft.bookedCallAt} onChange={e => setDraft(agency!.id, agency!, {bookedCallAt:e.target.value})} /><span className="mt-1 block font-normal text-[#94A3B8]">{labels.callBookedHint}</span></label>
+              <div className="space-y-2">
+                <p className={labelClass}>{labels.booked}</p>
+                <label className={labelClass}>{labels.bookedDate}<input type="date" className={fieldClass} value={draft.bookedCallDate} onChange={e => setDraft(agency!.id, agency!, {bookedCallDate:e.target.value})} /></label>
+                <label className={labelClass}>{labels.bookedTime}<input type="time" step="60" className={fieldClass} value={draft.bookedCallTime} onChange={e => setDraft(agency!.id, agency!, {bookedCallTime:e.target.value})} /></label>
+                <span className="block font-normal text-[#94A3B8]">{labels.callBookedHint}</span>
+              </div>
             </div>
             <label className={labelClass}>{labels.notes}<textarea rows={2} className={fieldClass} value={draft.callNotes} onChange={e => setDraft(agency!.id, agency!, {callNotes:e.target.value})} /></label>
             <div className="grid gap-3 sm:grid-cols-2">
