@@ -161,6 +161,16 @@ export interface Agency {
   createdAt: string;
   nextFollowUpDate?: string;
   followUps?: AgencyFollowUp[];
+  trialCallOutcome?: string;
+  trialCallNotes?: string;
+  trialBookedCallAt?: string;
+  trialDecision?: 'pending' | 'accepted' | 'rejected' | 'extension';
+  trialDecisionAt?: string;
+  trialRejectionReason?: string;
+  trialDepositAmount?: number;
+  trialDepositRefundStatus?: 'not_applicable' | 'pending' | 'refunded';
+  trialDepositRefundDate?: string;
+  trialDepositRefundReference?: string;
 }
 
 export interface SubscriptionHistoryEntry {
