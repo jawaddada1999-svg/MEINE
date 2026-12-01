@@ -27,6 +27,9 @@ export function TrialsView() {
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
   const [previewMode, setPreviewMode] = useState(false);
+  const [viewMode, setViewMode] = useState<'table' | 'kanban'>('table');
+  const [followUpDate, setFollowUpDate] = useState('');
+  const [followUpNote, setFollowUpNote] = useState('');
   const locale = lang === 'ar' ? 'ar' : lang === 'fr' ? 'fr-FR' : 'en-US';
   const weekStart = lang === 'ar' ? 6 : lang === 'fr' ? 1 : 0;
   const weekdayLabels = Array.from({ length: 7 }, (_, i) => new Intl.DateTimeFormat(locale, { weekday: 'short' }).format(new Date(2024, 0, 7 + ((weekStart + i) % 7))));
@@ -42,7 +45,7 @@ export function TrialsView() {
       convert: 'إنشاء الاشتراك والفاتورة', rejectAction: 'تأكيد الرفض', extendAction: 'تأكيد التمديد', saved: 'تم حفظ معلومات التجربة',
       acceptedSaved: 'تم تسجيل قبول الوكالة. أنشئ الاشتراك بعد ذلك.', rejectedSaved: 'تم تسجيل الرفض وإغلاق التجربة', extended: 'تم تمديد التجربة وتحديث تاريخ النهاية',
       convertConfirm: 'سيتم إنشاء اشتراك بانتظار الأداء ولن يتم تفعيل الولوج حتى تأكيد الأداء. متابعة؟',
-      callBookedHint: 'سجّل التاريخ والساعة بعد الاتفاق مع الوكالة', status: 'حالة الملف', search: 'ابحث باسم الوكالة أو المسؤول أو الهاتف...', expiring: 'قربات تسالي', preview: 'معاينة 20 وكالة', previewOn: 'إخفاء المعاينة', previewTag: 'بيانات تجريبية'
+      callBookedHint: 'سجّل التاريخ والساعة بعد الاتفاق مع الوكالة', status: 'حالة الملف', search: 'ابحث باسم الوكالة أو المسؤول أو الهاتف...', expiring: 'قربات تسالي', preview: 'معاينة 20 وكالة', previewOn: 'إخفاء المعاينة', previewTag: 'بيانات تجريبية', tableView: 'جدول', kanbanView: 'Kanban', followUp: 'متابعة بعد الرفض', addFollowUp: 'إضافة متابعة', followUpDate: 'تاريخ المتابعة القادمة', followUpNote: 'ملاحظة المتابعة', pendingFollowUps: 'متابعات معلقة', done: 'تمت', markDone: 'تحديد كمنجزة', noFollowUps: 'لا توجد متابعات مسجلة'
     },
     fr: {
       subtitle: 'Suivez les essais et les décisions dans un tableau centralisé', all: 'Tout', active: 'Essai en cours', grace: 'Délai de grâce', ended: 'Terminé', acceptedCount: 'Acceptées', rejectedCount: 'Refusées',
@@ -55,7 +58,7 @@ export function TrialsView() {
       convert: 'Créer l’abonnement et la facture', rejectAction: 'Confirmer le refus', extendAction: 'Confirmer la prolongation', saved: 'Informations de l’essai enregistrées',
       acceptedSaved: 'Acceptation enregistrée. Vous pouvez maintenant créer l’abonnement.', rejectedSaved: 'Refus enregistré et essai clôturé', extended: 'Essai prolongé et date de fin mise à jour',
       convertConfirm: 'Un abonnement en attente de paiement sera créé. L’accès ne sera activé qu’après confirmation du paiement. Continuer ?',
-      callBookedHint: 'Saisissez la date et l’heure convenues avec l’agence', status: 'État du dossier', search: 'Rechercher une agence, un responsable ou un téléphone…', expiring: 'Bientôt terminés', preview: 'Aperçu de 20 agences', previewOn: 'Masquer l’aperçu', previewTag: 'Données de démonstration'
+      callBookedHint: 'Saisissez la date et l’heure convenues avec l’agence', status: 'État du dossier', search: 'Rechercher une agence, un responsable ou un téléphone…', expiring: 'Bientôt terminés', preview: 'Aperçu de 20 agences', previewOn: 'Masquer l’aperçu', previewTag: 'Données de démonstration', tableView: 'Tableau', kanbanView: 'Kanban', followUp: 'Relance après refus', addFollowUp: 'Ajouter une relance', followUpDate: 'Date de la prochaine relance', followUpNote: 'Note de relance', pendingFollowUps: 'Relances en attente', done: 'Terminée', markDone: 'Marquer comme terminée', noFollowUps: 'Aucune relance enregistrée'
     },
     en: {
       subtitle: 'Manage agency trials and decisions from one central table', all: 'All', active: 'In trial', grace: 'Grace period', ended: 'Ended', acceptedCount: 'Accepted', rejectedCount: 'Rejected',
@@ -68,7 +71,7 @@ export function TrialsView() {
       convert: 'Create subscription and invoice', rejectAction: 'Confirm rejection', extendAction: 'Confirm extension', saved: 'Trial details saved',
       acceptedSaved: 'Acceptance recorded. You can now create the subscription.', rejectedSaved: 'Rejection recorded and trial closed', extended: 'Trial extended and end date updated',
       convertConfirm: 'A pending-payment subscription will be created. Access stays inactive until payment is confirmed. Continue?',
-      callBookedHint: 'Enter the date and time agreed with the agency', status: 'File status', search: 'Search agency, manager or phone…', expiring: 'Ending soon', preview: 'Preview 20 agencies', previewOn: 'Hide preview', previewTag: 'Demo data'
+      callBookedHint: 'Enter the date and time agreed with the agency', status: 'File status', search: 'Search agency, manager or phone…', expiring: 'Ending soon', preview: 'Preview 20 agencies', previewOn: 'Hide preview', previewTag: 'Demo data', tableView: 'Table', kanbanView: 'Kanban', followUp: 'Follow-up after rejection', addFollowUp: 'Add follow-up', followUpDate: 'Next follow-up date', followUpNote: 'Follow-up note', pendingFollowUps: 'Pending follow-ups', done: 'Completed', markDone: 'Mark as completed', noFollowUps: 'No follow-ups recorded'
     }
   }[lang];
 
@@ -178,7 +181,14 @@ export function TrialsView() {
         {(['all','active','grace','ended','accepted','rejected'] as const).map(key => <button key={key} onClick={() => {setFilter(key);setCurrentPage(1);}} className={`rounded-lg border px-3 py-2 text-xs font-bold transition-colors ${filter === key ? 'border-[#12352B] bg-[#12352B] text-white' : 'border-[#D7E0DA] bg-white text-[#475569] hover:bg-[#F1F5F2]'}`}>{labels[key === 'accepted' ? 'acceptedCount' : key === 'rejected' ? 'rejectedCount' : key]} <span className="ms-1 opacity-75">{counts[key]}</span></button>)}
       </div>
     </div>
-    <div className="overflow-hidden rounded-xl border border-[#DCE5DF] bg-white shadow-sm">
+    <div className="flex flex-wrap items-center justify-between gap-2">
+      <p className="text-xs font-bold text-[#64748B]">{lang === 'ar' ? 'طريقة عرض الوكالات' : lang === 'fr' ? 'Affichage des agences' : 'Agency view'}</p>
+      <div className="inline-flex rounded-xl border border-[#D7E0DA] bg-white p-1">
+        <button onClick={() => setViewMode('table')} className={`rounded-lg px-3 py-2 text-xs font-bold ${viewMode === 'table' ? 'bg-[#12352B] text-white' : 'text-[#475569] hover:bg-slate-50'}`}>{labels.tableView}</button>
+        <button onClick={() => setViewMode('kanban')} className={`rounded-lg px-3 py-2 text-xs font-bold ${viewMode === 'kanban' ? 'bg-[#12352B] text-white' : 'text-[#475569] hover:bg-slate-50'}`}>{labels.kanbanView}</button>
+      </div>
+    </div>
+    {viewMode === 'table' ? <div className="overflow-hidden rounded-xl border border-[#DCE5DF] bg-white shadow-sm">
       {previewMode && <div className="border-b border-sky-100 bg-sky-50 px-4 py-2 text-xs font-bold text-sky-800">{labels.previewTag} — 20</div>}
       {paginated.length === 0 ? <div className="p-10 text-center text-sm font-semibold text-[#64748B]">{labels.empty}</div> : <div className="overflow-x-auto">
         <table className="w-full min-w-[760px] text-start text-xs">
@@ -208,7 +218,30 @@ export function TrialsView() {
           <button disabled={safePage>=totalPages} onClick={()=>setCurrentPage(p=>Math.min(totalPages,p+1))} className="rounded-lg border border-[#D7E0DA] p-2 disabled:opacity-30"><ChevronRight className="h-4 w-4"/></button>
         </div>
       </div>
-    </div>
+    </div> : <div className="grid gap-3 xl:grid-cols-5">
+      {(['active','grace','ended','accepted','rejected'] as const).map(column => {
+        const items = visible.filter(item => item.state === column);
+        return <section key={column} className="min-w-0 overflow-hidden rounded-xl border border-[#DCE5DF] bg-[#F8FAF9]">
+          <div className={`flex items-center justify-between border-b px-3 py-3 ${column === 'active' ? 'border-emerald-200 bg-emerald-50' : column === 'grace' ? 'border-amber-200 bg-amber-50' : column === 'rejected' ? 'border-rose-200 bg-rose-50' : column === 'accepted' ? 'border-green-200 bg-green-50' : 'border-slate-200 bg-slate-100'}`}>
+            <h3 className="text-xs font-black text-[#1F2937]">{stateText(column)}</h3>
+            <span className="rounded-full bg-white/80 px-2 py-1 text-[11px] font-black text-[#334155]">{items.length}</span>
+          </div>
+          <div className="max-h-[620px] space-y-2 overflow-y-auto p-2">
+            {items.length === 0 ? <p className="px-2 py-6 text-center text-[11px] text-[#94A3B8]">{labels.empty}</p> : items.map(({agency,days,state,endDate}) => {
+              const pendingCount = (agency.followUps || []).filter(f => f.status !== 'completed').length;
+              const nextFollow = (agency.followUps || []).filter(f => f.status !== 'completed').sort((a,b) => a.date.localeCompare(b.date))[0];
+              return <button key={agency.id} disabled={previewMode} onClick={() => {setSelectedAgencyIdLocal(agency.id);setFollowUpDate('');setFollowUpNote('');}} className="block w-full rounded-xl border border-[#E1E8E3] bg-white p-3 text-start shadow-sm transition hover:border-[#A9C6B5] hover:shadow-md disabled:cursor-default">
+                <div className="flex items-start justify-between gap-2"><span className="text-xs font-extrabold text-[#1F2937]">{getLocalized(agency.name,lang)}</span><span className={`shrink-0 rounded-full px-2 py-1 text-[10px] font-bold ${stateStyle(state)}`}>{stateText(state)}</span></div>
+                <p className="mt-1 text-[11px] text-[#64748B]">{getLocalized(agency.managerName,lang)} · <span dir="ltr">{agency.phone}</span></p>
+                <div className="mt-3 flex items-center justify-between gap-2 border-t border-[#EEF2EF] pt-2 text-[10px] text-[#64748B]"><span>{labels.end}: {dateText(endDate)}</span><span className="font-bold">{state === 'accepted' || state === 'rejected' ? '—' : days >= 0 ? `${days} ${labels.days}` : `${Math.abs(days)} ${labels.endedSince}`}</span></div>
+                {state === 'rejected' && <div className="mt-2 rounded-lg bg-rose-50 px-2 py-2 text-[10px] font-bold text-rose-800">{labels.pendingFollowUps}: {pendingCount}{nextFollow ? ` · ${dateText(nextFollow.date)}` : ''}</div>}
+                {!previewMode && <p className="mt-2 text-[10px] font-bold text-[#176B4B]">{labels.details} ←</p>}
+              </button>;
+            })}
+          </div>
+        </section>;
+      })}
+    </div>}
 
     {selected && (() => {
       const {sub,agency,days,state,plan,endDate} = selected;
@@ -291,6 +324,17 @@ export function TrialsView() {
               {draft.decision === 'extension' && <button onClick={() => { const n = Number(draft.extensionDays); if (!Number.isFinite(n) || n < 1 || n > 90) { notifyToast('error', labels.extensionDays); return; } saveDetails(agency!, draft); extendSubscription(sub.id, n); notifyToast('success', labels.extended); }} className="ibonda-btn-primary"><Clock3 className="h-4 w-4" />{labels.extendAction}</button>}
             </div>
           </section>
+          {agency.trialDecision === 'rejected' && <section className="space-y-3 rounded-xl border border-rose-200 bg-rose-50/60 p-3 sm:p-4">
+            <div className="flex flex-wrap items-center justify-between gap-2"><h4 className="text-sm font-black text-rose-900">{labels.followUp}</h4><span className="rounded-full bg-white px-2 py-1 text-[10px] font-bold text-rose-800">{labels.pendingFollowUps}: {(agency.followUps || []).filter(f => f.status !== 'completed').length}</span></div>
+            <div className="grid gap-2 sm:grid-cols-2">
+              <label className={labelClass}>{labels.followUpDate}<input type="date" className={fieldClass} value={followUpDate} onChange={e=>setFollowUpDate(e.target.value)} /></label>
+              <label className={labelClass}>{labels.followUpNote}<input className={fieldClass} value={followUpNote} onChange={e=>setFollowUpNote(e.target.value)} placeholder={lang === 'ar' ? 'مثلاً: نعاود نتاصل بها الأسبوع القادم' : 'Add a short reminder note'} /></label>
+            </div>
+            <button disabled={!followUpDate || !followUpNote.trim()} onClick={() => { const followUps = [...(agency.followUps || []), {id:`trial_fu_${Date.now()}`,date:followUpDate,note:followUpNote.trim(),createdAt:new Date().toISOString(),status:'pending' as const}]; updateAgency(agency.id,{followUps,nextFollowUpDate:followUpDate}); setFollowUpDate('');setFollowUpNote('');notifyToast('success',labels.addFollowUp); }} className="rounded-lg bg-rose-700 px-3 py-2 text-xs font-bold text-white hover:bg-rose-800 disabled:cursor-not-allowed disabled:opacity-40">{labels.addFollowUp}</button>
+            <div className="space-y-2">
+              {(agency.followUps || []).length === 0 ? <p className="text-xs text-[#64748B]">{labels.noFollowUps}</p> : [...(agency.followUps || [])].sort((a,b)=>a.date.localeCompare(b.date)).map(item=><div key={item.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-rose-100 bg-white p-2"><div className="min-w-0"><p className="text-xs font-bold text-[#1F2937]">{dateText(item.date)} · {item.note}</p><p className="mt-1 text-[10px] text-[#64748B]">{item.status === 'completed' ? labels.done : labels.pendingFollowUps}</p></div>{item.status !== 'completed' && <button onClick={()=>{const followUps=(agency.followUps||[]).map(f=>f.id===item.id?{...f,status:'completed' as const,completedAt:new Date().toISOString()}:f);updateAgency(agency.id,{followUps,nextFollowUpDate:followUps.filter(f=>f.status!=='completed').sort((a,b)=>a.date.localeCompare(b.date))[0]?.date || ''});}} className="rounded-lg bg-emerald-100 px-2.5 py-1.5 text-[10px] font-bold text-emerald-800">{labels.markDone}</button>}</div>)}
+            </div>
+          </section>}
             {agency.trialDecision && agency.trialDecision !== 'pending' && <p className="text-[11px] text-[#64748B]">{labels.status}: {agency.trialDecision === 'accepted' ? labels.accepted : agency.trialDecision === 'rejected' ? labels.rejected : labels.extension}{agency.trialBookedCallAt ? ` · ${agency.trialBookedCallAt.replace('T',' ')}` : ''}</p>}
             <div className="flex flex-wrap gap-2">
               <button onClick={()=>{setSelectedAgencyId(agency.id);setActiveNav('agencies');}} className="rounded-lg border border-[#D7E0DA] bg-white px-3 py-2 text-xs font-bold text-[#334155]">{labels.open}</button>
