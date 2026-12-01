@@ -328,6 +328,9 @@ export interface PlatformSettings {
   sessionTimeoutMinutes: number;
   trialDurationDays: number;
   trialWarningDays: number;
+  trialGracePeriodDays: number;
+  trialCallBookingUrl: string;
+  trialCallSlots: string[];
   currency: 'MAD' | 'EUR' | 'USD';
   timezone: LocalizedField;
   notifyOnTrialExpiry: boolean;
