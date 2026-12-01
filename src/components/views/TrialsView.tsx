@@ -32,7 +32,8 @@ export function TrialsView() {
   const [openCalendarFor, setOpenCalendarFor] = useState<string | null>(null);
   const [calendarMonth, setCalendarMonth] = useState<Record<string, string>>({});
   const locale = lang === 'ar' ? 'ar' : lang === 'fr' ? 'fr-FR' : 'en-US';
-  const weekdayLabels = Array.from({ length: 7 }, (_, i) => new Intl.DateTimeFormat(locale, { weekday: 'short' }).format(new Date(2024, 0, 7 + i)));
+  const weekStart = lang === 'ar' ? 6 : lang === 'fr' ? 1 : 0;
+  const weekdayLabels = Array.from({ length: 7 }, (_, i) => new Intl.DateTimeFormat(locale, { weekday: 'short' }).format(new Date(2024, 0, 7 + ((weekStart + i) % 7))));
   const labels = {
     ar: {
       subtitle: 'تتبع التجارب المجانية، المكالمات، وقرار كل وكالة', all: 'الكل', active: 'داخل التجربة', grace: 'فترة السماح', ended: 'منتهية',
@@ -162,7 +163,7 @@ export function TrialsView() {
                   {openCalendarFor === agency!.id && (() => {
                     const monthKey = calendarMonth[agency!.id] || new Date().toISOString().slice(0,7);
                     const [year, month] = monthKey.split('-').map(Number);
-                    const firstDay = new Date(year, month - 1, 1).getDay();
+                    const firstDay = (new Date(year, month - 1, 1).getDay() - weekStart + 7) % 7;
                     const daysInMonth = new Date(year, month, 0).getDate();
                     const monthTitle = new Intl.DateTimeFormat(locale, {month:'long', year:'numeric'}).format(new Date(year, month - 1, 1));
                     return <div className="absolute z-30 mt-1 w-[min(19rem,calc(100vw-3rem))] rounded-xl border border-[#D7E0DA] bg-white p-3 shadow-xl" dir={lang === 'ar' ? 'rtl' : 'ltr'}>
