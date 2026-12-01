@@ -13,6 +13,8 @@ import {
   TrendingUp,
   Wallet,
   AlertCircle,
+  CalendarClock,
+  AlertTriangle,
 } from 'lucide-react';
 import { useIbonda } from '../../store/IbondaStore';
 import { formatCurrency, formatNumber, getLocalized } from '../../utils/formatters';
@@ -70,6 +72,32 @@ export function OverviewView({
       activeRate,
     };
   }, [agencies, payments]);
+
+  const followUpTasks = useMemo(() => {
+    const now = Date.now();
+    return agencies.flatMap((agency) =>
+      (agency.followUps || [])
+        .filter((item) => (item.status || 'pending') === 'pending')
+        .map((item) => ({
+          ...item,
+          agencyId: agency.id,
+          agencyName: getLocalized(agency.name, lang),
+          reminderTime: new Date(item.reminderAt || item.date).getTime(),
+        }))
+    ).sort((a, b) => a.reminderTime - b.reminderTime)
+      .slice(0, 8)
+      .map((item) => ({ ...item, overdue: item.reminderTime < now }));
+  }, [agencies, lang]);
+
+  const followUpCounts = useMemo(() => {
+    const tasks = agencies.flatMap((agency) => agency.followUps || [])
+      .filter((item) => (item.status || 'pending') === 'pending');
+    const now = Date.now();
+    return {
+      pending: tasks.length,
+      overdue: tasks.filter((item) => new Date(item.reminderAt || item.date).getTime() < now).length,
+    };
+  }, [agencies]);
 
   const [periodMonths, setPeriodMonths] = useState(12);
   const year = Number(REFERENCE_TODAY.slice(0, 4));
@@ -288,6 +316,52 @@ export function OverviewView({
         </div>
       </div>
 
+
+      {/* Global follow-up task list */}
+      <section className="overflow-hidden rounded-2xl border border-[#DCE7E1] bg-white shadow-sm">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E3EAE5] px-5 py-4">
+          <div className="flex items-center gap-2.5">
+            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#12352B] text-white">
+              <CalendarClock className="h-4 w-4" />
+            </span>
+            <div>
+              <h2 className="text-sm font-black text-[#1F2937]">{lang === 'ar' ? 'المتابعات القادمة والمتأخرة' : lang === 'fr' ? 'Suivis à venir et en retard' : 'Upcoming and overdue follow-ups'}</h2>
+              <p className="mt-0.5 text-[11px] font-semibold text-[#6B7280]">{lang === 'ar' ? 'جميع مهام المتابعة المسجلة للوكالات' : lang === 'fr' ? 'Toutes les tâches de suivi des agences' : 'Follow-up tasks across all agencies'}</p>
+            </div>
+          </div>
+          <div className="flex gap-2 text-[11px] font-bold">
+            <span className="rounded-full bg-[#F1F5F2] px-3 py-1 text-[#12352B]">{lang === 'ar' ? 'معلقة' : lang === 'fr' ? 'En attente' : 'Pending'}: {followUpCounts.pending}</span>
+            <span className="rounded-full bg-red-50 px-3 py-1 text-red-700">{lang === 'ar' ? 'متأخرة' : lang === 'fr' ? 'En retard' : 'Overdue'}: {followUpCounts.overdue}</span>
+          </div>
+        </div>
+        {followUpTasks.length === 0 ? (
+          <p className="px-5 py-6 text-center text-xs font-semibold text-[#6B7280]">{lang === 'ar' ? 'ما كايناش مهام متابعة معلقة حالياً.' : lang === 'fr' ? 'Aucune tâche de suivi en attente.' : 'No pending follow-up tasks.'}</p>
+        ) : (
+          <div className="divide-y divide-[#E3EAE5]">
+            {followUpTasks.map((task) => (
+              <div key={task.id} className="flex flex-col gap-2 px-5 py-3.5 sm:flex-row sm:items-center sm:justify-between">
+                <div className="min-w-0">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className={`rounded-full px-2.5 py-1 text-[10px] font-extrabold ${task.overdue ? 'bg-red-50 text-red-700' : 'bg-[#EAF4EE] text-[#17603F]'}`}>
+                      {task.overdue ? (lang === 'ar' ? 'متأخرة' : lang === 'fr' ? 'En retard' : 'Overdue') : (lang === 'ar' ? 'قادمة' : lang === 'fr' ? 'À venir' : 'Upcoming')}
+                    </span>
+                    <span className="text-xs font-extrabold text-[#12352B]">{task.agencyName}</span>
+                    <span className="text-[11px] font-semibold text-[#6B7280]">{Number.isFinite(task.reminderTime) ? new Intl.DateTimeFormat(lang === 'ar' ? 'ar-MA' : lang === 'fr' ? 'fr-FR' : 'en-US', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(task.reminderTime)) : task.date}</span>
+                  </div>
+                  <p className="mt-1 break-words text-xs text-[#374151]">{task.note}</p>
+                </div>
+                <button type="button" onClick={() => { setSelectedAgencyId(task.agencyId); setActiveNav('agencies'); }} className="ibonda-btn-secondary shrink-0 self-start sm:self-center">
+                  {lang === 'ar' ? 'فتح الوكالة' : lang === 'fr' ? 'Ouvrir l’agence' : 'Open agency'}
+                  <ArrowUpRight className="h-3.5 w-3.5 text-[#EA580C]" />
+                </button>
+              </div>
+            ))}
+          </div>
+        )}
+        {followUpCounts.pending > followUpTasks.length && (
+          <div className="border-t border-[#E3EAE5] px-5 py-2 text-center text-[11px] font-semibold text-[#6B7280]">{lang === 'ar' ? 'تظهر أول 8 مهام فقط.' : lang === 'fr' ? 'Les 8 premières tâches sont affichées.' : 'Showing the first 8 tasks.'}</div>
+        )}
+      </section>
 
       {/* Charts Grid */}
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
