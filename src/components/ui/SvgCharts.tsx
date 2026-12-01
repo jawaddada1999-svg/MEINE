@@ -180,9 +180,9 @@ export function GroupedComparisonChart({
           <div className="mt-1 text-lg font-black tabular-nums" style={{color:secondaryColor}}>{totalSecondary.toLocaleString()}</div>
         </div>
       </div>
-      <div className="relative flex h-56 items-end gap-1 rounded-2xl border border-[#E7EFEB] bg-gradient-to-b from-[#F7FAF9] to-white px-1.5 pt-6 pb-2 sm:gap-2 sm:px-2">
-        <div className="pointer-events-none absolute inset-x-2 top-6 bottom-8 flex flex-col justify-between">
-          {[100,75,50,25,0].map(t=><div key={t} className="border-t border-dashed border-[#DFE9E4]"/>)}
+      <div className="relative flex h-56 items-end gap-1 sm:gap-2 rounded-2xl border border-[#E7EFEB] bg-gradient-to-b from-[#F7FAF9] to-white px-2 pt-6 pb-2">
+        <div className="pointer-events-none absolute inset-x-2 top-6 bottom-9 flex flex-col justify-between">
+          {[100,75,50,25,0].map(t=><div key={t} className="border-t border-dashed border-[#E1EAE5]"/>)}
         </div>
         {data.map((d) => {
           const a=(d.value/maxVal)*100;
@@ -194,11 +194,11 @@ export function GroupedComparisonChart({
                 <span className="text-[8px] text-slate-400">·</span>
                 <span className="text-[8px] font-black tabular-nums sm:text-[9px]" style={{color:secondaryColor}}>{d.secondaryValue||0}</span>
               </div>
-              <div className="flex h-[78%] w-full items-end justify-center gap-0.5 sm:gap-1">
-                <div className="w-full max-w-[22px] rounded-t-md transition-all duration-300" style={{height:`${Math.max(d.value>0?3:0,a)}%`,background:`linear-gradient(180deg,${primaryColor}B8,${primaryColor})`,boxShadow:`0 3px 8px ${primaryColor}20`}} title={`${primaryLabel}: ${d.value}`}/>
-                <div className="w-full max-w-[22px] rounded-t-md transition-all duration-300" style={{height:`${Math.max((d.secondaryValue||0)>0?3:0,b)}%`,background:`linear-gradient(180deg,${secondaryColor}B8,${secondaryColor})`,boxShadow:`0 3px 8px ${secondaryColor}20`}} title={`${secondaryLabel}: ${d.secondaryValue||0}`}/>
+              <div className="flex h-full w-full items-end justify-center gap-0.5">
+                <div className="w-full max-w-[14px] rounded-t-lg transition-all duration-300" style={{height:`${Math.max(d.value>0?3:0,a)}%`,background:`linear-gradient(180deg,${primaryColor}CC,${primaryColor})`,opacity:.88}}/>
+                <div className="w-full max-w-[14px] rounded-t-lg transition-all duration-300" style={{height:`${Math.max((d.secondaryValue||0)>0?3:0,b)}%`,background:`linear-gradient(180deg,${secondaryColor}CC,${secondaryColor})`,opacity:.88}}/>
               </div>
-              <span className="mt-2 whitespace-nowrap text-[8px] font-extrabold text-[#52675C] sm:text-[10px]">{d.label}</span>
+              <span className="mt-2 whitespace-nowrap text-[8px] font-extrabold text-[#4F6358] sm:text-[10px]">{d.label}</span>
             </div>
           );
         })}
@@ -210,7 +210,6 @@ export function GroupedComparisonChart({
     </div>
   );
 }
-
 export function ExpiredSubscriptionsChart({
   data,
   expiredLabel = 'Expired',
@@ -220,54 +219,15 @@ export function ExpiredSubscriptionsChart({
   expiredLabel?: string;
   renewedLabel?: string;
 }) {
-  const maxVal = Math.max(1, ...data.flatMap((d) => [d.value, d.secondaryValue || 0]));
-  const expiredTotal = data.reduce((sum, d) => sum + d.value, 0);
-  const renewedTotal = data.reduce((sum, d) => sum + (d.secondaryValue || 0), 0);
-  const expiredColor = '#E5485D';
-  const renewedColor = '#16A36A';
   return (
-    <div className="w-full space-y-3" dir="ltr">
-      <div className="grid grid-cols-2 gap-2">
-        <div className="rounded-xl border border-rose-100 bg-white p-2.5 shadow-sm">
-          <div className="flex items-center gap-1.5 text-[10px] font-bold text-rose-500"><span className="h-2 w-2 rounded-full bg-rose-500"/>{expiredLabel}</div>
-          <div className="mt-1 text-lg font-black text-rose-700 tabular-nums">{expiredTotal.toLocaleString()}</div>
-        </div>
-        <div className="rounded-xl border border-emerald-100 bg-white p-2.5 shadow-sm">
-          <div className="flex items-center gap-1.5 text-[10px] font-bold text-emerald-600"><span className="h-2 w-2 rounded-full bg-emerald-500"/>{renewedLabel}</div>
-          <div className="mt-1 text-lg font-black text-emerald-700 tabular-nums">{renewedTotal.toLocaleString()}</div>
-        </div>
-      </div>
-      <div className="relative flex h-56 items-end gap-1 rounded-2xl border border-[#E7EFEB] bg-gradient-to-b from-[#F7FAF9] to-white px-1.5 pt-6 pb-2 sm:gap-2 sm:px-2">
-        <div className="pointer-events-none absolute inset-x-2 top-6 bottom-8 flex flex-col justify-between">
-          {[100,75,50,25,0].map(t=><div key={t} className="border-t border-dashed border-[#DFE9E4]"/>)}
-        </div>
-        {data.map((d) => {
-          const a=(d.value/maxVal)*100;
-          const b=((d.secondaryValue||0)/maxVal)*100;
-          return (
-            <div key={d.label} className="relative z-[1] flex h-full min-w-0 flex-1 flex-col items-center justify-end">
-              <div className="mb-1 flex h-4 w-full items-center justify-center gap-0.5 whitespace-nowrap">
-                <span className="text-[8px] font-black tabular-nums sm:text-[9px]" style={{color:expiredColor}}>{d.value}</span>
-                <span className="text-[8px] text-slate-400">·</span>
-                <span className="text-[8px] font-black tabular-nums sm:text-[9px]" style={{color:renewedColor}}>{d.secondaryValue||0}</span>
-              </div>
-              <div className="flex h-[78%] w-full items-end justify-center gap-0.5 sm:gap-1">
-                <div className="w-full max-w-[22px] rounded-t-md transition-all duration-300" style={{height:`${Math.max(d.value>0?3:0,a)}%`,background:`linear-gradient(180deg,${expiredColor}B8,${expiredColor})`,boxShadow:`0 3px 8px ${expiredColor}20`}} title={`${expiredLabel}: ${d.value}`}/>
-                <div className="w-full max-w-[22px] rounded-t-md transition-all duration-300" style={{height:`${Math.max((d.secondaryValue||0)>0?3:0,b)}%`,background:`linear-gradient(180deg,${renewedColor}B8,${renewedColor})`,boxShadow:`0 3px 8px ${renewedColor}20`}} title={`${renewedLabel}: ${d.secondaryValue||0}`}/>
-              </div>
-              <span className="mt-2 whitespace-nowrap text-[8px] font-extrabold text-[#52675C] sm:text-[10px]">{d.label}</span>
-            </div>
-          );
-        })}
-      </div>
-      <div className="flex flex-wrap justify-center gap-4 text-[10px] font-bold text-[#52675C]">
-        <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm bg-rose-500"/>{expiredLabel}</span>
-        <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm bg-emerald-500"/>{renewedLabel}</span>
-      </div>
-    </div>
-  );
+    <GroupedComparisonChart
+      data={data}
+      primaryColor="#E5485D"
+      secondaryColor="#16A36A"
+      primaryLabel={expiredLabel}
+      secondaryLabel={renewedLabel}
+    />
 }
-
 export function HorizontalDistributionList({ items }: { items: SegmentItem[] }) {
   const total = Math.max(1, items.reduce((acc, item) => acc + item.value, 0));
 
