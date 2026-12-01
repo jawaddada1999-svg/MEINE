@@ -123,11 +123,17 @@ export interface AgencyBranding {
   accentColor: string;
 }
 
+export type AgencyFollowUpStatus = 'pending' | 'completed';
+
 export interface AgencyFollowUp {
   id: string;
   date: string;
   note: string;
   createdAt: string;
+  reminderAt?: string;
+  lastContactAt?: string;
+  status?: AgencyFollowUpStatus;
+  completedAt?: string;
 }
 
 export interface Agency {
