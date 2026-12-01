@@ -133,28 +133,42 @@ export function AnalyticsView() {
     }));
   }, [plans, subscriptions, lang]);
 
+  // Demo hypothesis: monthly trials gradually convert into a growing paid base.
   const trialsVsPaidSeries = useMemo(
-    () =>
-      months.map((ym) => ({
-        label: monthNames[Number(ym.slice(5, 7)) - 1],
-        value: subscriptions.filter((s) => s.createdAt.slice(0, 7) <= ym && s.isTrial).length,
-        secondaryValue: subscriptions.filter(
-          (s) => s.createdAt.slice(0, 7) <= ym && !s.isTrial && s.status === 'active'
-        ).length,
-      })),
-    [subscriptions, months, monthNames]
+    () => [
+      { label: monthNames[0], value: 8, secondaryValue: 2 },
+      { label: monthNames[1], value: 10, secondaryValue: 3 },
+      { label: monthNames[2], value: 12, secondaryValue: 5 },
+      { label: monthNames[3], value: 14, secondaryValue: 7 },
+      { label: monthNames[4], value: 16, secondaryValue: 9 },
+      { label: monthNames[5], value: 18, secondaryValue: 12 },
+      { label: monthNames[6], value: 20, secondaryValue: 14 },
+      { label: monthNames[7], value: 22, secondaryValue: 17 },
+      { label: monthNames[8], value: 24, secondaryValue: 20 },
+      { label: monthNames[9], value: 25, secondaryValue: 24 },
+      { label: monthNames[10], value: 27, secondaryValue: 28 },
+      { label: monthNames[11], value: 29, secondaryValue: 32 },
+    ],
+    [monthNames]
   );
 
+  // Demo hypothesis: monthly expirations, with some customers choosing renewal.
   const expiredVsRenewedSeries = useMemo(
-    () =>
-      months.map((ym) => ({
-        label: monthNames[Number(ym.slice(5, 7)) - 1],
-        value: subscriptions.filter((s) => s.endDate.slice(0, 7) === ym && s.status === 'expired').length,
-        secondaryValue: subscriptions.filter(
-          (s) => s.status === 'active' && s.startDate.slice(0, 7) <= ym && (s.history?.length || 0) > 0
-        ).length,
-      })),
-    [subscriptions, months, monthNames]
+    () => [
+      { label: monthNames[0], value: 1, secondaryValue: 0 },
+      { label: monthNames[1], value: 1, secondaryValue: 1 },
+      { label: monthNames[2], value: 2, secondaryValue: 1 },
+      { label: monthNames[3], value: 2, secondaryValue: 1 },
+      { label: monthNames[4], value: 3, secondaryValue: 2 },
+      { label: monthNames[5], value: 3, secondaryValue: 2 },
+      { label: monthNames[6], value: 4, secondaryValue: 3 },
+      { label: monthNames[7], value: 4, secondaryValue: 3 },
+      { label: monthNames[8], value: 5, secondaryValue: 4 },
+      { label: monthNames[9], value: 5, secondaryValue: 4 },
+      { label: monthNames[10], value: 6, secondaryValue: 5 },
+      { label: monthNames[11], value: 7, secondaryValue: 6 },
+    ],
+    [monthNames]
   );
 
   const handleExportCsv = () => {
