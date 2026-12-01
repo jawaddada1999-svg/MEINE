@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { CheckCircle2, Clock3, FlaskConical, XCircle, Save, CalendarClock } from 'lucide-react';
+import { CheckCircle2, Clock3, FlaskConical, XCircle, Save, CalendarClock, Search, AlertTriangle } from 'lucide-react';
 import { useIbonda } from '../../store/IbondaStore';
 import { diffDaysFromToday, formatCurrency, getLocalized } from '../../utils/formatters';
 import { PageHeader } from '../ui/PageHeader';
@@ -28,6 +28,7 @@ const emptyDraft = (): TrialDraft => ({
 export function TrialsView() {
   const { subscriptions, agencies, plans, settings, lang, convertTrialToPaid, updateAgency, updateAgencyStatus, extendSubscription, setSelectedAgencyId, setActiveNav, notifyToast } = useIbonda();
   const [filter, setFilter] = useState<'all' | 'active' | 'grace' | 'ended'>('all');
+  const [search, setSearch] = useState('');
   const [drafts, setDrafts] = useState<Record<string, TrialDraft>>({});
   const [openCalendarFor, setOpenCalendarFor] = useState<string | null>(null);
   const [calendarMonth, setCalendarMonth] = useState<Record<string, string>>({});
@@ -46,7 +47,7 @@ export function TrialsView() {
       convert: 'إنشاء الاشتراك والفاتورة', rejectAction: 'تأكيد الرفض', extendAction: 'تأكيد التمديد', saved: 'تم حفظ معلومات التجربة',
       acceptedSaved: 'تم تسجيل قبول الوكالة. أنشئ الاشتراك بعد ذلك.', rejectedSaved: 'تم تسجيل الرفض وإغلاق التجربة', extended: 'تم تمديد التجربة وتحديث تاريخ النهاية',
       convertConfirm: 'سيتم إنشاء اشتراك بانتظار الأداء ولن يتم تفعيل الولوج حتى تأكيد الأداء. متابعة؟',
-      callBookedHint: 'سجّل التاريخ والساعة بعد الاتفاق مع الوكالة', status: 'حالة الملف'
+      callBookedHint: 'سجّل التاريخ والساعة بعد الاتفاق مع الوكالة', status: 'حالة الملف', search: 'ابحث باسم الوكالة أو المسؤول أو الهاتف...', expiring: 'قربات تسالي'
     },
     fr: {
       subtitle: 'Suivez les essais, les appels et la décision de chaque agence', all: 'Tout', active: 'Essai en cours', grace: 'Délai de grâce', ended: 'Terminé',
@@ -59,7 +60,7 @@ export function TrialsView() {
       convert: 'Créer l’abonnement et la facture', rejectAction: 'Confirmer le refus', extendAction: 'Confirmer la prolongation', saved: 'Informations de l’essai enregistrées',
       acceptedSaved: 'Acceptation enregistrée. Vous pouvez maintenant créer l’abonnement.', rejectedSaved: 'Refus enregistré et essai clôturé', extended: 'Essai prolongé et date de fin mise à jour',
       convertConfirm: 'Un abonnement en attente de paiement sera créé. L’accès ne sera activé qu’après confirmation du paiement. Continuer ?',
-      callBookedHint: 'Saisissez la date et l’heure convenues avec l’agence', status: 'État du dossier'
+      callBookedHint: 'Saisissez la date et l’heure convenues avec l’agence', status: 'État du dossier', search: 'Rechercher une agence, un responsable ou un téléphone…', expiring: 'Bientôt terminés'
     },
     en: {
       subtitle: 'Track trials, agency calls and each agency decision', all: 'All', active: 'In trial', grace: 'Grace period', ended: 'Ended',
@@ -72,7 +73,7 @@ export function TrialsView() {
       convert: 'Create subscription and invoice', rejectAction: 'Confirm rejection', extendAction: 'Confirm extension', saved: 'Trial details saved',
       acceptedSaved: 'Acceptance recorded. You can now create the subscription.', rejectedSaved: 'Rejection recorded and trial closed', extended: 'Trial extended and end date updated',
       convertConfirm: 'A pending-payment subscription will be created. Access stays inactive until payment is confirmed. Continue?',
-      callBookedHint: 'Enter the date and time agreed with the agency', status: 'File status'
+      callBookedHint: 'Enter the date and time agreed with the agency', status: 'File status', search: 'Search agency, manager or phone…', expiring: 'Ending soon'
     }
   }[lang];
 
@@ -83,7 +84,15 @@ export function TrialsView() {
     return { sub, agency, days, state, plan: plans.find(p => p.id === sub.planId) };
   }).filter(x => x.agency), [subscriptions, agencies, settings.trialGracePeriodDays, plans]);
   const counts = { all: trials.length, active: trials.filter(x => x.state === 'active').length, grace: trials.filter(x => x.state === 'grace').length, ended: trials.filter(x => x.state === 'ended').length };
-  const visible = trials.filter(x => filter === 'all' || x.state === filter);
+  const expiringSoon = trials.filter(x => x.state === 'active' && x.days <= 2).length;
+  const query = search.trim().toLocaleLowerCase();
+  const visible = trials.filter(x => {
+    const matchesFilter = filter === 'all' || x.state === filter;
+    const agencyName = getLocalized(x.agency!.name, lang).toLocaleLowerCase();
+    const managerName = getLocalized(x.agency!.managerName, lang).toLocaleLowerCase();
+    const matchesSearch = !query || agencyName.includes(query) || managerName.includes(query) || (x.agency!.phone || '').toLowerCase().includes(query);
+    return matchesFilter && matchesSearch;
+  });
   const money = (amount: number) => formatCurrency(amount, settings.currency, lang);
   const draftFor = (agencyId: string, agency: typeof agencies[number]): TrialDraft => drafts[agencyId] || ({
     ...emptyDraft(),
@@ -121,14 +130,21 @@ export function TrialsView() {
 
   return <div className="space-y-5">
     <PageHeader title={lang === 'ar' ? 'إدارة التجارب المجانية' : lang === 'fr' ? 'Gestion des essais gratuits' : 'Trial Management'} subtitle={labels.subtitle} />
-    <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+    <div className="grid grid-cols-2 gap-3 xl:grid-cols-5">
       <StatCard label={labels.all} value={counts.all} icon={FlaskConical} tone="navy" />
       <StatCard label={labels.active} value={counts.active} icon={Clock3} tone="success" />
       <StatCard label={labels.grace} value={counts.grace} icon={Clock3} tone="warning" />
       <StatCard label={labels.ended} value={counts.ended} icon={XCircle} tone="danger" />
+      <StatCard label={labels.expiring} value={expiringSoon} icon={AlertTriangle} tone="orange" />
     </div>
-    <div className="flex flex-wrap gap-2">
+    <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <div className="relative w-full sm:max-w-sm">
+        <Search className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#64748B]" />
+        <input value={search} onChange={e => setSearch(e.target.value)} placeholder={labels.search} className="w-full rounded-xl border border-[#D7E0DA] bg-white py-2.5 pe-3 ps-9 text-sm text-[#1F2937] outline-none transition focus:border-[#16966A] focus:ring-2 focus:ring-[#16966A]/15" />
+      </div>
+      <div className="flex flex-wrap gap-2">
       {(['all','active','grace','ended'] as const).map(key => <button key={key} onClick={() => setFilter(key)} className={`rounded-lg border px-3 py-2 text-xs font-bold ${filter === key ? 'border-[#12352B] bg-[#12352B] text-white' : 'border-[#D7E0DA] bg-white text-[#374151]'}`}>{labels[key]} <span className="ms-1 opacity-75">{counts[key]}</span></button>)}
+      </div>
     </div>
     <div className="space-y-3">
       {visible.length === 0 ? <div className="ibonda-card p-10 text-center text-sm font-semibold text-[#64748B]">{labels.empty}</div> : visible.map(({sub, agency, days, state, plan}) => {
@@ -136,21 +152,21 @@ export function TrialsView() {
         const name = getLocalized(agency!.name, lang);
         const manager = getLocalized(agency!.managerName, lang);
         const stateLabel = state === 'active' ? labels.active : state === 'grace' ? labels.grace : labels.ended;
-        return <article key={sub.id} className="ibonda-card space-y-4 p-4 sm:p-5">
-          <div className="flex flex-wrap items-start justify-between gap-3">
+        return <article key={sub.id} className={`ibonda-card relative space-y-4 overflow-hidden border p-4 shadow-sm transition-shadow hover:shadow-md sm:p-5 ${state === 'active' ? 'border-emerald-200 bg-gradient-to-br from-emerald-50/80 via-white to-white' : state === 'grace' ? 'border-amber-200 bg-gradient-to-br from-amber-50/90 via-white to-white' : 'border-rose-200 bg-gradient-to-br from-rose-50/80 via-white to-white'}`}>
+          <div className="flex flex-wrap items-start justify-between gap-3 border-b border-black/5 pb-3">
             <div className="min-w-0"><h3 className="text-sm font-black text-[#1F2937]">{name}</h3><p className="mt-1 text-xs text-[#64748B]">{labels.manager}: {manager} · {agency!.phone}</p></div>
             <span className={`rounded-full px-3 py-1 text-[11px] font-bold ${state === 'active' ? 'bg-emerald-50 text-emerald-700' : state === 'grace' ? 'bg-amber-50 text-amber-700' : 'bg-rose-50 text-rose-700'}`}>{stateLabel}</span>
           </div>
-          <div className="grid grid-cols-2 gap-3 text-xs sm:grid-cols-4">
-            <div><p className="text-[#64748B]">{labels.start}</p><p className="mt-1 font-bold text-[#1F2937]">{sub.startDate}</p></div>
-            <div><p className="text-[#64748B]">{labels.end}</p><p className="mt-1 font-bold text-[#1F2937]">{sub.endDate}</p></div>
-            <div><p className="text-[#64748B]">{labels.remaining}</p><p className="mt-1 font-bold text-[#1F2937]">{days >= 0 ? `${days} ${labels.days}` : `${Math.abs(days)} ${labels.endedSince}`}</p></div>
-            <div><p className="text-[#64748B]">{labels.plan}</p><p className="mt-1 font-bold text-[#1F2937]">{plan ? getLocalized(plan.name, lang) : '—'} · {plan ? money(plan.price) : '—'}</p></div>
+          <div className="grid grid-cols-2 gap-2 text-xs sm:grid-cols-4">
+            <div className="rounded-lg border border-emerald-100 bg-white/80 p-2.5"><p className="text-[#64748B]">{labels.start}</p><p className="mt-1 font-bold text-[#1F2937]">{sub.startDate}</p></div>
+            <div className="rounded-lg border border-orange-100 bg-white/80 p-2.5"><p className="text-[#64748B]">{labels.end}</p><p className="mt-1 font-bold text-[#1F2937]">{sub.endDate}</p></div>
+            <div className={`rounded-lg border p-2.5 ${days <= 2 && days >= 0 ? 'border-amber-200 bg-amber-50' : days < 0 ? 'border-rose-100 bg-rose-50/70' : 'border-sky-100 bg-sky-50/70'}`}><p className="text-[#64748B]">{labels.remaining}</p><p className="mt-1 font-extrabold text-[#1F2937]">{days >= 0 ? `${days} ${labels.days}` : `${Math.abs(days)} ${labels.endedSince}`}</p></div>
+            <div className="rounded-lg border border-violet-100 bg-violet-50/70 p-2.5"><p className="text-[#64748B]">{labels.plan}</p><p className="mt-1 font-bold text-[#1F2937]">{plan ? getLocalized(plan.name, lang) : '—'} · {plan ? money(plan.price) : '—'}</p></div>
           </div>
           <div className="flex flex-wrap gap-2 border-t border-[#E5E7EB] pt-3">
             <button onClick={() => { setSelectedAgencyId(agency!.id); setActiveNav('agencies'); }} className="ibonda-btn-secondary">{labels.open}</button>
           </div>
-          <section className="space-y-3 rounded-xl border border-[#E5E7EB] bg-[#FAFCFB] p-3 sm:p-4">
+          <section className="space-y-3 rounded-xl border border-sky-200 bg-gradient-to-br from-sky-50/80 to-white p-3 sm:p-4">
             <h4 className="flex items-center gap-2 text-sm font-black text-[#1F2937]"><CalendarClock className="h-4 w-4" />{labels.callSection}</h4>
             <div className="grid gap-3 sm:grid-cols-2">
               <label className={labelClass}>{labels.outcome}<input className={fieldClass} value={draft.callOutcome} placeholder={labels.outcomePlaceholder} onChange={e => setDraft(agency!.id, agency!, {callOutcome:e.target.value})} /></label>
@@ -198,7 +214,7 @@ export function TrialsView() {
               </label>
               {draft.decision === 'extension' && <label className={labelClass}>{labels.extensionDays}<input type="number" min="1" max="90" className={fieldClass} value={draft.extensionDays} onChange={e => setDraft(agency!.id, agency!, {extensionDays:e.target.value})} /></label>}
             </div>
-            {draft.decision === 'rejected' && <div className="space-y-3 rounded-lg border border-rose-100 bg-rose-50/50 p-3">
+            {draft.decision === 'rejected' && <div className="space-y-3 rounded-lg border border-rose-200 bg-gradient-to-br from-rose-50 to-white p-3">
               <label className={labelClass}>{labels.rejectionReason}<textarea rows={2} className={fieldClass} value={draft.rejectionReason} onChange={e => setDraft(agency!.id, agency!, {rejectionReason:e.target.value})} /></label>
               <div className="grid gap-3 sm:grid-cols-2">
                 <label className={labelClass}>{labels.deposit}<input type="number" min="0" className={fieldClass} value={draft.depositAmount} onChange={e => setDraft(agency!.id, agency!, {depositAmount:e.target.value})} /></label>
