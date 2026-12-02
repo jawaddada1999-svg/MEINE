@@ -175,6 +175,7 @@ interface IbondaContextValue extends PersistedState {
   }) => void;
   changeSubscriptionPlan: (subId: string, newPlanId: string) => void;
   extendSubscription: (subId: string, extraDays: number) => void;
+  setTrialPeriod: (subId: string, totalDays: number) => void;
   renewSubscription: (subId: string) => void;
   convertTrialToPaid: (subId: string, planId: string, method: PaymentMethod, confirmPaymentNow: boolean) => void;
   suspendSubscription: (subId: string) => void;
@@ -867,6 +868,20 @@ export function IbondaProvider({ children }: { children: React.ReactNode }) {
       activities: [act, ...prev.activities],
     }));
     notifyToast('success', t.toasts.subExtended);
+  };
+
+  const setTrialPeriod = (subId: string, totalDays: number) => {
+    const sub = state.subscriptions.find((item) => item.id === subId);
+    if (!sub || !sub.isTrial || !Number.isFinite(totalDays) || totalDays < 0 || totalDays > 365) return;
+    const newEnd = addDaysToIso(sub.startDate, totalDays);
+    setState((prev) => ({
+      ...prev,
+      subscriptions: prev.subscriptions.map((item) => item.id === subId
+        ? { ...item, endDate: newEnd, history: item.history.map((entry) => entry.status === 'free_trial' ? { ...entry, endDate: newEnd } : entry) }
+        : item),
+      agencies: prev.agencies.map((agency) => agency.id === sub.agencyId ? { ...agency, subscriptionEnd: newEnd } : agency),
+    }));
+    notifyToast('success', state.lang === 'ar' ? 'تم تحديث مدة التجربة' : state.lang === 'fr' ? 'Durée de l’essai mise à jour' : 'Trial duration updated');
   };
 
   const renewSubscription = (subId: string) => {
@@ -1791,6 +1806,7 @@ export function IbondaProvider({ children }: { children: React.ReactNode }) {
         createSubscription,
         changeSubscriptionPlan,
         extendSubscription,
+        setTrialPeriod,
         renewSubscription,
         convertTrialToPaid,
         suspendSubscription,
