@@ -127,6 +127,7 @@ export function AgenciesView({ openAddOnMount, onConsumeOpenAdd }: AgenciesViewP
     setActiveNav,
     addAgency,
     updateAgency,
+    updateAgencyBranding,
     updateAgencyStatus,
     updatePaymentStatus,
     suspendAgency,
