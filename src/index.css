@@ -1,6 +1,6 @@
 @import "tailwindcss";
 :root{color-scheme:light;--forest:#12352B;--forest2:#1B4335;--green:#16966A;--orange:#EA580C;--canvas:#F4F7F5;--line:#E3EAE5;--ink:#172B24;--muted:#77867E;--shadow:0 2px 8px rgba(20,45,32,.035),0 12px 28px rgba(20,45,32,.035);--lift:0 12px 30px rgba(20,45,32,.075)}
-*{box-sizing:border-box}html{min-height:100%;font-size:14px;color:var(--ink);font-family:'IBM Plex Sans Arabic','Plus Jakarta Sans',system-ui,sans-serif;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}html[dir=ltr]{font-family:'Plus Jakarta Sans','DM Sans',system-ui,sans-serif}body{margin:0;min-height:100%;overflow-x:hidden;background:var(--canvas);color:var(--ink)}#root{min-height:100vh;min-width:0}button,input,select,textarea{font:inherit;-webkit-tap-highlight-color:transparent}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid rgba(234,88,12,.48);outline-offset:2px}h1,h2,h3,h4{letter-spacing:-.025em;text-wrap:balance}.tabular-nums{font-variant-numeric:tabular-nums}
+*{box-sizing:border-box}html{min-height:100%;font-size:14px;color:var(--ink);font-family:'IBM Plex Sans Arabic','Plus Jakarta Sans',system-ui,sans-serif;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}html[dir=ltr]{font-family:'DM Sans','Plus Jakarta Sans',system-ui,sans-serif}body{margin:0;min-height:100%;overflow-x:hidden;background:var(--canvas);color:var(--ink)}#root{min-height:100vh;min-width:0}button,input,select,textarea{font:inherit;-webkit-tap-highlight-color:transparent}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid rgba(234,88,12,.48);outline-offset:2px}h1,h2,h3,h4{letter-spacing:-.025em;text-wrap:balance}.tabular-nums{font-variant-numeric:tabular-nums}
 #root>div.min-h-screen,#root>div.min-h-screen>div.flex.min-w-0.flex-1.flex-col,#root main{background:var(--canvas)!important}#root main{min-width:0;padding-top:24px}#root main h1,#root main h2,#root main h3,#root main h4{color:var(--ink)}#root main .text-zinc-500,#root main .text-slate-500,#root main p.text-zinc-600,#root main p.text-slate-600{color:var(--muted)}
 #root aside{background:var(--forest)!important;color:#fff;box-shadow:3px 0 22px rgba(16,40,30,.05)}#root aside nav{padding:12px}#root aside nav button{min-height:43px;border-radius:10px;margin:2px 0;border:1px solid transparent;color:rgba(255,255,255,.76);transition:background .18s,color .18s}#root aside nav button:hover{background:rgba(255,255,255,.07);color:#fff}
 #root header.ibonda-admin-header{min-height:66px;background:#fff!important;color:var(--ink)!important;border-bottom:1px solid var(--line)!important;box-shadow:0 2px 10px rgba(15,35,26,.025)}#root header.ibonda-admin-header input{min-height:40px;border:1px solid var(--line);border-radius:10px;background:#F8FAF9;color:var(--ink)}#root header.ibonda-admin-header input::placeholder{color:#9AA79F}#root header.ibonda-admin-header input:focus{background:#fff;border-color:#9BC8AD;box-shadow:0 0 0 3px rgba(22,150,106,.09)}
@@ -11,3 +11,34 @@
 [role=dialog]>div,.fixed.z-50 [class*=shadow-2xl]{border-color:var(--line);box-shadow:0 24px 70px rgba(13,35,26,.16)}::-webkit-scrollbar{width:6px;height:6px}::-webkit-scrollbar-thumb{background:rgba(18,53,43,.18);border-radius:999px}
 @media(max-width:767px){html{font-size:13.5px}#root header.ibonda-admin-header{min-height:60px;padding-inline:12px;gap:8px}#root main{padding:16px 13px!important}#root main .dashboard-panel{border-radius:13px}#root main .dashboard-panel-heading{padding:12px 14px}#root main .dashboard-panel-body{padding:14px}#root main .overflow-x-auto table{min-width:680px}#root main .card-surface,#root main .kpi-card{border-radius:13px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:.01ms!important;animation-duration:.01ms!important}}@media print{#root aside,#root header,.no-print{display:none!important}#root main,body{background:#fff!important;padding:0!important}}
+
+
+/* Visual parity with VV / My Business */
+:root{
+  --forest:#06252A;
+  --forest2:#0B434C;
+  --green:#0B434C;
+  --orange:#FF6600;
+  --canvas:#F1F6F7;
+  --line:#DCE8EA;
+  --ink:#172B30;
+  --muted:#64777C;
+}
+html,body,#root{font-family:'IBM Plex Sans Arabic','DM Sans','Plus Jakarta Sans',system-ui,sans-serif;font-synthesis:none;text-rendering:optimizeLegibility;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+html[dir=ltr],html[dir=ltr] body,html[dir=ltr] button,html[dir=ltr] input,html[dir=ltr] select,html[dir=ltr] textarea{font-family:'DM Sans','Plus Jakarta Sans','IBM Plex Sans Arabic',system-ui,sans-serif}
+html[dir=rtl],html[dir=rtl] button,html[dir=rtl] input,html[dir=rtl] select,html[dir=rtl] textarea{font-family:'IBM Plex Sans Arabic','Plus Jakarta Sans',system-ui,sans-serif}
+h1,h2,h3,h4,h5,h6{font-family:'IBM Plex Sans Arabic','DM Sans','Plus Jakarta Sans',sans-serif;font-weight:600;letter-spacing:-.015em}
+html[dir=ltr] h1,html[dir=ltr] h2,html[dir=ltr] h3,html[dir=ltr] h4,html[dir=ltr] h5,html[dir=ltr] h6{font-family:'DM Sans','Plus Jakarta Sans',sans-serif}
+#root aside{background:linear-gradient(180deg,#06252A 0%,#0B434C 58%,#041D22 100%)!important;border-color:#0B434C!important}
+#root aside nav button{border-radius:12px}
+#root aside nav button[class*="bg-\\[\\#FF6600\\]"]{background:#FF6600!important;box-shadow:0 5px 14px rgba(255,102,0,.2)}
+#root aside nav button:hover{background:rgba(255,255,255,.1);color:#fff}
+#root header.ibonda-admin-header{background:linear-gradient(100deg,#06252A 0%,#0B434C 55%,#06252A 100%)!important;color:#fff!important;border-bottom:1px solid rgba(255,102,0,.35)!important;box-shadow:0 4px 16px rgba(4,24,27,.12)}
+#root header.ibonda-admin-header .ibonda-language-switcher{border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.1);border-radius:12px;padding:4px}
+#root header.ibonda-admin-header .ibonda-language-switcher button{border-radius:8px;padding:6px 10px;font-weight:700}
+#root header.ibonda-admin-header .ibonda-language-switcher button[class*="bg-\\[\\#FF6600\\]"]{background:#FF6600!important;color:#fff!important;box-shadow:0 2px 7px rgba(255,102,0,.24)}
+#root header.ibonda-admin-header .ibonda-language-switcher button:not([class*="bg-\\[\\#FF6600\\]"]){color:rgba(255,255,255,.86)}
+#root header.ibonda-admin-header input{background:rgba(255,255,255,.96);color:#172B30}
+#root header.ibonda-admin-header input::placeholder{color:#71858A}
+#root main .ibonda-btn-primary,#root main .btn-primary{background:#FF6600;border-color:#E65500}
+#root main .ibonda-btn-primary:hover,#root main .btn-primary:hover{background:#E65500}
