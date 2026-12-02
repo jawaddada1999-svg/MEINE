@@ -17,7 +17,7 @@ const emptyDraft = (): TrialDraft => ({
 });
 
 export function TrialsView() {
-  const { subscriptions, agencies, plans, settings, lang, convertTrialToPaid, updateAgency, updateAgencyStatus, extendSubscription, setTrialPeriod, setSelectedAgencyId, setActiveNav, notifyToast } = useIbonda();
+  const { subscriptions, agencies, plans, settings, lang, convertTrialToPaid, updateAgency, updateAgencyStatus, setTrialPeriod, setSelectedAgencyId, setActiveNav, notifyToast } = useIbonda();
   const [filter, setFilter] = useState<'all' | 'active' | 'ended' | 'accepted' | 'rejected' | 'extension'>('all');
   const [search, setSearch] = useState('');
   const [drafts, setDrafts] = useState<Record<string, TrialDraft>>({});
@@ -162,7 +162,7 @@ export function TrialsView() {
   const fieldClass = 'mt-1 w-full rounded-lg border border-[#D7E0DA] bg-white px-3 py-2 text-sm text-[#1F2937] outline-none focus:border-[#12352B]';
   const labelClass = 'block text-xs font-bold text-[#475569]';
   const stateStyle = (state: string) => state === 'active' ? 'bg-cyan-100 text-cyan-900 border border-cyan-200' : state === 'ended' ? 'bg-slate-200 text-slate-800 border border-slate-300' : state === 'extension' ? 'bg-orange-100 text-orange-900 border border-orange-300' : state === 'accepted' ? 'bg-violet-100 text-violet-900 border border-violet-200' : 'bg-rose-100 text-rose-900 border border-rose-200';
-  const stateText = (state: string) => state === 'active' ? labels.active : state === 'ended' ? labels.ended : state === 'extension' ? labels.extension : state === 'accepted' ? labels.accepted : labels.rejected;
+  const stateText = (state: string) => state === 'active' ? labels.active : state === 'ended' ? labels.ended : state === 'extension' ? labels.extensionCount : state === 'accepted' ? labels.accepted : labels.rejected;
   const dateText = (value: string) => value ? new Intl.DateTimeFormat(locale, {day:'2-digit',month:'short',year:'numeric'}).format(new Date(value + 'T12:00:00')) : '—';
 
   const moveTrial = (agencyId: string, target: 'active' | 'ended' | 'extension' | 'accepted' | 'rejected') => {
@@ -205,7 +205,7 @@ export function TrialsView() {
       </div>
     </div>
     <div className="flex flex-wrap items-center justify-between gap-2">
-      <div className="flex items-center gap-2 text-xs font-extrabold text-slate-700"><GripHorizontal className="h-4 w-4 text-violet-600"/><p>{lang === 'ar' ? 'طريقة عرض الوكالات' : lang === 'fr' ? 'Affichage des agences' : 'Agency view'}</p></div>
+      <div className="flex items-center gap-2 text-xs font-extrabold text-slate-700"><GripHorizontal className="h-4 w-4 text-violet-600"/><p>{lang === 'ar' ? 'طريقة عرض الوكالات' : lang === 'fr' ? 'Affichage des agences' : 'Agency view'}</p><span className="text-[11px] font-semibold text-orange-700">{labels.dragHint}</span></div>
       <div className="inline-flex rounded-xl border border-slate-200 bg-white p-1 shadow-sm">
         <button onClick={() => setViewMode('table')} className={`rounded-lg px-4 py-2 text-xs font-extrabold transition ${viewMode === 'table' ? 'bg-orange-500 text-white shadow' : 'text-slate-600 hover:bg-indigo-50 hover:text-indigo-700'}`}>{labels.tableView}</button>
         <button onClick={() => setViewMode('kanban')} className={`rounded-lg px-4 py-2 text-xs font-extrabold transition ${viewMode === 'kanban' ? 'bg-orange-600 text-white shadow' : 'text-slate-600 hover:bg-violet-50 hover:text-violet-700'}`}>{labels.kanbanView}</button>
