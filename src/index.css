@@ -161,3 +161,47 @@ body{overscroll-behavior-x:none}
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
 }
+
+
+/* Overview KPI cards: compact two-column layout on phones */
+@media (max-width:639px){
+  #root main .overview-stat-grid{
+    grid-template-columns:repeat(2,minmax(0,1fr))!important;
+    gap:10px!important;
+  }
+  #root main .overview-stat-grid .kpi-card{
+    min-height:116px;
+    padding:11px!important;
+    gap:8px!important;
+    border-radius:12px;
+  }
+  #root main .overview-stat-grid .kpi-card>div:first-child{
+    align-items:center;
+    gap:6px;
+  }
+  #root main .overview-stat-grid .kpi-card>div:first-child>div:first-child{
+    width:32px;height:32px;border-radius:9px;
+  }
+  #root main .overview-stat-grid .kpi-card>div:first-child svg{
+    width:15px;height:15px;
+  }
+  #root main .overview-stat-grid .kpi-card .font-display{
+    font-size:clamp(16px,4.7vw,21px);
+    line-height:1.2;
+    overflow-wrap:anywhere;
+  }
+  #root main .overview-stat-grid .kpi-card>div:last-of-type>div:last-child{
+    font-size:11px;
+    line-height:1.35;
+    overflow-wrap:anywhere;
+  }
+  #root main .overview-stat-grid .kpi-card span.rounded-md{
+    padding:3px 5px;
+    font-size:9px;
+  }
+}
+@media (max-width:360px){
+  #root main .overview-stat-grid{gap:8px!important}
+  #root main .overview-stat-grid .kpi-card{padding:9px!important;min-height:108px}
+  #root main .overview-stat-grid .kpi-card .font-display{font-size:16px}
+}
