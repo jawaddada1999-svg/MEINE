@@ -189,8 +189,32 @@ export function AgenciesView({ openAddOnMount, onConsumeOpenAdd }: AgenciesViewP
     durationDays: 7,
     initialStatus: 'free_trial' as AgencyStatus,
     adminNotes: '',
+    displayName: '',
+    logoUrl: '',
+    bannerUrl: '',
+    primaryColor: '#053332',
+    secondaryColor: '#DF4416',
+    accentColor: '#0D7A72',
   });
   const [formError, setFormError] = useState<string>('');
+  const logoUploadRef = React.useRef<HTMLInputElement | null>(null);
+  const bannerUploadRef = React.useRef<HTMLInputElement | null>(null);
+
+  const readBrandImage = (file: File, setter: (value: string) => void) => {
+    if (!file.type.startsWith('image/')) {
+      setFormError(lang === 'ar' ? 'المرجو اختيار ملف صورة.' : lang === 'fr' ? 'Veuillez choisir un fichier image.' : 'Please choose an image file.');
+      return;
+    }
+    if (file.size > 2 * 1024 * 1024) {
+      setFormError(lang === 'ar' ? 'حجم الصورة خاصو ما يفوتش 2MB.' : lang === 'fr' ? 'La taille de l’image ne doit pas dépasser 2 Mo.' : 'Image size must not exceed 2MB.');
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === 'string') setter(reader.result);
+    };
+    reader.readAsDataURL(file);
+  };
 
   React.useEffect(() => {
     if (openAddOnMount) {
@@ -317,6 +341,12 @@ export function AgenciesView({ openAddOnMount, onConsumeOpenAdd }: AgenciesViewP
       durationDays: settings.trialDurationDays,
       initialStatus: 'free_trial',
       adminNotes: '',
+      displayName: '',
+      logoUrl: '',
+      bannerUrl: '',
+      primaryColor: '#053332',
+      secondaryColor: '#DF4416',
+      accentColor: '#0D7A72',
     });
     setShowFormModal(true);
   };
@@ -347,6 +377,12 @@ export function AgenciesView({ openAddOnMount, onConsumeOpenAdd }: AgenciesViewP
       durationDays: 30,
       initialStatus: agency.status,
       adminNotes: getLocalized(agency.adminNotes, lang),
+      displayName: getLocalized(agency.branding?.displayName || agency.name, lang),
+      logoUrl: agency.branding?.logoUrl || '',
+      bannerUrl: agency.branding?.bannerUrl || '',
+      primaryColor: agency.branding?.primaryColor || agency.logoColor || '#053332',
+      secondaryColor: agency.branding?.secondaryColor || '#DF4416',
+      accentColor: agency.branding?.accentColor || '#0D7A72',
     });
     setShowFormModal(true);
   };
@@ -398,6 +434,18 @@ export function AgenciesView({ openAddOnMount, onConsumeOpenAdd }: AgenciesViewP
         managerPhone: formState.managerPhone.trim(),
         adminNotes: mergeLocalized(editingAgency.adminNotes, formState.adminNotes.trim()),
       });
+      updateAgencyBranding(editingAgency.id, {
+        displayName: {
+          ar: lang === 'ar' ? formState.displayName.trim() : getLocalized(editingAgency.branding?.displayName || editingAgency.name, 'ar'),
+          fr: lang === 'fr' ? formState.displayName.trim() : getLocalized(editingAgency.branding?.displayName || editingAgency.name, 'fr'),
+          en: lang === 'en' ? formState.displayName.trim() : getLocalized(editingAgency.branding?.displayName || editingAgency.name, 'en'),
+        },
+        logoUrl: formState.logoUrl || undefined,
+        bannerUrl: formState.bannerUrl || undefined,
+        primaryColor: formState.primaryColor,
+        secondaryColor: formState.secondaryColor,
+        accentColor: formState.accentColor,
+      });
       setShowFormModal(false);
     } else {
       const res = addAgency({
@@ -428,6 +476,18 @@ export function AgenciesView({ openAddOnMount, onConsumeOpenAdd }: AgenciesViewP
         durationDays: formState.durationDays,
         initialStatus: formState.initialStatus,
         adminNotes: formState.adminNotes.trim(),
+        branding: {
+          displayName: {
+            ar: formState.displayName.trim() || formState.nameAr.trim() || anyName,
+            fr: formState.displayName.trim() || formState.nameFr.trim() || anyName,
+            en: formState.displayName.trim() || formState.nameEn.trim() || anyName,
+          },
+          logoUrl: formState.logoUrl || undefined,
+          bannerUrl: formState.bannerUrl || undefined,
+          primaryColor: formState.primaryColor,
+          secondaryColor: formState.secondaryColor,
+          accentColor: formState.accentColor,
+        },
       });
       if (!res.ok) {
         setFormError(res.error || t.common.requiredField);
@@ -1039,336 +1099,144 @@ export function AgenciesView({ openAddOnMount, onConsumeOpenAdd }: AgenciesViewP
 
     return (
       <>
-        {/* Add / Edit Agency Modal with Full Trilingual Support */}
+        {/* Add / Edit Agency Modal */}
         <Modal
           open={showFormModal}
           onClose={() => setShowFormModal(false)}
           title={editingAgency ? t.agencies.editAgency : t.agencies.addAgency}
-          maxWidthClass="max-w-3xl"
+          maxWidthClass="max-w-6xl"
         >
           <form onSubmit={handleSaveForm} className="space-y-5">
-            {formError && (
-              <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs font-semibold text-[#DC4545]">
-                {formError}
-              </div>
-            )}
-
-            <div className="rounded-lg border border-[#E3EAE5] bg-[#F5F7F5] px-3.5 py-2.5 text-[11px] font-semibold text-[#12352B]">
+            {formError && <div className="rounded-xl border-2 border-red-300 bg-red-50 px-4 py-3 text-sm font-semibold text-red-700">{formError}</div>}
+            <div className="rounded-xl border border-[#C9D8D4] bg-[#F3F7F5] px-4 py-3 text-xs font-medium text-[#34534B]">
               {t.agencies.multilingualHint}
             </div>
 
-            <div>
-              <h4 className="mb-3 text-xs font-extrabold text-[#1F2937]">{t.agencies.agencyInfoSection}</h4>
-              <div className="space-y-3">
-                <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-                  <div>
-                    <label className="mb-1 block text-xs font-semibold text-[#1F2937]">{t.agencies.nameAr} *</label>
-                    <input
-                      type="text"
-                      dir="rtl"
-                      value={formState.nameAr}
-                      onChange={(e) => setFormState({ ...formState, nameAr: e.target.value })}
-                      className="ibonda-input"
-                    />
+            <div className="grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,1.25fr)_minmax(320px,0.75fr)]">
+              <div className="space-y-5">
+                <section className="rounded-2xl border-2 border-[#D5E1DD] bg-white p-4 sm:p-5 shadow-sm">
+                  <div className="mb-4 flex items-center gap-3 border-b border-[#E5ECE9] pb-3">
+                    <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#E7F1EC] text-[#12352B]"><Building2 className="h-4 w-4"/></span>
+                    <div><h3 className="text-sm font-extrabold text-[#172B25]">{t.agencies.agencyInfoSection}</h3><p className="mt-0.5 text-xs text-slate-500">{lang==='ar'?'المعلومات الأساسية والتواصل مع الوكالة':lang==='fr'?'Informations générales et coordonnées':'Agency details and contact information'}</p></div>
                   </div>
-                  <div>
-                    <label className="mb-1 block text-xs font-semibold text-[#1F2937]">{t.agencies.nameFr}</label>
-                    <input
-                      type="text"
-                      dir="ltr"
-                      value={formState.nameFr}
-                      onChange={(e) => setFormState({ ...formState, nameFr: e.target.value })}
-                      className="ibonda-input"
-                    />
+                  <div className="space-y-4">
+                    <div>
+                      <p className="mb-2 text-xs font-bold text-[#263B34]">{lang==='ar'?'اسم الوكالة':lang==='fr'?'Nom de l’agence':'Agency name'} *</p>
+                      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                        <label className="block"><span className="mb-1.5 block text-[11px] font-semibold text-slate-600">{t.agencies.nameAr}</span><input required type="text" dir="rtl" value={formState.nameAr} onChange={e=>setFormState({...formState,nameAr:e.target.value})} className="w-full rounded-xl border-2 border-[#CBD8D3] bg-white px-3 py-2.5 text-sm text-slate-900 outline-none transition focus:border-[#0D7A72] focus:ring-2 focus:ring-[#0D7A72]/15"/></label>
+                        <label className="block"><span className="mb-1.5 block text-[11px] font-semibold text-slate-600">{t.agencies.nameFr}</span><input type="text" dir="ltr" value={formState.nameFr} onChange={e=>setFormState({...formState,nameFr:e.target.value})} className="w-full rounded-xl border-2 border-[#CBD8D3] bg-white px-3 py-2.5 text-sm text-slate-900 outline-none transition focus:border-[#0D7A72] focus:ring-2 focus:ring-[#0D7A72]/15"/></label>
+                        <label className="block"><span className="mb-1.5 block text-[11px] font-semibold text-slate-600">{t.agencies.nameEn}</span><input type="text" dir="ltr" value={formState.nameEn} onChange={e=>setFormState({...formState,nameEn:e.target.value})} className="w-full rounded-xl border-2 border-[#CBD8D3] bg-white px-3 py-2.5 text-sm text-slate-900 outline-none transition focus:border-[#0D7A72] focus:ring-2 focus:ring-[#0D7A72]/15"/></label>
+                      </div>
+                    </div>
+                    <div>
+                      <p className="mb-2 text-xs font-bold text-[#263B34]">{lang==='ar'?'المدينة':lang==='fr'?'Ville':'City'} *</p>
+                      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                        <label><span className="mb-1.5 block text-[11px] font-semibold text-slate-600">{t.agencies.cityAr}</span><input required type="text" dir="rtl" value={formState.cityAr} onChange={e=>setFormState({...formState,cityAr:e.target.value})} className="w-full rounded-xl border-2 border-[#CBD8D3] bg-white px-3 py-2.5 text-sm text-slate-900 outline-none focus:border-[#0D7A72]"/></label>
+                        <label><span className="mb-1.5 block text-[11px] font-semibold text-slate-600">{t.agencies.cityFr}</span><input type="text" dir="ltr" value={formState.cityFr} onChange={e=>setFormState({...formState,cityFr:e.target.value})} className="w-full rounded-xl border-2 border-[#CBD8D3] bg-white px-3 py-2.5 text-sm text-slate-900 outline-none focus:border-[#0D7A72]"/></label>
+                        <label><span className="mb-1.5 block text-[11px] font-semibold text-slate-600">{t.agencies.cityEn}</span><input type="text" dir="ltr" value={formState.cityEn} onChange={e=>setFormState({...formState,cityEn:e.target.value})} className="w-full rounded-xl border-2 border-[#CBD8D3] bg-white px-3 py-2.5 text-sm text-slate-900 outline-none focus:border-[#0D7A72]"/></label>
+                      </div>
+                    </div>
+                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                      <label><span className="mb-1.5 block text-xs font-bold text-[#263B34]">{t.agencies.email} *</span><input required type="email" value={formState.email} onChange={e=>setFormState({...formState,email:e.target.value})} className="w-full rounded-xl border-2 border-[#CBD8D3] bg-white px-3 py-2.5 text-sm font-mono text-slate-900 outline-none focus:border-[#0D7A72]" dir="ltr"/></label>
+                      <label><span className="mb-1.5 block text-xs font-bold text-[#263B34]">{t.agencies.phone} *</span><input required type="text" value={formState.phone} onChange={e=>setFormState({...formState,phone:e.target.value})} className="w-full rounded-xl border-2 border-[#CBD8D3] bg-white px-3 py-2.5 text-sm font-mono text-slate-900 outline-none focus:border-[#0D7A72]" dir="ltr"/></label>
+                    </div>
+                    <div>
+                      <p className="mb-2 text-xs font-bold text-[#263B34]">{lang==='ar'?'العنوان':lang==='fr'?'Adresse':'Address'}</p>
+                      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                        <input aria-label={t.agencies.addressAr} placeholder={t.agencies.addressAr} type="text" dir="rtl" value={formState.addressAr} onChange={e=>setFormState({...formState,addressAr:e.target.value})} className="w-full rounded-xl border-2 border-[#CBD8D3] bg-white px-3 py-2.5 text-sm outline-none focus:border-[#0D7A72]"/>
+                        <input aria-label={t.agencies.addressFr} placeholder={t.agencies.addressFr} type="text" dir="ltr" value={formState.addressFr} onChange={e=>setFormState({...formState,addressFr:e.target.value})} className="w-full rounded-xl border-2 border-[#CBD8D3] bg-white px-3 py-2.5 text-sm outline-none focus:border-[#0D7A72]"/>
+                        <input aria-label={t.agencies.addressEn} placeholder={t.agencies.addressEn} type="text" dir="ltr" value={formState.addressEn} onChange={e=>setFormState({...formState,addressEn:e.target.value})} className="w-full rounded-xl border-2 border-[#CBD8D3] bg-white px-3 py-2.5 text-sm outline-none focus:border-[#0D7A72]"/>
+                      </div>
+                    </div>
                   </div>
-                  <div>
-                    <label className="mb-1 block text-xs font-semibold text-[#1F2937]">{t.agencies.nameEn}</label>
-                    <input
-                      type="text"
-                      dir="ltr"
-                      value={formState.nameEn}
-                      onChange={(e) => setFormState({ ...formState, nameEn: e.target.value })}
-                      className="ibonda-input"
-                    />
-                  </div>
-                </div>
+                </section>
 
-                <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-                  <div>
-                    <label className="mb-1 block text-xs font-semibold text-[#1F2937]">{t.agencies.cityAr} *</label>
-                    <input
-                      type="text"
-                      dir="rtl"
-                      value={formState.cityAr}
-                      onChange={(e) => setFormState({ ...formState, cityAr: e.target.value })}
-                      className="ibonda-input"
-                    />
+                <section className="rounded-2xl border-2 border-[#D5E1DD] bg-white p-4 sm:p-5 shadow-sm">
+                  <div className="mb-4 flex items-center gap-3 border-b border-[#E5ECE9] pb-3">
+                    <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#FFF0E8] text-[#C45124]"><Users className="h-4 w-4"/></span>
+                    <div><h3 className="text-sm font-extrabold text-[#172B25]">{t.agencies.managerInfoSection}</h3><p className="mt-0.5 text-xs text-slate-500">{lang==='ar'?'معلومات المسؤول الرئيسي عن الوكالة':lang==='fr'?'Coordonnées du responsable principal':'Main agency manager details'}</p></div>
                   </div>
-                  <div>
-                    <label className="mb-1 block text-xs font-semibold text-[#1F2937]">{t.agencies.cityFr}</label>
-                    <input
-                      type="text"
-                      dir="ltr"
-                      value={formState.cityFr}
-                      onChange={(e) => setFormState({ ...formState, cityFr: e.target.value })}
-                      className="ibonda-input"
-                    />
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                    <label><span className="mb-1.5 block text-[11px] font-semibold text-slate-600">{t.agencies.managerNameAr} *</span><input required type="text" dir="rtl" value={formState.managerNameAr} onChange={e=>setFormState({...formState,managerNameAr:e.target.value})} className="w-full rounded-xl border-2 border-[#CBD8D3] bg-white px-3 py-2.5 text-sm outline-none focus:border-[#0D7A72]"/></label>
+                    <label><span className="mb-1.5 block text-[11px] font-semibold text-slate-600">{t.agencies.managerNameFr}</span><input type="text" dir="ltr" value={formState.managerNameFr} onChange={e=>setFormState({...formState,managerNameFr:e.target.value})} className="w-full rounded-xl border-2 border-[#CBD8D3] bg-white px-3 py-2.5 text-sm outline-none focus:border-[#0D7A72]"/></label>
+                    <label><span className="mb-1.5 block text-[11px] font-semibold text-slate-600">{t.agencies.managerNameEn}</span><input type="text" dir="ltr" value={formState.managerNameEn} onChange={e=>setFormState({...formState,managerNameEn:e.target.value})} className="w-full rounded-xl border-2 border-[#CBD8D3] bg-white px-3 py-2.5 text-sm outline-none focus:border-[#0D7A72]"/></label>
                   </div>
-                  <div>
-                    <label className="mb-1 block text-xs font-semibold text-[#1F2937]">{t.agencies.cityEn}</label>
-                    <input
-                      type="text"
-                      dir="ltr"
-                      value={formState.cityEn}
-                      onChange={(e) => setFormState({ ...formState, cityEn: e.target.value })}
-                      className="ibonda-input"
-                    />
+                  <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <label><span className="mb-1.5 block text-xs font-bold text-[#263B34]">{t.agencies.managerEmail} *</span><input required type="email" value={formState.managerEmail} onChange={e=>setFormState({...formState,managerEmail:e.target.value})} className="w-full rounded-xl border-2 border-[#CBD8D3] bg-white px-3 py-2.5 text-sm font-mono outline-none focus:border-[#0D7A72]" dir="ltr"/></label>
+                    <label><span className="mb-1.5 block text-xs font-bold text-[#263B34]">{t.agencies.managerPhone} *</span><input required type="text" value={formState.managerPhone} onChange={e=>setFormState({...formState,managerPhone:e.target.value})} className="w-full rounded-xl border-2 border-[#CBD8D3] bg-white px-3 py-2.5 text-sm font-mono outline-none focus:border-[#0D7A72]" dir="ltr"/></label>
                   </div>
-                </div>
+                </section>
 
-                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                  <div>
-                    <label className="mb-1 block text-xs font-semibold text-[#1F2937]">{t.agencies.email} *</label>
-                    <input
-                      type="email"
-                      required
-                      value={formState.email}
-                      onChange={(e) => setFormState({ ...formState, email: e.target.value })}
-                      className="ibonda-input font-mono"
-                    />
+                {!editingAgency && <section className="rounded-2xl border-2 border-[#D5E1DD] bg-white p-4 sm:p-5 shadow-sm">
+                  <div className="mb-4 border-b border-[#E5ECE9] pb-3"><h3 className="text-sm font-extrabold text-[#172B25]">{t.agencies.subscriptionInfoSection}</h3><p className="mt-0.5 text-xs text-slate-500">{lang==='ar'?'اختيار الباقة وحالة البداية ومدة الاشتراك':lang==='fr'?'Forfait, statut initial et durée':'Plan, initial status and duration'}</p></div>
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <label><span className="mb-1.5 block text-xs font-bold text-[#263B34]">{t.agencies.selectPlan}</span><select value={formState.planId} onChange={e=>{const chosen=plans.find(p=>p.id===e.target.value);setFormState({...formState,planId:e.target.value,durationDays:formState.initialStatus==='free_trial'?settings.trialDurationDays:chosen?.durationDays||30})}} className="w-full rounded-xl border-2 border-[#CBD8D3] bg-white px-3 py-2.5 text-sm outline-none focus:border-[#0D7A72]">{plans.filter(p=>p.active).map(p=><option key={p.id} value={p.id}>{getLocalized(p.name,lang)} — {formatCurrency(p.price,settings.currency,lang)}</option>)}</select></label>
+                    <label><span className="mb-1.5 block text-xs font-bold text-[#263B34]">{t.agencies.initialStatus}</span><select value={formState.initialStatus} onChange={e=>{const st=e.target.value as AgencyStatus;const plan=plans.find(p=>p.id===formState.planId);setFormState({...formState,initialStatus:st,durationDays:st==='free_trial'?settings.trialDurationDays:plan?.durationDays||30})}} className="w-full rounded-xl border-2 border-[#CBD8D3] bg-white px-3 py-2.5 text-sm outline-none focus:border-[#0D7A72]"><option value="free_trial">{t.agencyStatus.free_trial}</option><option value="pending_payment">{t.agencyStatus.pending_payment}</option><option value="active">{t.agencyStatus.active}</option></select></label>
+                    <label><span className="mb-1.5 block text-xs font-bold text-[#263B34]">{t.agencies.startDate}</span><input type="date" value={formState.startDate} onChange={e=>setFormState({...formState,startDate:e.target.value})} className="w-full rounded-xl border-2 border-[#CBD8D3] bg-white px-3 py-2.5 text-sm outline-none focus:border-[#0D7A72]"/></label>
+                    <label><span className="mb-1.5 block text-xs font-bold text-[#263B34]">{t.agencies.durationDays} ({t.agencies.endDate}: {computedEndDate})</span><input type="number" min={1} disabled={formState.initialStatus==='free_trial'} value={formState.initialStatus==='free_trial'?settings.trialDurationDays:formState.durationDays} onChange={e=>setFormState({...formState,durationDays:Math.max(1,Number(e.target.value)||1)})} className="w-full rounded-xl border-2 border-[#CBD8D3] bg-white px-3 py-2.5 text-sm outline-none disabled:bg-slate-100"/></label>
                   </div>
-                  <div>
-                    <label className="mb-1 block text-xs font-semibold text-[#1F2937]">{t.agencies.phone} *</label>
-                    <input
-                      type="text"
-                      required
-                      value={formState.phone}
-                      onChange={(e) => setFormState({ ...formState, phone: e.target.value })}
-                      className="ibonda-input font-mono"
-                      dir="ltr"
-                    />
-                  </div>
-                </div>
+                </section>}
 
-                <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-                  <div>
-                    <label className="mb-1 block text-xs font-semibold text-[#1F2937]">{t.agencies.addressAr}</label>
-                    <input
-                      type="text"
-                      dir="rtl"
-                      value={formState.addressAr}
-                      onChange={(e) => setFormState({ ...formState, addressAr: e.target.value })}
-                      className="ibonda-input"
-                    />
-                  </div>
-                  <div>
-                    <label className="mb-1 block text-xs font-semibold text-[#1F2937]">{t.agencies.addressFr}</label>
-                    <input
-                      type="text"
-                      dir="ltr"
-                      value={formState.addressFr}
-                      onChange={(e) => setFormState({ ...formState, addressFr: e.target.value })}
-                      className="ibonda-input"
-                    />
-                  </div>
-                  <div>
-                    <label className="mb-1 block text-xs font-semibold text-[#1F2937]">{t.agencies.addressEn}</label>
-                    <input
-                      type="text"
-                      dir="ltr"
-                      value={formState.addressEn}
-                      onChange={(e) => setFormState({ ...formState, addressEn: e.target.value })}
-                      className="ibonda-input"
-                    />
-                  </div>
-                </div>
+                <section className="rounded-2xl border-2 border-[#D5E1DD] bg-white p-4 sm:p-5 shadow-sm">
+                  <label className="mb-2 block text-xs font-bold text-[#263B34]">{t.agencies.adminNotes}</label>
+                  <textarea rows={3} value={formState.adminNotes} onChange={e=>setFormState({...formState,adminNotes:e.target.value})} className="w-full rounded-xl border-2 border-[#CBD8D3] bg-white px-3 py-2.5 text-sm outline-none focus:border-[#0D7A72]"/>
+                </section>
 
-                <div>
-                  <label className="mb-1.5 block text-xs font-semibold text-[#1F2937]">{t.agencies.logoColor}</label>
-                  <div className="flex items-center gap-2 rounded-lg border border-[#E3EAE5] bg-[#F5F7F5] p-2 w-fit">
-                    {LOGO_COLORS.map((color) => (
-                      <button
-                        key={color}
-                        type="button"
-                        onClick={() => setFormState({ ...formState, logoColor: color })}
-                        className={`h-7 w-7 rounded-lg border-2 transition-transform ${
-                          formState.logoColor === color ? 'border-[#EA580C] scale-110 ring-2 ring-[#EA580C]/30' : 'border-transparent'
-                        }`}
-                        style={{ backgroundColor: color }}
-                        aria-label={color}
-                      />
-                    ))}
+                {/* Branding intentionally appears last in the information flow */}
+                <section className="rounded-2xl border-2 border-[#C9D8D4] bg-gradient-to-br from-[#F3F8F5] to-[#E8F1EC] p-4 sm:p-5 shadow-sm">
+                  <div className="mb-4 flex items-center gap-3 border-b border-[#CBDDD5] pb-3">
+                    <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#12352B] text-white"><Palette className="h-4 w-4"/></span>
+                    <div><h3 className="text-sm font-extrabold text-[#172B25]">{lang==='ar'?'الهوية البصرية للوكالة':lang==='fr'?'Identité visuelle de l’agence':'Agency visual identity'}</h3><p className="mt-0.5 text-xs text-slate-600">{lang==='ar'?'آخر مرحلة — خصّص الاسم والشعار والألوان وشاهد المعاينة مباشرة':lang==='fr'?'Dernière étape — personnalisez le nom, le logo et les couleurs avec aperçu en direct':'Final step — customize name, logo and colors with a live preview'}</p></div>
                   </div>
-                </div>
+                  <label className="mb-3 block"><span className="mb-1.5 block text-xs font-bold text-[#263B34]">{lang==='ar'?'الاسم الظاهر داخل لوحة الوكالة':lang==='fr'?'Nom affiché dans le tableau de bord':'Name displayed inside the agency dashboard'}</span><input type="text" value={formState.displayName} onChange={e=>setFormState({...formState,displayName:e.target.value})} placeholder={formState.nameAr||formState.nameFr||formState.nameEn|| (lang==='ar'?'اسم الوكالة':'Agency name')} className="w-full rounded-xl border-2 border-[#CBD8D3] bg-white px-3 py-2.5 text-sm outline-none focus:border-[#0D7A72]"/></label>
+                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                    <div className="rounded-xl border-2 border-dashed border-[#B8CBC2] bg-white p-3">
+                      <p className="mb-2 text-xs font-bold text-[#263B34]">{lang==='ar'?'شعار الوكالة':lang==='fr'?'Logo de l’agence':'Agency logo'}</p>
+                      <div className="flex items-center gap-3"><div className="flex h-16 w-16 items-center justify-center overflow-hidden rounded-xl border border-slate-200 bg-slate-50">{formState.logoUrl?<img src={formState.logoUrl} className="h-full w-full object-contain p-1" alt="Agency logo"/>:<Building2 className="h-7 w-7 text-slate-400"/>}</div><div className="min-w-0"><input ref={logoUploadRef} type="file" accept="image/*" className="hidden" onChange={e=>{const file=e.target.files?.[0];if(file)readBrandImage(file,v=>setFormState(prev=>({...prev,logoUrl:v})));e.target.value='';}}/><button type="button" onClick={()=>logoUploadRef.current?.click()} className="rounded-lg border border-[#B8CBC2] bg-[#F7FAF8] px-3 py-2 text-xs font-bold text-[#12352B] hover:bg-[#EAF2ED]">{lang==='ar'?'رفع الشعار':lang==='fr'?'Importer le logo':'Upload logo'}</button>{formState.logoUrl&&<button type="button" onClick={()=>setFormState(prev=>({...prev,logoUrl:''}))} className="ms-2 text-xs font-semibold text-red-600">{lang==='ar'?'حذف':'Remove'}</button>}<p className="mt-1 text-[10px] text-slate-500">PNG, JPG, SVG · max 2MB</p></div></div>
+                    </div>
+                    <div className="rounded-xl border-2 border-dashed border-[#B8CBC2] bg-white p-3">
+                      <p className="mb-2 text-xs font-bold text-[#263B34]">{lang==='ar'?'صورة الغلاف':'Cover image'}</p>
+                      <div className="flex items-center gap-3"><div className="h-16 min-w-0 flex-1 overflow-hidden rounded-lg border border-slate-200 bg-slate-50">{formState.bannerUrl?<img src={formState.bannerUrl} className="h-full w-full object-cover" alt="Agency cover"/>:<div className="flex h-full items-center justify-center text-xs text-slate-400">{lang==='ar'?'معاينة الغلاف':'Cover preview'}</div>}</div><div><input ref={bannerUploadRef} type="file" accept="image/*" className="hidden" onChange={e=>{const file=e.target.files?.[0];if(file)readBrandImage(file,v=>setFormState(prev=>({...prev,bannerUrl:v})));e.target.value='';}}/><button type="button" onClick={()=>bannerUploadRef.current?.click()} className="rounded-lg border border-[#B8CBC2] bg-[#F7FAF8] px-3 py-2 text-xs font-bold text-[#12352B] hover:bg-[#EAF2ED]">{lang==='ar'?'رفع صورة':'Upload image'}</button>{formState.bannerUrl&&<button type="button" onClick={()=>setFormState(prev=>({...prev,bannerUrl:''}))} className="mt-1 block text-xs font-semibold text-red-600">{lang==='ar'?'حذف الصورة':'Remove image'}</button>}</div></div>
+                    </div>
+                  </div>
+                  <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
+                    {[{key:'primaryColor',label:lang==='ar'?'اللون الأساسي':lang==='fr'?'Couleur principale':'Primary color'},{key:'secondaryColor',label:lang==='ar'?'اللون الثانوي':lang==='fr'?'Couleur secondaire':'Secondary color'},{key:'accentColor',label:lang==='ar'?'لون التميّز':lang==='fr'?'Couleur d’accent':'Accent color'}].map(item=><label key={item.key} className="rounded-xl border border-[#CBD8D3] bg-white p-3"><span className="mb-2 block text-xs font-bold text-[#263B34]">{item.label}</span><div className="flex items-center gap-2"><input type="color" value={formState[item.key as 'primaryColor'|'secondaryColor'|'accentColor']} onChange={e=>setFormState(prev=>({...prev,[item.key]:e.target.value.toUpperCase()}))} className="h-10 w-12 cursor-pointer rounded-lg border border-slate-200 bg-white p-1"/><input type="text" maxLength={7} value={formState[item.key as 'primaryColor'|'secondaryColor'|'accentColor']} onChange={e=>setFormState(prev=>({...prev,[item.key]:e.target.value}))} className="min-w-0 w-full rounded-lg border border-[#CBD8D3] px-2 py-2 font-mono text-xs uppercase text-slate-800" dir="ltr"/></div></label>)}
+                  </div>
+                </section>
               </div>
+
+              <aside className="xl:sticky xl:top-2 xl:self-start">
+                <div className="overflow-hidden rounded-2xl border-2 border-[#C8D8D1] bg-white shadow-lg">
+                  <div className="flex items-center justify-between border-b border-slate-200 bg-[#F7FAF8] px-4 py-3"><div><p className="text-xs font-extrabold text-slate-900">{lang==='ar'?'معاينة مباشرة':lang==='fr'?'Aperçu en direct':'Live preview'}</p><p className="text-[10px] text-slate-500">{lang==='ar'?'كيف ستظهر لوحة الوكالة':'How the agency dashboard will look'}</p></div><span className="rounded-full bg-emerald-50 px-2.5 py-1 text-[10px] font-bold text-emerald-700">LIVE</span></div>
+                  <div className="p-3">
+                    <div className="overflow-hidden rounded-xl border border-slate-200">
+                      <div className="flex min-h-[330px]">
+                        <div className="w-[108px] shrink-0 p-2.5 text-white" style={{backgroundColor:formState.primaryColor}}>
+                          <div className="mb-4 flex items-center gap-2 border-b border-white/20 pb-3"><div className="flex h-7 w-7 shrink-0 items-center justify-center overflow-hidden rounded-md bg-white/15 text-[9px] font-bold">{formState.logoUrl?<img src={formState.logoUrl} alt="" className="h-full w-full bg-white object-contain p-0.5"/>:(formState.nameAr||formState.nameFr||formState.nameEn||'IB').slice(0,2)}</div><span className="truncate text-[9px] font-bold">{formState.displayName||formState.nameAr||formState.nameFr||formState.nameEn||'Agency name'}</span></div>
+                          <div className="space-y-2 text-[9px]"><div className="rounded-md px-2 py-1.5 font-bold" style={{backgroundColor:formState.secondaryColor,color:'#fff'}}>Overview</div><div className="px-2 py-1">Properties</div><div className="px-2 py-1">Clients</div><div className="px-2 py-1">Appointments</div></div>
+                        </div>
+                        <div className="min-w-0 flex-1 bg-white">
+                          <div className="relative overflow-hidden border-b border-slate-200 bg-slate-50 px-3 py-4" style={formState.bannerUrl?{backgroundImage:'linear-gradient(90deg,rgba(255,255,255,.88),rgba(255,255,255,.72)),url('+formState.bannerUrl+')',backgroundSize:'cover',backgroundPosition:'center'}:{}}>
+                            <p className="truncate text-[10px] font-extrabold text-slate-900">{formState.displayName||formState.nameAr||formState.nameFr||formState.nameEn||'Agency name'}</p><p className="truncate text-[9px] text-slate-500">{formState.cityAr||formState.cityFr||formState.cityEn||'City'}</p>
+                            <span className="mt-2 inline-flex rounded-md px-2 py-1 text-[9px] font-bold" style={{backgroundColor:formState.secondaryColor,color:'#fff'}}>+ Add new</span>
+                          </div>
+                          <div className="space-y-3 p-3">
+                            <div className="grid grid-cols-2 gap-2">{['Properties','Leads','Visits','Team'].map((v,i)=><div key={v} className="rounded-lg border border-slate-200 p-2"><div className="mb-1 h-1.5 w-6 rounded" style={{backgroundColor:i===1?formState.accentColor:formState.secondaryColor}}/><p className="text-[9px] font-semibold text-slate-600">{v}</p><p className="text-sm font-extrabold text-slate-900">{[24,86,12,5][i]}</p></div>)}</div>
+                            <div className="rounded-lg border border-slate-200 p-2"><div className="mb-2 h-2 w-20 rounded" style={{backgroundColor:formState.primaryColor}}/><div className="space-y-2"><div className="h-1.5 w-full rounded bg-slate-100"/><div className="h-1.5 w-4/5 rounded bg-slate-100"/><div className="h-1.5 w-3/5 rounded bg-slate-100"/></div></div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                    <div className="mt-3 grid grid-cols-3 gap-2">{[{l:lang==='ar'?'أساسي':'Primary',c:formState.primaryColor},{l:lang==='ar'?'ثانوي':'Secondary',c:formState.secondaryColor},{l:lang==='ar'?'تميّز':'Accent',c:formState.accentColor}].map(x=><div key={x.l} className="flex items-center gap-1.5 rounded-lg bg-slate-50 p-2"><span className="h-4 w-4 rounded-full border border-black/10" style={{backgroundColor:x.c}}/><span className="truncate text-[9px] font-semibold text-slate-600">{x.l}</span></div>)}</div>
+                  </div>
+                </div>
+                <p className="mt-2 text-[10px] leading-relaxed text-slate-500">{lang==='ar'?'المعاينة تقريبية وتُحدّث مباشرة مع كل تغيير.':'Preview is illustrative and updates as you edit.'}</p>
+              </aside>
             </div>
 
-            <div className="border-t border-[#E3EAE5] pt-4 space-y-3">
-              <h4 className="text-xs font-extrabold text-[#1F2937]">{t.agencies.managerInfoSection}</h4>
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-                <div>
-                  <label className="mb-1 block text-xs font-semibold text-[#1F2937]">{t.agencies.managerNameAr} *</label>
-                  <input
-                    type="text"
-                    dir="rtl"
-                    value={formState.managerNameAr}
-                    onChange={(e) => setFormState({ ...formState, managerNameAr: e.target.value })}
-                    className="ibonda-input"
-                  />
-                </div>
-                <div>
-                  <label className="mb-1 block text-xs font-semibold text-[#1F2937]">{t.agencies.managerNameFr}</label>
-                  <input
-                    type="text"
-                    dir="ltr"
-                    value={formState.managerNameFr}
-                    onChange={(e) => setFormState({ ...formState, managerNameFr: e.target.value })}
-                    className="ibonda-input"
-                  />
-                </div>
-                <div>
-                  <label className="mb-1 block text-xs font-semibold text-[#1F2937]">{t.agencies.managerNameEn}</label>
-                  <input
-                    type="text"
-                    dir="ltr"
-                    value={formState.managerNameEn}
-                    onChange={(e) => setFormState({ ...formState, managerNameEn: e.target.value })}
-                    className="ibonda-input"
-                  />
-                </div>
-              </div>
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                <div>
-                  <label className="mb-1 block text-xs font-semibold text-[#1F2937]">{t.agencies.managerEmail} *</label>
-                  <input
-                    type="email"
-                    required
-                    value={formState.managerEmail}
-                    onChange={(e) => setFormState({ ...formState, managerEmail: e.target.value })}
-                    className="ibonda-input font-mono"
-                  />
-                </div>
-                <div>
-                  <label className="mb-1 block text-xs font-semibold text-[#1F2937]">{t.agencies.managerPhone} *</label>
-                  <input
-                    type="text"
-                    required
-                    value={formState.managerPhone}
-                    onChange={(e) => setFormState({ ...formState, managerPhone: e.target.value })}
-                    className="ibonda-input font-mono"
-                    dir="ltr"
-                  />
-                </div>
-              </div>
-            </div>
-
-            {!editingAgency && (
-              <div className="border-t border-[#E3EAE5] pt-4">
-                <h4 className="mb-3 text-xs font-extrabold text-[#1F2937]">{t.agencies.subscriptionInfoSection}</h4>
-                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                  <div>
-                    <label className="mb-1 block text-xs font-semibold text-[#1F2937]">{t.agencies.selectPlan}</label>
-                    <select
-                      value={formState.planId}
-                      onChange={(e) => {
-                        const chosen = plans.find((p) => p.id === e.target.value);
-                        setFormState({
-                          ...formState,
-                          planId: e.target.value,
-                          durationDays:
-                            formState.initialStatus === 'free_trial'
-                              ? settings.trialDurationDays
-                              : chosen?.durationDays || 30,
-                        });
-                      }}
-                      className="ibonda-input"
-                    >
-                      {plans
-                        .filter((p) => p.active)
-                        .map((p) => (
-                          <option key={p.id} value={p.id}>
-                            {getLocalized(p.name, lang)} — {formatCurrency(p.price, settings.currency, lang)}
-                          </option>
-                        ))}
-                    </select>
-                  </div>
-                  <div>
-                    <label className="mb-1 block text-xs font-semibold text-[#1F2937]">{t.agencies.initialStatus}</label>
-                    <select
-                      value={formState.initialStatus}
-                      onChange={(e) => {
-                        const st = e.target.value as AgencyStatus;
-                        const plan = plans.find((p) => p.id === formState.planId);
-                        setFormState({
-                          ...formState,
-                          initialStatus: st,
-                          durationDays:
-                            st === 'free_trial' ? settings.trialDurationDays : plan?.durationDays || 30,
-                        });
-                      }}
-                      className="ibonda-input"
-                    >
-                      <option value="free_trial">{t.agencyStatus.free_trial}</option>
-                      <option value="pending_payment">{t.agencyStatus.pending_payment}</option>
-                      <option value="active">{t.agencyStatus.active}</option>
-                    </select>
-                  </div>
-                  <div>
-                    <label className="mb-1 block text-xs font-semibold text-[#1F2937]">{t.agencies.startDate}</label>
-                    <input
-                      type="date"
-                      value={formState.startDate}
-                      onChange={(e) => setFormState({ ...formState, startDate: e.target.value })}
-                      className="ibonda-input font-mono"
-                    />
-                  </div>
-                  <div>
-                    <label className="mb-1 block text-xs font-semibold text-[#1F2937]">
-                      {t.agencies.durationDays} ({t.agencies.endDate}: {computedEndDate})
-                    </label>
-                    <input
-                      type="number"
-                      min={1}
-                      disabled={formState.initialStatus === 'free_trial'}
-                      value={
-                        formState.initialStatus === 'free_trial'
-                          ? settings.trialDurationDays
-                          : formState.durationDays
-                      }
-                      onChange={(e) =>
-                        setFormState({ ...formState, durationDays: Math.max(1, Number(e.target.value) || 1) })
-                      }
-                      className="ibonda-input font-mono disabled:bg-slate-100"
-                    />
-                  </div>
-                </div>
-              </div>
-            )}
-
-            <div>
-              <label className="mb-1 block text-xs font-semibold text-[#1F2937]">{t.agencies.adminNotes}</label>
-              <textarea
-                rows={2}
-                value={formState.adminNotes}
-                onChange={(e) => setFormState({ ...formState, adminNotes: e.target.value })}
-                className="ibonda-input"
-              />
-            </div>
-
-            <div className="flex justify-end gap-2 border-t border-[#E3EAE5] pt-4">
-              <button
-                type="button"
-                onClick={() => setShowFormModal(false)}
-                className="ibonda-btn-secondary px-4"
-              >
-                {t.common.cancel}
-              </button>
-              <button
-                type="submit"
-                className="ibonda-btn-primary px-5"
-              >
-                {t.common.save}
-              </button>
+            <div className="flex flex-wrap justify-end gap-2 border-t border-[#D5E1DD] pt-4">
+              <button type="button" onClick={()=>setShowFormModal(false)} className="ibonda-btn-secondary px-4">{t.common.cancel}</button>
+              <button type="submit" className="ibonda-btn-primary px-5"><Check className="h-4 w-4"/>{t.common.save}</button>
             </div>
           </form>
         </Modal>
