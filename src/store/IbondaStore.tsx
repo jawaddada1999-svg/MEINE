@@ -140,6 +140,7 @@ export interface AddAgencyInput {
   durationDays: number;
   initialStatus: AgencyStatus;
   adminNotes: string;
+  branding?: AgencyBranding;
 }
 
 interface IbondaContextValue extends PersistedState {
@@ -420,6 +421,7 @@ export function IbondaProvider({ children }: { children: React.ReactNode }) {
       subscriptionEnd: endDate,
       propertiesCount: 0,
       adminNotes: notesField,
+      branding: input.branding,
       integrations: [
         { provider: 'meta_ads', status: 'not_connected' },
         { provider: 'instagram', status: 'not_connected' },
