@@ -1,9 +1,9 @@
 import React, { useMemo, useState } from 'react';
-import { CheckCircle2, Clock3, FlaskConical, XCircle, Save, CalendarClock, Search, AlertTriangle, ChevronLeft, ChevronRight, Eye, Users } from 'lucide-react';
+import { CheckCircle2, Clock3, FlaskConical, XCircle, Save, CalendarClock, Search, AlertTriangle, ChevronLeft, ChevronRight, Eye, Users, GripHorizontal } from 'lucide-react';
 import { useIbonda } from '../../store/IbondaStore';
 import { diffDaysFromToday, formatCurrency, getLocalized } from '../../utils/formatters';
 import { PageHeader } from '../ui/PageHeader';
-import { StatCard } from '../ui/StatCard';
+
 
 type TrialDraft = {
   callOutcome: string; callNotes: string; bookedCallDate: string; bookedCallTime: string;
@@ -18,7 +18,7 @@ const emptyDraft = (): TrialDraft => ({
 
 export function TrialsView() {
   const { subscriptions, agencies, plans, settings, lang, convertTrialToPaid, updateAgency, updateAgencyStatus, extendSubscription, setSelectedAgencyId, setActiveNav, notifyToast } = useIbonda();
-  const [filter, setFilter] = useState<'all' | 'active' | 'grace' | 'ended' | 'accepted' | 'rejected'>('all');
+  const [filter, setFilter] = useState<'all' | 'active' | 'ended' | 'accepted' | 'rejected'>('all');
   const [search, setSearch] = useState('');
   const [drafts, setDrafts] = useState<Record<string, TrialDraft>>({});
   const [selectedAgencyId, setSelectedAgencyIdLocal] = useState<string | null>(null);
@@ -35,7 +35,7 @@ export function TrialsView() {
   const weekdayLabels = Array.from({ length: 7 }, (_, i) => new Intl.DateTimeFormat(locale, { weekday: 'short' }).format(new Date(2024, 0, 7 + ((weekStart + i) % 7))));
   const labels = {
     ar: {
-      subtitle: 'تتبع التجارب وقرارات الوكالات من جدول واحد', all: 'الكل', active: 'داخل التجربة', grace: 'فترة السماح', ended: 'منتهية', acceptedCount: 'مقبولة', rejectedCount: 'مرفوضة',
+      subtitle: 'تتبع التجارب وقرارات الوكالات من جدول واحد', all: 'الكل', active: 'تجارب جارية', ended: 'منتهية', acceptedCount: 'مقبولة', rejectedCount: 'مرفوضة',
       agency: 'الوكالة', manager: 'المسؤول', decisionLabel: 'القرار', actions: 'الإجراءات', details: 'التفاصيل', page: 'صفحة', of: 'من', perPage: 'لكل صفحة', noDecision: 'في الانتظار', start: 'بداية التجربة', end: 'نهاية التجربة', remaining: 'الوقت المتبقي', plan: 'الباقة',
       days: 'يوم', endedSince: 'انتهت منذ', empty: 'لا توجد تجارب في هذا التصنيف', open: 'فتح الوكالة',
       callSection: 'المكالمة مع الوكالة', outcome: 'نتيجة المكالمة', outcomePlaceholder: 'مثلاً: مهتمة، تحتاج توضيحات، لم تجب...', notes: 'ملاحظات المكالمة',
@@ -48,7 +48,7 @@ export function TrialsView() {
       callBookedHint: 'سجّل التاريخ والساعة بعد الاتفاق مع الوكالة', status: 'حالة الملف', search: 'ابحث باسم الوكالة أو المسؤول أو الهاتف...', expiring: 'قربات تسالي', preview: 'معاينة 20 وكالة', previewOn: 'إخفاء المعاينة', previewTag: 'بيانات تجريبية', tableView: 'جدول', kanbanView: 'Kanban', followUp: 'متابعة بعد الرفض', addFollowUp: 'إضافة متابعة', followUpDate: 'تاريخ المتابعة القادمة', followUpNote: 'ملاحظة المتابعة', pendingFollowUps: 'متابعات معلقة', done: 'تمت', markDone: 'تحديد كمنجزة', noFollowUps: 'لا توجد متابعات مسجلة'
     },
     fr: {
-      subtitle: 'Suivez les essais et les décisions dans un tableau centralisé', all: 'Tout', active: 'Essai en cours', grace: 'Délai de grâce', ended: 'Terminé', acceptedCount: 'Acceptées', rejectedCount: 'Refusées',
+      subtitle: 'Suivez les essais et les décisions dans un tableau centralisé', all: 'Tout', active: 'Essai en cours', ended: 'Terminé', acceptedCount: 'Acceptées', rejectedCount: 'Refusées',
       agency: 'Agence', manager: 'Responsable', decisionLabel: 'Décision', actions: 'Actions', details: 'Détails', page: 'Page', of: 'sur', perPage: 'par page', noDecision: 'En attente', start: 'Début', end: 'Fin', remaining: 'Temps restant', plan: 'Offre',
       days: 'j', endedSince: 'Terminé depuis', empty: 'Aucun essai dans cette catégorie', open: 'Ouvrir l’agence',
       callSection: 'Appel avec l’agence', outcome: 'Résultat de l’appel', outcomePlaceholder: 'Ex. intéressée, demande des précisions, sans réponse…', notes: 'Notes de l’appel',
@@ -61,7 +61,7 @@ export function TrialsView() {
       callBookedHint: 'Saisissez la date et l’heure convenues avec l’agence', status: 'État du dossier', search: 'Rechercher une agence, un responsable ou un téléphone…', expiring: 'Bientôt terminés', preview: 'Aperçu de 20 agences', previewOn: 'Masquer l’aperçu', previewTag: 'Données de démonstration', tableView: 'Tableau', kanbanView: 'Kanban', followUp: 'Relance après refus', addFollowUp: 'Ajouter une relance', followUpDate: 'Date de la prochaine relance', followUpNote: 'Note de relance', pendingFollowUps: 'Relances en attente', done: 'Terminée', markDone: 'Marquer comme terminée', noFollowUps: 'Aucune relance enregistrée'
     },
     en: {
-      subtitle: 'Manage agency trials and decisions from one central table', all: 'All', active: 'In trial', grace: 'Grace period', ended: 'Ended', acceptedCount: 'Accepted', rejectedCount: 'Rejected',
+      subtitle: 'Manage agency trials and decisions from one central table', all: 'All', active: 'In trial', ended: 'Ended', acceptedCount: 'Accepted', rejectedCount: 'Rejected',
       agency: 'Agency', manager: 'Manager', decisionLabel: 'Decision', actions: 'Actions', details: 'Details', page: 'Page', of: 'of', perPage: 'per page', noDecision: 'Pending', start: 'Trial start', end: 'Trial end', remaining: 'Time remaining', plan: 'Plan',
       days: 'days', endedSince: 'Ended', empty: 'No trials in this category', open: 'Open agency',
       callSection: 'Agency call', outcome: 'Call outcome', outcomePlaceholder: 'e.g. interested, needs clarification, no answer…', notes: 'Call notes',
@@ -84,13 +84,13 @@ export function TrialsView() {
     const endDate = trialHistory?.endDate || sub?.endDate || agency.subscriptionEnd;
     const days = diffDaysFromToday(endDate);
     const decision = agency.trialDecision || (agency.status === 'trial_rejected' ? 'rejected' : 'pending');
-    const state = decision === 'accepted' ? 'accepted' : decision === 'rejected' ? 'rejected' : days >= 0 ? 'active' : days >= -settings.trialGracePeriodDays ? 'grace' : 'ended';
+    const state = decision === 'accepted' ? 'accepted' : decision === 'rejected' ? 'rejected' : days >= 0 ? 'active' : 'ended';
     return { sub, agency, days, state, plan: plans.find(p => p.id === (trialHistory?.planId || sub?.planId)), endDate };
   }).filter(x => x.sub), [agencies, subscriptions, plans, settings.trialGracePeriodDays]);
 
   const demoTrials = useMemo(() => Array.from({ length: 20 }, (_, index) => {
-    const state = index < 12 ? 'active' : index < 15 ? 'grace' : index < 17 ? 'ended' : index < 19 ? 'accepted' : 'rejected';
-    const days = state === 'active' ? 1 + (index % 7) : state === 'grace' ? -(1 + (index % 3)) : state === 'ended' ? -(10 + (index % 8)) : 0;
+    const state = index < 14 ? 'active' : index < 17 ? 'ended' : index < 19 ? 'accepted' : 'rejected';
+    const days = state === 'active' ? 1 + (index % 7) : state === 'ended' ? -(10 + (index % 8)) : 0;
     const end = new Date();
     end.setDate(end.getDate() + days);
     const endDate = end.toISOString().slice(0, 10);
@@ -108,12 +108,11 @@ export function TrialsView() {
   const counts = {
     all: displayTrials.length,
     active: displayTrials.filter(x => x.state === 'active').length,
-    grace: displayTrials.filter(x => x.state === 'grace').length,
     ended: displayTrials.filter(x => x.state === 'ended').length,
     accepted: displayTrials.filter(x => x.state === 'accepted').length,
     rejected: displayTrials.filter(x => x.state === 'rejected').length,
   };
-  const expiringSoon = displayTrials.filter(x => (x.state === 'active' || x.state === 'grace') && x.days <= 2 && x.days >= 0).length;
+  const expiringSoon = displayTrials.filter(x => x.state === 'active' && x.days <= 2 && x.days >= 0).length;
   const query = search.trim().toLocaleLowerCase();
   const visible = displayTrials.filter(x => {
     const agencyName = getLocalized(x.agency.name, lang).toLocaleLowerCase();
@@ -121,7 +120,7 @@ export function TrialsView() {
     const matchesSearch = !query || agencyName.includes(query) || managerName.includes(query) || (x.agency.phone || '').toLowerCase().includes(query);
     return matchesSearch && (filter === 'all' || x.state === filter);
   }).sort((a,b) => {
-    const rank = (x: typeof trials[number]) => x.state === 'active' ? 0 : x.state === 'grace' ? 1 : x.state === 'ended' ? 2 : x.state === 'accepted' ? 3 : 4;
+    const rank = (x: typeof trials[number]) => x.state === 'active' ? 0 : x.state === 'ended' ? 1 : x.state === 'accepted' ? 2 : 3;
     return rank(a)-rank(b) || a.days-b.days;
   });
   const totalPages = Math.max(1, Math.ceil(visible.length / pageSize));
@@ -154,20 +153,24 @@ export function TrialsView() {
   };
   const fieldClass = 'mt-1 w-full rounded-lg border border-[#D7E0DA] bg-white px-3 py-2 text-sm text-[#1F2937] outline-none focus:border-[#12352B]';
   const labelClass = 'block text-xs font-bold text-[#475569]';
-  const stateStyle = (state: string) => state === 'active' ? 'bg-emerald-100 text-emerald-800' : state === 'grace' ? 'bg-amber-100 text-amber-800' : state === 'ended' ? 'bg-slate-100 text-slate-700' : state === 'accepted' ? 'bg-green-100 text-green-800' : 'bg-rose-100 text-rose-800';
-  const stateText = (state: string) => state === 'active' ? labels.active : state === 'grace' ? labels.grace : state === 'ended' ? labels.ended : state === 'accepted' ? labels.accepted : labels.rejected;
+  const stateStyle = (state: string) => state === 'active' ? 'bg-cyan-100 text-cyan-900 border border-cyan-200' : state === 'ended' ? 'bg-slate-200 text-slate-800 border border-slate-300' : state === 'accepted' ? 'bg-violet-100 text-violet-900 border border-violet-200' : 'bg-rose-100 text-rose-900 border border-rose-200';
+  const stateText = (state: string) => state === 'active' ? labels.active : state === 'ended' ? labels.ended : state === 'accepted' ? labels.accepted : labels.rejected;
   const dateText = (value: string) => value ? new Intl.DateTimeFormat(locale, {day:'2-digit',month:'short',year:'numeric'}).format(new Date(value + 'T12:00:00')) : '—';
 
   return <div className="space-y-5">
     <PageHeader title={lang === 'ar' ? 'إدارة التجارب المجانية' : lang === 'fr' ? 'Gestion des essais gratuits' : 'Trial Management'} subtitle={labels.subtitle} />
-    <div className="grid grid-cols-2 gap-3 xl:grid-cols-4 2xl:grid-cols-7">
-      <StatCard label={labels.all} value={counts.all} icon={FlaskConical} tone="navy" />
-      <StatCard label={labels.active} value={counts.active} icon={Clock3} tone="success" />
-      <StatCard label={labels.grace} value={counts.grace} icon={Clock3} tone="warning" />
-      <StatCard label={labels.ended} value={counts.ended} icon={XCircle} tone="danger" />
-      <StatCard label={labels.acceptedCount} value={counts.accepted} icon={CheckCircle2} tone="success" />
-      <StatCard label={labels.rejectedCount} value={counts.rejected} icon={XCircle} tone="danger" />
-      <StatCard label={labels.expiring} value={expiringSoon} icon={AlertTriangle} tone="orange" />
+    <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-6">
+      {[
+        {label:labels.all,value:counts.all,Icon:FlaskConical,style:'border-indigo-200 bg-indigo-50 text-indigo-950',icon:'bg-indigo-100 text-indigo-700'},
+        {label:labels.active,value:counts.active,Icon:Clock3,style:'border-cyan-200 bg-cyan-50 text-cyan-950',icon:'bg-cyan-100 text-cyan-700'},
+        {label:labels.ended,value:counts.ended,Icon:XCircle,style:'border-slate-300 bg-slate-100 text-slate-900',icon:'bg-slate-200 text-slate-700'},
+        {label:labels.acceptedCount,value:counts.accepted,Icon:CheckCircle2,style:'border-violet-200 bg-violet-50 text-violet-950',icon:'bg-violet-100 text-violet-700'},
+        {label:labels.rejectedCount,value:counts.rejected,Icon:XCircle,style:'border-rose-200 bg-rose-50 text-rose-950',icon:'bg-rose-100 text-rose-700'},
+        {label:labels.expiring,value:expiringSoon,Icon:AlertTriangle,style:'border-amber-200 bg-amber-50 text-amber-950',icon:'bg-amber-100 text-amber-700'},
+      ].map(({label,value,Icon,style,icon})=><div key={label} className={`min-h-[126px] rounded-2xl border-2 p-4 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md ${style}`}>
+        <div className="flex items-center justify-between gap-2"><span className="text-sm font-extrabold leading-snug">{label}</span><span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${icon}`}><Icon className="h-5 w-5"/></span></div>
+        <div className="mt-5 text-3xl font-black tabular-nums">{value}</div>
+      </div>)}
     </div>
     <div className="flex flex-col gap-3 rounded-xl border border-[#E2E8E4] bg-white p-3 sm:flex-row sm:items-center sm:justify-between">
       <button onClick={() => {setPreviewMode(v => !v);setFilter('all');setSearch('');setCurrentPage(1);}} className={`inline-flex shrink-0 items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-xs font-extrabold transition-colors ${previewMode ? 'bg-slate-700 text-white hover:bg-slate-800' : 'bg-[#12352B] text-white hover:bg-[#1B4A3B]'}`}>
@@ -178,31 +181,31 @@ export function TrialsView() {
         <input value={search} onChange={e => {setSearch(e.target.value);setCurrentPage(1);}} placeholder={labels.search} className="w-full rounded-xl border border-[#D7E0DA] bg-white py-2.5 pe-3 ps-9 text-sm text-[#1F2937] outline-none focus:border-[#16966A] focus:ring-2 focus:ring-[#16966A]/15" />
       </div>
       <div className="flex flex-wrap gap-1.5">
-        {(['all','active','grace','ended','accepted','rejected'] as const).map(key => <button key={key} onClick={() => {setFilter(key);setCurrentPage(1);}} className={`rounded-lg border px-3 py-2 text-xs font-bold transition-colors ${filter === key ? 'border-[#12352B] bg-[#12352B] text-white' : 'border-[#D7E0DA] bg-white text-[#475569] hover:bg-[#F1F5F2]'}`}>{labels[key === 'accepted' ? 'acceptedCount' : key === 'rejected' ? 'rejectedCount' : key]} <span className="ms-1 opacity-75">{counts[key]}</span></button>)}
+        {(['all','active','ended','accepted','rejected'] as const).map(key => <button key={key} onClick={() => {setFilter(key);setCurrentPage(1);}} className={`rounded-lg border px-3 py-2 text-xs font-bold transition-colors ${filter === key ? 'border-[#12352B] bg-[#12352B] text-white' : 'border-[#D7E0DA] bg-white text-[#475569] hover:bg-[#F1F5F2]'}`}>{labels[key === 'accepted' ? 'acceptedCount' : key === 'rejected' ? 'rejectedCount' : key]} <span className="ms-1 opacity-75">{counts[key]}</span></button>)}
       </div>
     </div>
     <div className="flex flex-wrap items-center justify-between gap-2">
-      <p className="text-xs font-bold text-[#64748B]">{lang === 'ar' ? 'طريقة عرض الوكالات' : lang === 'fr' ? 'Affichage des agences' : 'Agency view'}</p>
-      <div className="inline-flex rounded-xl border border-[#D7E0DA] bg-white p-1">
-        <button onClick={() => setViewMode('table')} className={`rounded-lg px-3 py-2 text-xs font-bold ${viewMode === 'table' ? 'bg-[#12352B] text-white' : 'text-[#475569] hover:bg-slate-50'}`}>{labels.tableView}</button>
-        <button onClick={() => setViewMode('kanban')} className={`rounded-lg px-3 py-2 text-xs font-bold ${viewMode === 'kanban' ? 'bg-[#12352B] text-white' : 'text-[#475569] hover:bg-slate-50'}`}>{labels.kanbanView}</button>
+      <div className="flex items-center gap-2 text-xs font-extrabold text-slate-700"><GripHorizontal className="h-4 w-4 text-violet-600"/><p>{lang === 'ar' ? 'طريقة عرض الوكالات' : lang === 'fr' ? 'Affichage des agences' : 'Agency view'}</p></div>
+      <div className="inline-flex rounded-xl border border-slate-200 bg-white p-1 shadow-sm">
+        <button onClick={() => setViewMode('table')} className={`rounded-lg px-4 py-2 text-xs font-extrabold transition ${viewMode === 'table' ? 'bg-indigo-600 text-white shadow' : 'text-slate-600 hover:bg-indigo-50 hover:text-indigo-700'}`}>{labels.tableView}</button>
+        <button onClick={() => setViewMode('kanban')} className={`rounded-lg px-4 py-2 text-xs font-extrabold transition ${viewMode === 'kanban' ? 'bg-violet-600 text-white shadow' : 'text-slate-600 hover:bg-violet-50 hover:text-violet-700'}`}>{labels.kanbanView}</button>
       </div>
     </div>
     {viewMode === 'table' ? <div className="overflow-hidden rounded-xl border border-[#DCE5DF] bg-white shadow-sm">
       {previewMode && <div className="border-b border-sky-100 bg-sky-50 px-4 py-2 text-xs font-bold text-sky-800">{labels.previewTag} — 20</div>}
       {paginated.length === 0 ? <div className="p-10 text-center text-sm font-semibold text-[#64748B]">{labels.empty}</div> : <div className="overflow-x-auto">
         <table className="w-full min-w-[760px] text-start text-xs">
-          <thead className="bg-[#F1F5F2] text-[#334155]"><tr>
-            {[labels.agency,labels.manager,labels.end,labels.remaining,labels.decisionLabel,labels.actions].map(h=><th key={h} className="px-4 py-3 text-start font-extrabold">{h}</th>)}
+          <thead className="bg-gradient-to-r from-indigo-700 via-blue-700 to-cyan-700 text-white"><tr>
+            {[labels.agency,labels.manager,labels.end,labels.remaining,labels.decisionLabel,labels.actions].map(h=><th key={h} className="border-e border-white/15 px-4 py-3 text-start text-[11px] font-black tracking-wide">{h}</th>)}
           </tr></thead>
-          <tbody className="divide-y divide-[#E8EEEA]">
-            {paginated.map(({sub,agency,days,state,endDate,plan}) => <tr key={agency.id} className="hover:bg-[#F8FAF9]">
+          <tbody className="divide-y divide-slate-200">
+            {paginated.map(({sub,agency,days,state,endDate,plan}) => <tr key={agency.id} className="odd:bg-white even:bg-slate-50/80 hover:bg-cyan-50/70">
               <td className="px-4 py-3"><div className="font-extrabold text-[#1F2937]">{getLocalized(agency.name,lang)}</div><div className="mt-1 text-[11px] text-[#64748B]" dir="ltr">{agency.phone}</div></td>
               <td className="px-4 py-3 font-semibold text-[#334155]">{getLocalized(agency.managerName,lang)}</td>
               <td className="px-4 py-3 whitespace-nowrap font-semibold text-[#334155]">{dateText(endDate)}</td>
               <td className="px-4 py-3 whitespace-nowrap font-bold tabular-nums">{state === 'accepted' || state === 'rejected' ? '—' : days >= 0 ? `${days} ${labels.days}` : `${Math.abs(days)} ${labels.endedSince}`}</td>
               <td className="px-4 py-3"><span className={`inline-flex rounded-full px-2.5 py-1 text-[11px] font-bold ${stateStyle(state)}`}>{stateText(state)}</span></td>
-              <td className="px-4 py-3">{previewMode ? <span className="rounded-lg bg-sky-50 px-3 py-2 font-bold text-sky-700">{labels.previewTag}</span> : <button onClick={() => setSelectedAgencyIdLocal(agency.id)} className="inline-flex items-center gap-1.5 rounded-lg bg-[#E8F1EC] px-3 py-2 font-bold text-[#12352B] hover:bg-[#D5E7DC]"><Eye className="h-3.5 w-3.5"/>{labels.details}</button>}</td>
+              <td className="px-4 py-3">{previewMode ? <span className="rounded-lg bg-sky-50 px-3 py-2 font-bold text-sky-700">{labels.previewTag}</span> : <button onClick={() => setSelectedAgencyIdLocal(agency.id)} className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3 py-2 font-extrabold text-white shadow-sm hover:bg-indigo-700"><Eye className="h-3.5 w-3.5"/>{labels.details}</button>}</td>
             </tr>)}
           </tbody>
         </table>
@@ -219,23 +222,23 @@ export function TrialsView() {
         </div>
       </div>
     </div> : <div className="grid gap-3 xl:grid-cols-5">
-      {(['active','grace','ended','accepted','rejected'] as const).map(column => {
+      {(['active','ended','accepted','rejected'] as const).map(column => {
         const items = visible.filter(item => item.state === column);
-        return <section key={column} className="min-w-0 overflow-hidden rounded-xl border border-[#DCE5DF] bg-[#F8FAF9]">
-          <div className={`flex items-center justify-between border-b px-3 py-3 ${column === 'active' ? 'border-emerald-200 bg-emerald-50' : column === 'grace' ? 'border-amber-200 bg-amber-50' : column === 'rejected' ? 'border-rose-200 bg-rose-50' : column === 'accepted' ? 'border-green-200 bg-green-50' : 'border-slate-200 bg-slate-100'}`}>
-            <h3 className="text-xs font-black text-[#1F2937]">{stateText(column)}</h3>
-            <span className="rounded-full bg-white/80 px-2 py-1 text-[11px] font-black text-[#334155]">{items.length}</span>
+        return <section key={column} className="w-[min(86vw,320px)] min-w-[280px] flex-none snap-start overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-md">
+          <div className={`flex items-center justify-between border-b-2 px-4 py-4 ${column === 'active' ? 'border-cyan-300 bg-cyan-100' : column === 'rejected' ? 'border-rose-300 bg-rose-100' : column === 'accepted' ? 'border-violet-300 bg-violet-100' : 'border-slate-300 bg-slate-200'}`}>
+            <h3 className="text-sm font-black tracking-wide text-slate-900">{stateText(column)}</h3>
+            <span className="rounded-full border border-white bg-white px-3 py-1 text-sm font-black text-slate-900 shadow-sm">{items.length}</span>
           </div>
-          <div className="max-h-[620px] space-y-2 overflow-y-auto p-2">
+          <div className="max-h-[680px] space-y-3 overflow-y-auto bg-slate-50/70 p-3">
             {items.length === 0 ? <p className="px-2 py-6 text-center text-[11px] text-[#94A3B8]">{labels.empty}</p> : items.map(({agency,days,state,endDate}) => {
               const pendingCount = (agency.followUps || []).filter(f => f.status !== 'completed').length;
               const nextFollow = (agency.followUps || []).filter(f => f.status !== 'completed').sort((a,b) => a.date.localeCompare(b.date))[0];
-              return <button key={agency.id} disabled={previewMode} onClick={() => {setSelectedAgencyIdLocal(agency.id);setFollowUpDate('');setFollowUpNote('');}} className="block w-full rounded-xl border border-[#E1E8E3] bg-white p-3 text-start shadow-sm transition hover:border-[#A9C6B5] hover:shadow-md disabled:cursor-default">
-                <div className="flex items-start justify-between gap-2"><span className="text-xs font-extrabold text-[#1F2937]">{getLocalized(agency.name,lang)}</span><span className={`shrink-0 rounded-full px-2 py-1 text-[10px] font-bold ${stateStyle(state)}`}>{stateText(state)}</span></div>
-                <p className="mt-1 text-[11px] text-[#64748B]">{getLocalized(agency.managerName,lang)} · <span dir="ltr">{agency.phone}</span></p>
-                <div className="mt-3 flex items-center justify-between gap-2 border-t border-[#EEF2EF] pt-2 text-[10px] text-[#64748B]"><span>{labels.end}: {dateText(endDate)}</span><span className="font-bold">{state === 'accepted' || state === 'rejected' ? '—' : days >= 0 ? `${days} ${labels.days}` : `${Math.abs(days)} ${labels.endedSince}`}</span></div>
-                {state === 'rejected' && <div className="mt-2 rounded-lg bg-rose-50 px-2 py-2 text-[10px] font-bold text-rose-800">{labels.pendingFollowUps}: {pendingCount}{nextFollow ? ` · ${dateText(nextFollow.date)}` : ''}</div>}
-                {!previewMode && <p className="mt-2 text-[10px] font-bold text-[#176B4B]">{labels.details} ←</p>}
+              return <button key={agency.id} disabled={previewMode} onClick={() => {setSelectedAgencyIdLocal(agency.id);setFollowUpDate('');setFollowUpNote('');}} className="block w-full rounded-xl border border-slate-200 bg-white p-4 text-start shadow-sm transition hover:-translate-y-0.5 hover:border-indigo-300 hover:shadow-lg disabled:cursor-default">
+                <div className="flex items-start justify-between gap-2"><span className="text-sm font-black leading-snug text-slate-950">{getLocalized(agency.name,lang)}</span><span className={`shrink-0 rounded-full px-2 py-1 text-[10px] font-bold ${stateStyle(state)}`}>{stateText(state)}</span></div>
+                <p className="mt-2 text-xs font-medium text-slate-700">{getLocalized(agency.managerName,lang)} · <span dir="ltr">{agency.phone}</span></p>
+                <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-[11px] font-semibold text-slate-700"><span>{labels.end}: {dateText(endDate)}</span><span className="font-bold">{state === 'accepted' || state === 'rejected' ? '—' : days >= 0 ? `${days} ${labels.days}` : `${Math.abs(days)} ${labels.endedSince}`}</span></div>
+                {state === 'rejected' && <div className="mt-3 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-extrabold text-rose-900">{labels.pendingFollowUps}: {pendingCount}{nextFollow ? ` · ${dateText(nextFollow.date)}` : ''}</div>}
+                {!previewMode && <p className="mt-3 inline-flex rounded-lg bg-indigo-50 px-3 py-2 text-xs font-extrabold text-indigo-800">{labels.details} ←</p>}
               </button>;
             })}
           </div>
