@@ -165,6 +165,9 @@ export interface Agency {
   trialCallNotes?: string;
   trialBookedCallAt?: string;
   trialDecision?: 'pending' | 'accepted' | 'rejected' | 'extension';
+  trialDurationDays?: number;
+  trialExtensionDays?: number;
+  trialExtensionReason?: string;
   trialDecisionAt?: string;
   trialRejectionReason?: string;
   trialDepositAmount?: number;
