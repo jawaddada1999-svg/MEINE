@@ -89,6 +89,7 @@ export function TrialsView() {
       : decision === 'rejected' || agency.status === 'trial_rejected' ? 'rejected'
       : decision === 'extension' ? 'extension'
       : agency.status === 'expired' ? 'ended'
+      : agency.status === 'free_trial' ? 'active'
       : days >= 0 ? 'active' : 'ended';
     return { sub, agency, days, state, plan: plans.find(p => p.id === (trialHistory?.planId || sub?.planId)), endDate };
   }).filter((item): item is NonNullable<typeof item> => Boolean(item?.sub)), [agencies, subscriptions, plans, settings.trialGracePeriodDays]);
