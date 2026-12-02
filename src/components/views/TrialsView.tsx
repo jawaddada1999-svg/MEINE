@@ -173,7 +173,7 @@ export function TrialsView() {
       </div>)}
     </div>
     <div className="flex flex-col gap-3 rounded-xl border border-[#E2E8E4] bg-white p-3 sm:flex-row sm:items-center sm:justify-between">
-      <button onClick={() => {setPreviewMode(v => !v);setFilter('all');setSearch('');setCurrentPage(1);}} className={`inline-flex shrink-0 items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-xs font-extrabold transition-colors ${previewMode ? 'bg-slate-700 text-white hover:bg-slate-800' : 'bg-[#12352B] text-white hover:bg-[#1B4A3B]'}`}>
+      <button onClick={() => {setPreviewMode(v => !v);setFilter('all');setSearch('');setCurrentPage(1);}} className={`inline-flex shrink-0 items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-xs font-extrabold shadow-sm transition-colors ${previewMode ? 'bg-slate-700 text-white hover:bg-slate-800' : 'bg-fuchsia-600 text-white hover:bg-fuchsia-700'}`}>
         <Users className="h-4 w-4" />{previewMode ? labels.previewOn : labels.preview}
       </button>
       <div className="relative w-full sm:max-w-sm">
@@ -181,7 +181,7 @@ export function TrialsView() {
         <input value={search} onChange={e => {setSearch(e.target.value);setCurrentPage(1);}} placeholder={labels.search} className="w-full rounded-xl border border-[#D7E0DA] bg-white py-2.5 pe-3 ps-9 text-sm text-[#1F2937] outline-none focus:border-[#16966A] focus:ring-2 focus:ring-[#16966A]/15" />
       </div>
       <div className="flex flex-wrap gap-1.5">
-        {(['all','active','ended','accepted','rejected'] as const).map(key => <button key={key} onClick={() => {setFilter(key);setCurrentPage(1);}} className={`rounded-lg border px-3 py-2 text-xs font-bold transition-colors ${filter === key ? 'border-[#12352B] bg-[#12352B] text-white' : 'border-[#D7E0DA] bg-white text-[#475569] hover:bg-[#F1F5F2]'}`}>{labels[key === 'accepted' ? 'acceptedCount' : key === 'rejected' ? 'rejectedCount' : key]} <span className="ms-1 opacity-75">{counts[key]}</span></button>)}
+        {(['all','active','ended','accepted','rejected'] as const).map(key => <button key={key} onClick={() => {setFilter(key);setCurrentPage(1);}} className={`rounded-lg border px-3 py-2 text-xs font-extrabold transition-colors ${filter === key ? 'border-violet-700 bg-violet-700 text-white shadow-sm' : 'border-slate-200 bg-white text-slate-700 hover:border-violet-300 hover:bg-violet-50 hover:text-violet-800'}`}>{labels[key === 'accepted' ? 'acceptedCount' : key === 'rejected' ? 'rejectedCount' : key]} <span className="ms-1 opacity-75">{counts[key]}</span></button>)}
       </div>
     </div>
     <div className="flex flex-wrap items-center justify-between gap-2">
@@ -221,7 +221,7 @@ export function TrialsView() {
           <button disabled={safePage>=totalPages} onClick={()=>setCurrentPage(p=>Math.min(totalPages,p+1))} className="rounded-lg border border-[#D7E0DA] p-2 disabled:opacity-30"><ChevronRight className="h-4 w-4"/></button>
         </div>
       </div>
-    </div> : <div className="grid gap-3 xl:grid-cols-5">
+    </div> : <div className="flex snap-x snap-mandatory gap-4 overflow-x-auto overscroll-x-contain pb-4 cursor-grab active:cursor-grabbing touch-pan-x">
       {(['active','ended','accepted','rejected'] as const).map(column => {
         const items = visible.filter(item => item.state === column);
         return <section key={column} className="w-[min(86vw,320px)] min-w-[280px] flex-none snap-start overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-md">
@@ -230,13 +230,13 @@ export function TrialsView() {
             <span className="rounded-full border border-white bg-white px-3 py-1 text-sm font-black text-slate-900 shadow-sm">{items.length}</span>
           </div>
           <div className="max-h-[680px] space-y-3 overflow-y-auto bg-slate-50/70 p-3">
-            {items.length === 0 ? <p className="px-2 py-6 text-center text-[11px] text-[#94A3B8]">{labels.empty}</p> : items.map(({agency,days,state,endDate}) => {
+            {items.length === 0 ? <p className="px-2 py-6 text-center text-[11px] text-[#94A3B8]">{labels.empty}</p> : items.map(({agency,sub,plan,days,state,endDate}) => {
               const pendingCount = (agency.followUps || []).filter(f => f.status !== 'completed').length;
               const nextFollow = (agency.followUps || []).filter(f => f.status !== 'completed').sort((a,b) => a.date.localeCompare(b.date))[0];
               return <button key={agency.id} disabled={previewMode} onClick={() => {setSelectedAgencyIdLocal(agency.id);setFollowUpDate('');setFollowUpNote('');}} className="block w-full rounded-xl border border-slate-200 bg-white p-4 text-start shadow-sm transition hover:-translate-y-0.5 hover:border-indigo-300 hover:shadow-lg disabled:cursor-default">
                 <div className="flex items-start justify-between gap-2"><span className="text-sm font-black leading-snug text-slate-950">{getLocalized(agency.name,lang)}</span><span className={`shrink-0 rounded-full px-2 py-1 text-[10px] font-bold ${stateStyle(state)}`}>{stateText(state)}</span></div>
                 <p className="mt-2 text-xs font-medium text-slate-700">{getLocalized(agency.managerName,lang)} · <span dir="ltr">{agency.phone}</span></p>
-                <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-[11px] font-semibold text-slate-700"><span>{labels.end}: {dateText(endDate)}</span><span className="font-bold">{state === 'accepted' || state === 'rejected' ? '—' : days >= 0 ? `${days} ${labels.days}` : `${Math.abs(days)} ${labels.endedSince}`}</span></div>
+                <div className="mt-3 grid grid-cols-2 gap-2 text-[11px]"><div className="rounded-lg border border-sky-200 bg-sky-50 p-2"><p className="font-bold text-sky-800">{labels.start}</p><p className="mt-1 font-extrabold text-slate-900">{dateText(sub.startDate)}</p></div><div className="rounded-lg border border-indigo-200 bg-indigo-50 p-2"><p className="font-bold text-indigo-800">{labels.end}</p><p className="mt-1 font-extrabold text-slate-900">{dateText(endDate)}</p></div><div className="rounded-lg border border-violet-200 bg-violet-50 p-2"><p className="font-bold text-violet-800">{labels.plan}</p><p className="mt-1 font-extrabold text-slate-900">{plan ? getLocalized(plan.name,lang) : '—'}</p></div><div className="rounded-lg border border-amber-200 bg-amber-50 p-2"><p className="font-bold text-amber-800">{labels.remaining}</p><p className="mt-1 font-extrabold text-slate-900">{state === 'accepted' || state === 'rejected' ? '—' : days >= 0 ? `${days} ${labels.days}` : `${Math.abs(days)} ${labels.endedSince}`}</p></div></div>
                 {state === 'rejected' && <div className="mt-3 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-extrabold text-rose-900">{labels.pendingFollowUps}: {pendingCount}{nextFollow ? ` · ${dateText(nextFollow.date)}` : ''}</div>}
                 {!previewMode && <p className="mt-3 inline-flex rounded-lg bg-indigo-50 px-3 py-2 text-xs font-extrabold text-indigo-800">{labels.details} ←</p>}
               </button>;
