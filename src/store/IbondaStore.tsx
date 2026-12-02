@@ -872,7 +872,7 @@ export function IbondaProvider({ children }: { children: React.ReactNode }) {
 
   const setTrialPeriod = (subId: string, totalDays: number) => {
     const sub = state.subscriptions.find((item) => item.id === subId);
-    if (!sub || !sub.isTrial || !Number.isFinite(totalDays) || totalDays < 0 || totalDays > 365) return;
+    if (!sub || !Number.isFinite(totalDays) || totalDays < 0 || totalDays > 365) return;
     const newEnd = addDaysToIso(sub.startDate, totalDays);
     setState((prev) => ({
       ...prev,
@@ -881,7 +881,7 @@ export function IbondaProvider({ children }: { children: React.ReactNode }) {
         : item),
       agencies: prev.agencies.map((agency) => agency.id === sub.agencyId ? { ...agency, subscriptionEnd: newEnd } : agency),
     }));
-    notifyToast('success', state.lang === 'ar' ? 'تم تحديث مدة التجربة' : state.lang === 'fr' ? 'Durée de l’essai mise à jour' : 'Trial duration updated');
+    notifyToast('success', lang === 'ar' ? 'تم تحديث مدة التجربة' : lang === 'fr' ? 'Durée de l’essai mise à jour' : 'Trial duration updated');
   };
 
   const renewSubscription = (subId: string) => {
