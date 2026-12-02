@@ -76,18 +76,22 @@ export function TrialsView() {
     }
   }[lang];
 
-  const trials = useMemo(() => agencies.filter(a =>
-    a.status === 'free_trial' || a.status === 'trial_rejected' || Boolean(a.trialDecision && a.trialDecision !== 'pending')
-  ).map(agency => {
+  const trials = useMemo(() => agencies.map(agency => {
     const related = subscriptions.filter(s => s.agencyId === agency.id);
-    const sub = related.find(s => s.isTrial || s.trialConverted || s.history?.some(h => h.status === 'free_trial')) || related[0];
+    const sub = related.find(s => s.isTrial || s.trialConverted || s.history?.some(h => h.status === 'free_trial'));
+    if (!sub && agency.status !== 'trial_rejected' && !agency.trialDecision) return null;
     const trialHistory = sub?.history?.find(h => h.status === 'free_trial');
     const endDate = trialHistory?.endDate || sub?.endDate || agency.subscriptionEnd;
     const days = diffDaysFromToday(endDate);
     const decision = agency.trialDecision || (agency.status === 'trial_rejected' ? 'rejected' : 'pending');
-    const state = decision === 'accepted' ? 'accepted' : decision === 'rejected' ? 'rejected' : decision === 'extension' ? 'extension' : days >= 0 ? 'active' : 'ended';
+    // Keep the board state stable when an admin manually moves a trial.
+    const state = decision === 'accepted' ? 'accepted'
+      : decision === 'rejected' || agency.status === 'trial_rejected' ? 'rejected'
+      : decision === 'extension' ? 'extension'
+      : agency.status === 'expired' ? 'ended'
+      : days >= 0 ? 'active' : 'ended';
     return { sub, agency, days, state, plan: plans.find(p => p.id === (trialHistory?.planId || sub?.planId)), endDate };
-  }).filter(x => x.sub), [agencies, subscriptions, plans, settings.trialGracePeriodDays]);
+  }).filter((item): item is NonNullable<typeof item> => Boolean(item?.sub)), [agencies, subscriptions, plans, settings.trialGracePeriodDays]);
 
   const demoTrials = useMemo(() => Array.from({ length: 20 }, (_, index) => {
     const state = index < 12 ? 'active' : index < 15 ? 'ended' : index < 17 ? 'accepted' : index < 19 ? 'rejected' : 'extension';
@@ -212,21 +216,21 @@ export function TrialsView() {
         <button onClick={() => setViewMode('kanban')} className={`rounded-lg px-4 py-2 text-xs font-extrabold transition ${viewMode === 'kanban' ? 'bg-orange-600 text-white shadow' : 'text-slate-600 hover:bg-violet-50 hover:text-violet-700'}`}>{labels.kanbanView}</button>
       </div>
     </div>
-    {viewMode === 'table' ? <div className="overflow-hidden rounded-xl border border-[#DCE5DF] bg-white shadow-sm">
-      {previewMode && <div className="border-b border-sky-100 bg-sky-50 px-4 py-2 text-xs font-bold text-sky-800">{labels.previewTag} — 20</div>}
-      {paginated.length === 0 ? <div className="p-10 text-center text-sm font-semibold text-[#64748B]">{labels.empty}</div> : <div className="overflow-x-auto">
-        <table className="w-full min-w-[760px] text-start text-xs">
-          <thead className="bg-gradient-to-r from-indigo-700 via-blue-700 to-cyan-700 text-white"><tr>
-            {[labels.agency,labels.manager,labels.end,labels.remaining,labels.decisionLabel,labels.actions].map(h=><th key={h} className="border-e border-white/15 px-4 py-3 text-start text-[11px] font-black tracking-wide">{h}</th>)}
+    {viewMode === 'table' ? <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+      {previewMode && <div className="border-b border-sky-100 bg-sky-50 px-4 py-2.5 text-xs font-bold text-sky-800">{labels.previewTag} — 20</div>}
+      {paginated.length === 0 ? <div className="p-12 text-center text-sm font-semibold text-slate-500">{labels.empty}</div> : <div className="overflow-x-auto">
+        <table className="w-full min-w-[780px] text-start text-xs">
+          <thead className="border-b border-slate-200 bg-slate-50"><tr>
+            {[labels.agency,labels.manager,labels.end,labels.remaining,labels.decisionLabel,labels.actions].map(h=><th key={h} className="px-5 py-4 text-start text-[10px] font-extrabold uppercase tracking-wider text-slate-500">{h}</th>)}
           </tr></thead>
-          <tbody className="divide-y divide-slate-200">
-            {paginated.map(({sub,agency,days,state,endDate,plan}) => <tr key={agency.id} className="odd:bg-white even:bg-slate-50/80 hover:bg-cyan-50/70">
-              <td className="px-4 py-3"><div className="font-extrabold text-[#1F2937]">{getLocalized(agency.name,lang)}</div><div className="mt-1 text-[11px] text-[#64748B]" dir="ltr">{agency.phone}</div></td>
-              <td className="px-4 py-3 font-semibold text-[#334155]">{getLocalized(agency.managerName,lang)}</td>
-              <td className="px-4 py-3 whitespace-nowrap font-semibold text-[#334155]">{dateText(endDate)}</td>
-              <td className="px-4 py-3 whitespace-nowrap font-bold tabular-nums">{state === 'accepted' || state === 'rejected' ? '—' : days >= 0 ? `${days} ${labels.days}` : `${Math.abs(days)} ${labels.endedSince}`}</td>
-              <td className="px-4 py-3"><span className={`inline-flex rounded-full px-2.5 py-1 text-[11px] font-bold ${stateStyle(state)}`}>{stateText(state)}</span></td>
-              <td className="px-4 py-3">{previewMode ? <span className="rounded-lg bg-sky-50 px-3 py-2 font-bold text-sky-700">{labels.previewTag}</span> : <button onClick={() => setSelectedAgencyIdLocal(agency.id)} className="inline-flex items-center gap-1.5 rounded-lg bg-orange-500 px-3 py-2 font-extrabold text-white shadow-sm hover:bg-orange-600"><Eye className="h-3.5 w-3.5"/>{labels.details}</button>}</td>
+          <tbody className="divide-y divide-slate-100">
+            {paginated.map(({sub,agency,days,state,endDate,plan}) => <tr key={agency.id} className="group bg-white transition-colors hover:bg-slate-50/90">
+              <td className="px-5 py-4"><div className="flex items-center gap-3"><span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-sm font-black text-slate-700 ring-1 ring-slate-200">{String(getLocalized(agency.name,lang) || 'A').trim().charAt(0)}</span><div className="min-w-0"><div className="truncate font-extrabold text-slate-900">{getLocalized(agency.name,lang)}</div><div className="mt-1 text-[11px] font-medium text-slate-500" dir="ltr">{agency.phone}</div></div></div></td>
+              <td className="px-5 py-4"><div className="font-semibold text-slate-700">{getLocalized(agency.managerName,lang)}</div><div className="mt-1 text-[10px] text-slate-400">{plan ? getLocalized(plan.name,lang) : '—'}</div></td>
+              <td className="whitespace-nowrap px-5 py-4 font-semibold text-slate-600">{dateText(endDate)}</td>
+              <td className="whitespace-nowrap px-5 py-4"><span className="font-bold tabular-nums text-slate-800">{state === 'accepted' || state === 'rejected' ? '—' : days >= 0 ? `${days} ${labels.days}` : `${Math.abs(days)} ${labels.endedSince}`}</span></td>
+              <td className="px-5 py-4"><span className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[10px] font-extrabold ${stateStyle(state)}`}><span className="h-1.5 w-1.5 rounded-full bg-current opacity-70"/>{stateText(state)}</span></td>
+              <td className="px-5 py-4">{previewMode ? <span className="inline-flex rounded-lg bg-slate-100 px-3 py-2 font-bold text-slate-500">{labels.previewTag}</span> : <button onClick={() => setSelectedAgencyIdLocal(agency.id)} className="inline-flex items-center gap-2 rounded-xl border border-orange-200 bg-orange-50 px-3.5 py-2.5 font-extrabold text-orange-800 transition hover:border-orange-300 hover:bg-orange-100"><Eye className="h-3.5 w-3.5"/>{labels.details}</button>}</td>
             </tr>)}
           </tbody>
         </table>
