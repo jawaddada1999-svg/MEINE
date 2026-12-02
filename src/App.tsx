@@ -338,7 +338,7 @@ function DashboardShell() {
     const collapsed = !isMobileDrawer && sidebarCollapsed;
 
     return (
-      <div className="flex h-full flex-col bg-[#12352B] text-white select-none">
+      <div className="flex h-full flex-col bg-[#06252A] text-white select-none">
         {/* Brand Header */}
         <div
           className={`flex h-16 items-center border-b border-white/15 ${
@@ -361,7 +361,7 @@ function DashboardShell() {
                 <span className="block text-base font-black tracking-tight text-white whitespace-nowrap leading-none">
                   {platformName}
                 </span>
-                <span className="mt-1 block text-[10px] font-bold text-[#A7F3D0] truncate">
+                <span className="mt-1 block text-[10px] font-bold text-white/65 truncate">
                   {t.common.adminConsole}
                 </span>
               </div>
@@ -428,8 +428,8 @@ function DashboardShell() {
                   collapsed ? 'justify-center px-2 py-2.5' : 'justify-between gap-2 px-3 py-2.5'
                 } ${
                   active
-                    ? 'bg-[#16966A] text-white shadow-sm'
-                    : 'text-white/95 hover:bg-[#1B4335] hover:text-white'
+                    ? 'bg-[#FF6600] text-white shadow-sm shadow-orange-500/20'
+                    : 'text-white/90 hover:bg-white/10 hover:text-white'
                 }`}
               >
                 <span className={`flex items-center min-w-0 ${collapsed ? '' : 'gap-2.5'}`}>
@@ -448,7 +448,7 @@ function DashboardShell() {
                 )}
 
                 {collapsed && badgeCount !== null && (
-                  <span className="absolute top-1.5 end-1.5 h-2 w-2 rounded-full bg-[#EA580C] ring-2 ring-[#12352B]" />
+                  <span className="absolute top-1.5 end-1.5 h-2 w-2 rounded-full bg-[#EA580C] ring-2 ring-[#06252A]" />
                 )}
               </button>
             );
@@ -507,7 +507,7 @@ function DashboardShell() {
     <div className="min-h-screen bg-[#F5F7F5] text-[#1F2937] flex">
       {/* Desktop Collapsible Sidebar */}
       <aside
-        className={`hidden lg:block lg:shrink-0 border-e border-[#1B4335] transition-[width] duration-200 no-print ${
+        className={`hidden lg:block lg:shrink-0 border-e border-[#0B434C] transition-[width] duration-200 no-print ${
           sidebarCollapsed ? 'lg:w-[76px]' : 'lg:w-[260px]'
         }`}
       >
@@ -518,7 +518,7 @@ function DashboardShell() {
       {mobileMenuOpen && (
         <div className="fixed inset-0 z-50 flex lg:hidden no-print">
           <div
-            className="fixed inset-0 bg-[#12352B]/60 backdrop-blur-[1px]"
+            className="fixed inset-0 bg-[#04181B]/70 backdrop-blur-[1px]"
             onClick={() => setMobileMenuOpen(false)}
           />
           <div className="relative z-10 w-[268px] max-w-[84vw] h-full shadow-2xl">
@@ -530,23 +530,23 @@ function DashboardShell() {
       {/* Main Content Shell */}
       <div className="flex min-w-0 flex-1 flex-col bg-[#F5F7F5]">
         {/* Top Header */}
-        <header className="ibonda-admin-header sticky top-0 z-30 flex h-16 items-center justify-between gap-3 border-b border-[#1B4335] bg-[#1B4335] px-4 sm:px-6 no-print">
+        <header className="ibonda-admin-header sticky top-0 z-30 flex h-16 items-center justify-between gap-3 border-b border-[#FF6600]/30 bg-gradient-to-r from-[#06252A] via-[#0B434C] to-[#06252A] px-4 sm:px-6 no-print">
           {/* Start: Menu Button + Breadcrumb */}
           <div className="flex items-center gap-3 min-w-0">
             <button
               type="button"
               onClick={() => setMobileMenuOpen(true)}
-              className="rounded-lg border border-[#E3EAE5] bg-[#F5F7F5] p-2 text-[#1F2937] hover:bg-[#E3EAE5] lg:hidden"
+              className="rounded-lg border border-white/20 bg-white/10 p-2 text-white hover:bg-white/20 lg:hidden"
               aria-label={t.common.openMenu}
             >
               <Menu className="h-4 w-4" />
             </button>
 
-            <nav aria-label={t.common.breadcrumb} className="flex items-center gap-1.5 text-xs text-[#1F2937] min-w-0">
+            <nav aria-label={t.common.breadcrumb} className="flex items-center gap-1.5 text-xs text-white/75 min-w-0">
               <button
                 type="button"
                 onClick={() => navigateTo('overview')}
-                className="font-black text-[#1F2937] hover:text-[#EA580C] whitespace-nowrap"
+                className="font-bold text-white hover:text-[#FFB27A] whitespace-nowrap"
               >
                 {platformName}
               </button>
@@ -646,11 +646,11 @@ function DashboardShell() {
                   setNotifPopoverOpen((v) => !v);
                   setProfileMenuOpen(false);
                 }}
-                className="relative flex h-9 w-9 items-center justify-center rounded-lg border border-[#E3EAE5] bg-[#F5F7F5] text-[#1F2937] transition-colors hover:border-[#EA580C] hover:bg-[#FFEDD5]"
+                className="relative flex h-9 w-9 items-center justify-center rounded-lg border border-white/20 bg-white/10 text-white transition-colors hover:border-[#FF6600] hover:bg-white/20"
                 aria-label={t.nav.notifications}
                 title={t.nav.notifications}
               >
-                <Bell className="h-4 w-4 text-[#1F2937]" />
+                <Bell className="h-4 w-4 text-white" />
                 {alertTotalCount > 0 && (
                   <span className="absolute -top-1 -end-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[#EA580C] px-1 font-mono text-[10px] font-bold text-white shadow-xs">
                     {alertTotalCount}
@@ -681,7 +681,7 @@ function DashboardShell() {
                         >
                           <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[#EA580C]" />
                           <div className="min-w-0">
-                            <p className="text-xs font-bold text-[#1F2937] truncate">
+                            <p className="text-xs font-bold text-white truncate">
                               {t.subscriptions.trialAlertExpiring}
                             </p>
                             <p className="mt-0.5 text-[11px] font-medium text-[#1F2937] truncate">
@@ -724,8 +724,8 @@ function DashboardShell() {
             </div>
 
             {/* Top Header Language Switcher */}
-            <div className="flex items-center gap-0.5 rounded-lg border border-[#E3EAE5] bg-[#F5F7F5] p-1">
-              <Globe className="mx-1 h-3.5 w-3.5 text-[#1F2937] hidden sm:block" />
+            <div className="ibonda-language-switcher flex items-center gap-1 rounded-xl border border-white/20 bg-white/10 p-1">
+              <Globe className="mx-1 h-4 w-4 text-white/80 hidden sm:block" />
               {(['ar', 'fr', 'en'] as Language[])
                 .filter((l) => settings.enabledLanguages.includes(l))
                 .map((l) => (
@@ -735,8 +735,8 @@ function DashboardShell() {
                     onClick={() => setLang(l)}
                     className={`rounded-md px-2 py-1 text-[11px] font-extrabold transition-colors whitespace-nowrap ${
                       lang === l
-                        ? 'bg-[#EA580C] text-white shadow-xs'
-                        : 'text-[#1F2937] hover:bg-white'
+                        ? 'bg-[#FF6600] text-white shadow-sm'
+                        : 'text-white/85 hover:bg-white/15 hover:text-white'
                     }`}
                   >
                     {t.common.langShort[l]}
@@ -752,7 +752,7 @@ function DashboardShell() {
                   setProfileMenuOpen((v) => !v);
                   setNotifPopoverOpen(false);
                 }}
-                className="flex items-center gap-2 rounded-lg border border-[#E3EAE5] bg-[#F5F7F5] px-2 py-1.5 text-start transition-colors hover:border-[#EA580C] hover:bg-[#FFEDD5]"
+                className="flex items-center gap-2 rounded-lg border border-white/20 bg-white/10 px-2 py-1.5 text-start transition-colors hover:border-[#FF6600] hover:bg-white/20"
               >
                 {!avatarFailed ? (
                   <img
@@ -767,10 +767,10 @@ function DashboardShell() {
                     {t.common.brandInitials}
                   </div>
                 )}
-                <span className="hidden xl:block text-xs font-extrabold text-[#1F2937] truncate max-w-[130px]">
+                <span className="hidden xl:block text-xs font-extrabold text-white truncate max-w-[130px]">
                   {adminName}
                 </span>
-                <ChevronDown className="h-3.5 w-3.5 text-[#1F2937] hidden sm:block" />
+                <ChevronDown className="h-3.5 w-3.5 text-white/75 hidden sm:block" />
               </button>
 
               {profileMenuOpen && (
