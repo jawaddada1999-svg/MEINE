@@ -179,11 +179,12 @@ export function TrialsView() {
 
   return <div className="space-y-5">
     <PageHeader title={lang === 'ar' ? 'إدارة التجارب المجانية' : lang === 'fr' ? 'Gestion des essais gratuits' : 'Trial Management'} subtitle={labels.subtitle} />
-    <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-6">
+    <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-7">
       {[
         {label:labels.all,value:counts.all,Icon:FlaskConical,style:'border-indigo-200 bg-indigo-50 text-indigo-950',icon:'bg-indigo-100 text-indigo-700'},
         {label:labels.active,value:counts.active,Icon:Clock3,style:'border-cyan-200 bg-cyan-50 text-cyan-950',icon:'bg-cyan-100 text-cyan-700'},
         {label:labels.ended,value:counts.ended,Icon:XCircle,style:'border-slate-300 bg-slate-100 text-slate-900',icon:'bg-slate-200 text-slate-700'},
+        {label:labels.extensionCount,value:counts.extension,Icon:Clock3,style:'border-orange-300 bg-orange-50 text-orange-950',icon:'bg-orange-100 text-orange-700'},
         {label:labels.acceptedCount,value:counts.accepted,Icon:CheckCircle2,style:'border-violet-200 bg-violet-50 text-violet-950',icon:'bg-violet-100 text-violet-700'},
         {label:labels.rejectedCount,value:counts.rejected,Icon:XCircle,style:'border-rose-200 bg-rose-50 text-rose-950',icon:'bg-rose-100 text-rose-700'},
         {label:labels.expiring,value:expiringSoon,Icon:AlertTriangle,style:'border-amber-200 bg-amber-50 text-amber-950',icon:'bg-amber-100 text-amber-700'},
