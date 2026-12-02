@@ -42,3 +42,122 @@ html[dir=ltr] h1,html[dir=ltr] h2,html[dir=ltr] h3,html[dir=ltr] h4,html[dir=ltr
 #root header.ibonda-admin-header input::placeholder{color:#71858A}
 #root main .ibonda-btn-primary,#root main .btn-primary{background:#FF6600;border-color:#E65500}
 #root main .ibonda-btn-primary:hover,#root main .btn-primary:hover{background:#E65500}
+
+
+/* Responsive quality pass — phone, tablet and desktop */
+html{scroll-behavior:smooth}
+body{overscroll-behavior-x:none}
+#root,#root>div{width:100%;max-width:100%;min-width:0}
+#root main{width:100%;min-width:0}
+#root main>div{width:100%;min-width:0}
+#root main :where(section,article,form,fieldset){min-width:0}
+#root main :where(.flex,.grid)>*{min-width:0}
+#root main img,#root main svg{max-width:100%}
+#root main input,#root main select,#root main textarea{min-width:0}
+#root main button{touch-action:manipulation}
+#root main :where(button,a,input,select,textarea){scroll-margin:5rem}
+#root main .overflow-x-auto{position:relative;max-width:100%;overscroll-behavior-inline:contain;scrollbar-gutter:stable}
+#root main .overflow-x-auto table{max-width:none}
+#root main .overflow-x-auto:focus-visible{outline:2px solid rgba(255,102,0,.55);outline-offset:2px}
+#root main .dashboard-panel,#root main .ibonda-table-wrap,#root main .card-surface,#root main .kpi-card{min-width:0}
+#root main h1{font-size:clamp(1.25rem,2.1vw,1.65rem);line-height:1.35}
+#root main h2{line-height:1.4}
+#root main p{overflow-wrap:anywhere}
+#root header.ibonda-admin-header{padding-inline:clamp(12px,2vw,24px)}
+#root header.ibonda-admin-header>div{min-width:0}
+#root header.ibonda-admin-header nav{min-width:0}
+#root header.ibonda-admin-header .ibonda-language-switcher{flex-shrink:0}
+#root header.ibonda-admin-header .ibonda-language-switcher button{min-height:34px;min-width:34px}
+#root header.ibonda-admin-header [ref]{min-width:0}
+#root aside nav button{min-height:42px}
+#root main .ibonda-btn-primary,#root main .ibonda-btn-secondary,#root main .btn-primary,#root main .btn-secondary{min-height:40px}
+#root [role=dialog]{overscroll-behavior:contain}
+#root [role=dialog]>div{min-width:0;max-width:100%}
+#root .fixed.inset-0{overscroll-behavior:contain}
+#root .fixed.inset-0>div{min-width:0}
+#root .toast-container{max-width:calc(100vw - 24px)}
+
+@media (min-width:640px) and (max-width:1023px){
+  #root main{padding:20px!important}
+  #root main>div{max-width:100%}
+  #root header.ibonda-admin-header{gap:10px;padding-inline:16px}
+  #root header.ibonda-admin-header .ibonda-language-switcher{gap:2px}
+  #root header.ibonda-admin-header .ibonda-language-switcher button{padding-inline:8px}
+  #root aside{z-index:40}
+  #root main .grid.grid-cols-1.gap-4{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #root main .overflow-x-auto{border-radius:0}
+  #root main .dashboard-panel-body{padding:16px}
+  #root .fixed.inset-0.z-50 .relative.z-10{width:min(320px,82vw)}
+}
+@media (max-width:639px){
+  html{font-size:14px}
+  #root>div.min-h-screen{min-height:100dvh}
+  #root header.ibonda-admin-header{
+    height:auto!important;min-height:60px;flex-wrap:wrap;align-items:center;
+    gap:7px;padding:8px 12px!important
+  }
+  #root header.ibonda-admin-header>div:first-child{
+    flex:1 1 100%;width:100%;min-height:30px;gap:8px
+  }
+  #root header.ibonda-admin-header>div:last-child{
+    flex:1 1 100%;width:100%;justify-content:flex-end;gap:8px
+  }
+  #root header.ibonda-admin-header nav{flex:1 1 auto;overflow:hidden}
+  #root header.ibonda-admin-header nav button:first-child{max-width:92px;overflow:hidden;text-overflow:ellipsis}
+  #root header.ibonda-admin-header .ibonda-language-switcher{margin-inline-start:auto;padding:3px}
+  #root header.ibonda-admin-header .ibonda-language-switcher button{min-width:38px;min-height:36px;padding:6px 9px;font-size:11px}
+  #root header.ibonda-admin-header>div:last-child>div[ref]{position:static}
+  #root header.ibonda-admin-header>div:last-child>div[ref]>div.absolute{width:min(320px,calc(100vw - 24px));max-width:calc(100vw - 24px)}
+  #root header.ibonda-admin-header .relative>div.absolute{max-width:calc(100vw - 24px)}
+  #root main{padding:14px 12px!important}
+  #root main>div{max-width:100%!important}
+  #root main .dashboard-panel{border-radius:13px}
+  #root main .dashboard-panel-heading{padding:12px}
+  #root main .dashboard-panel-body{padding:12px}
+  #root main .ibonda-card-header{padding-inline:12px}
+  #root main .ibonda-filter-bar,#root main .ibonda-tabs-bar{padding:9px;gap:7px}
+  #root main .grid.grid-cols-3,#root main .grid.grid-cols-4,#root main .grid.grid-cols-5,#root main .grid.grid-cols-6,#root main .grid.grid-cols-7{
+    grid-template-columns:repeat(2,minmax(0,1fr))
+  }
+  #root main .flex.items-center.justify-between{gap:10px}
+  #root main .overflow-x-auto{max-width:calc(100vw - 24px);border-radius:10px}
+  #root main .overflow-x-auto table{min-width:680px}
+  #root main .overflow-x-auto::-webkit-scrollbar{height:5px}
+  #root main .overflow-x-auto::-webkit-scrollbar-thumb{background:#A8BCC0;border-radius:999px}
+  #root main .overflow-x-auto:after{
+    content:"";position:sticky;inset-inline-end:0;display:block;width:0;height:0;pointer-events:none
+  }
+  #root main .card-surface,#root main .kpi-card{border-radius:13px}
+  #root main :where(input:not([type=checkbox]):not([type=radio]),select,textarea){min-height:42px;font-size:14px}
+  #root main textarea{min-height:92px}
+  #root main button{min-height:38px}
+  #root main button:has(svg:only-child){min-width:38px}
+  #root [role=dialog]{align-items:flex-end!important;padding:6px!important}
+  #root [role=dialog]>div{
+    width:100%!important;max-width:100%!important;max-height:calc(100dvh - 12px)!important;
+    border-radius:20px 20px 0 0!important
+  }
+  #root [role=dialog]>div>div:first-child{padding:14px 16px}
+  #root [role=dialog]>div>div.flex-1{padding:14px 16px}
+  #root .fixed.inset-0.z-50{padding:0}
+  #root .fixed.inset-0.z-50 .relative.z-10{width:min(300px,84vw);height:100dvh}
+  #root .fixed.inset-0.z-50 .relative.z-10>div{height:100%;padding-bottom:env(safe-area-inset-bottom)}
+  #root main .min-w-\[200px\]{min-width:0}
+  #root main .max-w-\[1400px\]{max-width:100%}
+}
+@media (max-width:380px){
+  #root header.ibonda-admin-header>div:first-child nav button:first-child{max-width:74px}
+  #root header.ibonda-admin-header .ibonda-language-switcher button{min-width:34px;padding-inline:6px}
+  #root main{padding-inline:10px!important}
+  #root main .grid.grid-cols-2{gap:8px}
+  #root main .dashboard-panel-body{padding:10px}
+  #root .fixed.inset-0.z-50 .relative.z-10{width:88vw}
+}
+@media (min-width:1280px){
+  #root main{padding:26px 30px!important}
+  #root main>div{max-width:1480px}
+  #root aside nav button{min-height:44px}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+}
